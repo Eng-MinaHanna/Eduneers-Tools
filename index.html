@@ -11,9 +11,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a0e13; --bg2:#0e141c; --panel:#121a24; --panel2:#16202d; --panel3:#1a2635;
-  --line:#233144; --line2:#2c3f58;
-  --text:#eef3f8; --muted:#9db0c3; --faint:#6f8499;
+  --bg:#0c1118; --bg2:#10161f; --panel:#141c27; --panel2:#182230; --panel3:#1d2939;
+  --line:#263449; --line2:#33465f;
+  --text:#e9eff5; --muted:#a9bccf; --faint:#8299ae;
   --amber:#ffb020; --amber2:#ffcf5c; --amber-ink:#241a02; --amber-soft:rgba(255,176,32,.12);
   --green:#2fd08c; --green-soft:rgba(47,208,140,.12);
   --red:#ff6b6b; --red-soft:rgba(255,107,107,.12);
@@ -30,7 +30,7 @@ body{
     linear-gradient(180deg,var(--bg2),var(--bg) 340px);
   color:var(--text);
   font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
-  font-size:16px; line-height:1.65;
+  font-size:16.5px; line-height:1.72;
   padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   -webkit-font-smoothing:antialiased;
 }
@@ -95,7 +95,7 @@ section.panel.active{display:block;animation:fade .25s ease}
 .layout{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(330px,.96fr);gap:16px;align-items:start}
 .card{
   background:linear-gradient(180deg,var(--panel2),var(--panel));
-  border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);
+  border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);
 }
 .card h3{font-size:1.02rem;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px}
 .card h3::before{content:"";width:8px;height:8px;border-radius:3px;background:var(--amber);flex:0 0 auto}
@@ -237,8 +237,9 @@ details.notes .body li{margin-bottom:5px}
 details.notes code{direction:ltr;unicode-bidi:embed;color:var(--amber2);font-family:ui-monospace,Consolas,monospace;font-size:.88em}
 
 /* ---------- dynamic cable rows ---------- */
-.cable-row{display:grid;grid-template-columns:1fr 1fr 46px;gap:10px;align-items:end;margin-bottom:12px}
+.cable-row{display:grid;grid-template-columns:1fr 1fr 46px 46px;gap:10px;align-items:end;margin-bottom:12px}
 .cable-row .field{margin-bottom:0}
+.cable-row .icon-btn{width:46px;height:50px}
 .remove-btn{
   width:46px;height:50px;border-radius:12px;border:1px solid var(--line2);background:#0c1219;
   color:var(--red);font-size:1.25rem;line-height:1;display:grid;place-items:center;
@@ -250,7 +251,7 @@ details.notes code{direction:ltr;unicode-bidi:embed;color:var(--amber2);font-fam
   color:var(--muted);font-weight:700;transition:all .15s;
 }
 .add-btn:hover{color:var(--amber2);border-color:rgba(255,176,32,.6)}
-.rows-head{display:grid;grid-template-columns:1fr 1fr 46px;gap:10px;margin-bottom:8px}
+.rows-head{display:grid;grid-template-columns:1fr 1fr 46px 46px;gap:10px;margin-bottom:8px}
 .rows-head span{font-weight:600;font-size:.93rem}
 
 /* ---------- load schedule table ---------- */
@@ -279,7 +280,7 @@ table.ls th:nth-child(2),table.ls td:nth-child(2){position:sticky;inset-inline-s
 table.ls thead th:nth-child(1),table.ls thead th:nth-child(2){background:var(--panel3);z-index:4}
 table.ls thead tr.group th:nth-child(1),table.ls thead tr.group th:nth-child(2){background:var(--panel2)}
 .ls-factor{display:block;color:var(--amber2);font-size:.76rem;font-weight:700;margin-top:3px;white-space:nowrap}
-.ls-desc{min-width:210px;line-height:1.5}
+.ls-desc{min-width:190px;line-height:1.5}
 table.ls select.ls-install{min-width:168px}
 table.ls select.ls-armour{min-width:112px}
 table.ls select.ls-spec{min-width:88px}
@@ -418,6 +419,152 @@ footer b{color:var(--muted)}
   .grid2,.grid3{grid-template-columns:1fr}
 }
 
+/* ---------- simplification: expanders, column groups, SLD ---------- */
+details.expander{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:rgba(12,18,25,.45);overflow:hidden}
+details.expander>summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px;
+  min-height:48px;padding:10px 16px;font-weight:700;color:var(--muted);font-size:.97rem;
+  -webkit-tap-highlight-color:transparent;
+}
+details.expander>summary::-webkit-details-marker{display:none}
+details.expander>summary:hover{color:var(--amber2)}
+details.expander>summary:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+.exp-arrow{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:1px solid var(--line2);
+  display:grid;place-items:center;font-size:.85rem;color:var(--amber2);transition:transform .2s ease;background:var(--panel2)}
+details.expander[open]>summary .exp-arrow{transform:rotate(180deg)}
+details.expander[open]>summary{color:var(--amber2);border-bottom:1px solid var(--line)}
+.exp-body{padding:16px}
+.exp-body>.subbox{margin-top:0}
+.exp-body>.grid2,.exp-body>.grid3{margin:0}
+.exp-body>p.hint{margin:0}
+details.notes.expander{border-top:1px solid var(--line)}
+details.notes.expander .body{padding:0 16px 16px}
+details.result-expander{margin-top:0;margin-bottom:14px}
+.panel-head details.expander{margin-top:10px;max-width:82ch}
+.panel-head details.expander .exp-body p{margin:0}
+header.top details.expander{max-width:760px}
+header.top .chips{margin-top:0}
+footer details.expander{max-width:82ch}
+.field details.expander{margin-top:8px}
+.field details.expander>summary{min-height:42px;padding:7px 12px;font-size:.9rem}
+.dyn-rule{margin-top:0}
+.btn-soft{
+  min-height:48px;padding:9px 16px;border-radius:12px;border:1px solid var(--line2);
+  background:var(--panel3);color:var(--text);font-weight:700;display:inline-flex;align-items:center;gap:8px;transition:all .15s;
+}
+.btn-soft:hover{border-color:rgba(255,176,32,.6);color:var(--amber2)}
+.btn-soft:disabled{opacity:.35;cursor:not-allowed}
+.btn-soft svg{width:17px;height:17px;flex:0 0 auto}
+.col-toggles{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.col-toggles .ct-note{color:var(--faint);font-size:.86rem}
+.col-toggle{
+  min-height:44px;padding:7px 14px 7px 10px;border-radius:999px;border:1px solid var(--line2);
+  background:#0c1219;color:var(--muted);font-weight:700;font-size:.92rem;
+  display:inline-flex;align-items:center;gap:9px;transition:all .15s;
+}
+.col-toggle .ct-arrow{transition:transform .2s ease;color:var(--amber2);font-size:.8rem}
+.col-toggle[aria-pressed="true"]{color:var(--amber2);border-color:rgba(255,176,32,.55);background:var(--amber-soft)}
+.col-toggle[aria-pressed="true"] .ct-arrow{transform:rotate(180deg)}
+table.ls tbody tr.row-selected{background:rgba(255,176,32,.07)}
+table.ls tbody tr.row-selected td:nth-child(2){box-shadow:inset 3px 0 0 var(--amber)}
+.data-row.row-selected{outline:1px solid rgba(255,176,32,.45);outline-offset:4px;border-radius:12px}
+.dyn-totals:not(.show-detail) .detail-tile{display:none}
+#t6table{min-width:1100px}
+#t7table{min-width:1660px}
+#t6table.hide-spec thead tr:not(.group) th:nth-child(7),
+#t6table.hide-spec tbody td:nth-child(7),
+#t6table.hide-spec thead tr:not(.group) th:nth-child(8),
+#t6table.hide-spec tbody td:nth-child(8),
+#t6table.hide-spec thead tr:not(.group) th:nth-child(9),
+#t6table.hide-spec tbody td:nth-child(9),
+#t6table.hide-spec thead tr:not(.group) th:nth-child(10),
+#t6table.hide-spec tbody td:nth-child(10),
+#t6table.hide-spec thead tr:not(.group) th:nth-child(11),
+#t6table.hide-spec tbody td:nth-child(11),
+#t6table.hide-spec thead tr:not(.group) th:nth-child(12),
+#t6table.hide-spec tbody td:nth-child(12),
+#t6table.hide-spec thead tr:not(.group) th:nth-child(13),
+#t6table.hide-spec tbody td:nth-child(13),
+#t6table.hide-spec thead tr:not(.group) th:nth-child(14),
+#t6table.hide-spec tbody td:nth-child(14),
+#t6table.hide-spec thead tr:not(.group) th:nth-child(15),
+#t6table.hide-spec tbody td:nth-child(15),
+#t6table.hide-spec thead tr:not(.group) th:nth-child(16),
+#t6table.hide-spec tbody td:nth-child(16){display:none}
+#t6table.hide-detail thead tr:not(.group) th:nth-child(4),
+#t6table.hide-detail tbody td:nth-child(4),
+#t6table.hide-detail thead tr:not(.group) th:nth-child(6),
+#t6table.hide-detail tbody td:nth-child(6),
+#t6table.hide-detail thead tr:not(.group) th:nth-child(17),
+#t6table.hide-detail tbody td:nth-child(17),
+#t6table.hide-detail thead tr:not(.group) th:nth-child(21),
+#t6table.hide-detail tbody td:nth-child(21){display:none}
+#t7table.hide-spec thead tr:not(.group) th:nth-child(15),
+#t7table.hide-spec tbody td:nth-child(15),
+#t7table.hide-spec thead tr:not(.group) th:nth-child(16),
+#t7table.hide-spec tbody td:nth-child(16),
+#t7table.hide-spec thead tr:not(.group) th:nth-child(17),
+#t7table.hide-spec tbody td:nth-child(17),
+#t7table.hide-spec thead tr:not(.group) th:nth-child(18),
+#t7table.hide-spec tbody td:nth-child(18),
+#t7table.hide-spec thead tr:not(.group) th:nth-child(19),
+#t7table.hide-spec tbody td:nth-child(19),
+#t7table.hide-spec thead tr:not(.group) th:nth-child(20),
+#t7table.hide-spec tbody td:nth-child(20){display:none}
+#t7table.hide-motor thead tr:not(.group) th:nth-child(3),
+#t7table.hide-motor tbody td:nth-child(3),
+#t7table.hide-motor thead tr:not(.group) th:nth-child(8),
+#t7table.hide-motor tbody td:nth-child(8),
+#t7table.hide-motor thead tr:not(.group) th:nth-child(9),
+#t7table.hide-motor tbody td:nth-child(9),
+#t7table.hide-motor thead tr:not(.group) th:nth-child(11),
+#t7table.hide-motor tbody td:nth-child(11),
+#t7table.hide-motor thead tr:not(.group) th:nth-child(12),
+#t7table.hide-motor tbody td:nth-child(12),
+#t7table.hide-motor thead tr:not(.group) th:nth-child(13),
+#t7table.hide-motor tbody td:nth-child(13),
+#t7table.hide-motor thead tr:not(.group) th:nth-child(24),
+#t7table.hide-motor tbody td:nth-child(24),
+#t7table.hide-motor thead tr:not(.group) th:nth-child(28),
+#t7table.hide-motor tbody td:nth-child(28){display:none}
+#t7table.hide-detail thead tr:not(.group) th:nth-child(21),
+#t7table.hide-detail tbody td:nth-child(21),
+#t7table.hide-detail thead tr:not(.group) th:nth-child(22),
+#t7table.hide-detail tbody td:nth-child(22),
+#t7table.hide-detail thead tr:not(.group) th:nth-child(23),
+#t7table.hide-detail tbody td:nth-child(23),
+#t7table.hide-detail thead tr:not(.group) th:nth-child(27),
+#t7table.hide-detail tbody td:nth-child(27),
+#t7table.hide-detail thead tr:not(.group) th:nth-child(32),
+#t7table.hide-detail tbody td:nth-child(32),
+#t7table.hide-detail thead tr:not(.group) th:nth-child(33),
+#t7table.hide-detail tbody td:nth-child(33){display:none}
+
+/* ---------- SLD ---------- */
+.sld-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.sld-toolbar .spacer{flex:1}
+.sld-scroll{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line2);border-radius:14px;background:#fff;-webkit-overflow-scrolling:touch}
+.sld-scroll.dark{background:#101922}
+#sldCanvas{min-width:0}
+#sldCanvas svg{display:block;height:auto}
+.sld-scroll.fit #sldCanvas svg{width:100%}
+#sldPrintArea{display:none}
+body.print-sld #sldPrintArea{display:block;width:min(1180px,94%);margin:18px auto;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:14px}
+body.print-sld #sldPrintArea svg{width:100%;height:auto;display:block}
+.sld-print-hint{color:#33465f;font-weight:700;margin:0 0 10px}
+@media print{
+  body.print-sld .wrap,body.print-sld #summaryBar{display:none!important}
+  body.print-sld #sldPrintArea{display:block!important;width:auto;margin:0;border:0;padding:0}
+  body.print-sld .sld-print-hint{display:none!important}
+  body.print-sld{background:#fff;padding:0}
+  #sldPrintArea svg{width:100%;height:auto}
+}
+@media (max-width:560px){
+  .exp-body{padding:14px}
+  .ls-toolbar .btn-soft,.ls-toolbar .btn-ghost,.ls-toolbar .btn-primary{flex:1 1 auto;justify-content:center}
+  .ls-toolbar .spacer{display:none}
+  .col-toggle{flex:1 1 auto;justify-content:center}
+}
 /* ===== account / sync bar ===== */
 .account-bar{margin:18px 0 4px;padding:14px 18px;background:linear-gradient(180deg,var(--panel2),var(--panel));
   border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
@@ -461,6 +608,8 @@ footer b{color:var(--muted)}
 </div>
 
 
+
+
 <header class="top">
   <div class="brand">
     <div class="logo" aria-hidden="true">
@@ -468,17 +617,17 @@ footer b{color:var(--muted)}
     </div>
     <div>
       <h1 dir="ltr">Eduneers <span class="tools">Tools</span></h1>
-      <p class="tagline">حسابات تصميم الجهد المنخفض (LV) — قواطع وكابلات وهبوط جهد وشورت سيركت وجدول أحمال وأحمال ديناميكية بمعامل التباين وترانك داتا، من <b>EDUNEERS</b></p>
+      <p class="tagline">حسابات تصميم الجهد المنخفض (<span class="num">LV</span>) من <b>EDUNEERS</b> — اختر الأداة واكتب القيم، والنتيجة بتظهر على طول.</p>
     </div>
   </div>
-  <div class="chips" aria-label="المراجع">
+  <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار المراجع والمعايير" data-open="إخفاء المراجع والمعايير">إظهار المراجع والمعايير</span></summary><div class="exp-body"><div class="chips" aria-label="المراجع">
     <span class="chip">تحميل الكابلات <b class="num">IEC 60364-5-52</b></span>
     <span class="chip">مقاومة الموصلات <b class="num">IEC 60228</b></span>
     <span class="chip">الشورت سيركت <b class="num">IEC 60909</b></span>
     <span class="chip">معامل التباين <b>الكود المصري</b></span>
     <span class="chip">مسارات الداتا <b class="num">TIA-569</b></span>
     <span class="chip">النتيجة بتتحدّث <b>مباشرة</b> وانت بتكتب</span>
-  </div>
+  </div></div></details>
 </header>
 
 <nav class="tabs" aria-label="أدوات الحساب">
@@ -560,7 +709,7 @@ footer b{color:var(--muted)}
           <div class="err" id="e-t1pf"></div>
         </div>
       </div>
-      <div class="grid3">
+      <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار الإعدادات المتقدمة (معامل الطلب والتخفيض والكابلات المتوازية)" data-open="إخفاء الإعدادات المتقدمة (معامل الطلب والتخفيض والكابلات المتوازية)">إظهار الإعدادات المتقدمة (معامل الطلب والتخفيض والكابلات المتوازية)</span></summary><div class="exp-body"><div class="grid3">
         <div class="field" id="f-t1demand">
           <label class="lbl" for="t1demand">معامل الطلب <span class="unit">(0–1)</span></label>
           <input type="text" id="t1demand" inputmode="decimal" value="1" autocomplete="off">
@@ -582,7 +731,7 @@ footer b{color:var(--muted)}
           </select>
         </div>
       </div>
-      <div class="grid2">
+</div></details>      <div class="grid2">
         <div class="field">
           <label class="lbl" id="t1-mat-lbl">مادة الموصل</label>
           <div class="seg" role="group" aria-labelledby="t1-mat-lbl">
@@ -612,7 +761,7 @@ footer b{color:var(--muted)}
         </div>
       </div>
 
-      <div class="subbox">
+<details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار إعدادات فحص الشورت سيركت" data-open="إخفاء إعدادات فحص الشورت سيركت">إظهار إعدادات فحص الشورت سيركت</span></summary><div class="exp-body">      <div class="subbox">
         <div class="switch-row">
           <div>
             <div class="sw-label">فحص تحمل الشورت سيركت</div>
@@ -637,8 +786,8 @@ footer b{color:var(--muted)}
         </div>
       </div>
 
-      <details class="notes">
-        <summary>المعادلات والافتراضات</summary>
+</div></details>      <details class="notes expander">
+        <summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار المعادلات والافتراضات" data-open="إخفاء المعادلات والافتراضات">إظهار المعادلات والافتراضات</span></summary>
         <div class="body">
           <ul>
             <li>التيار: ثلاثي <code>I = P×1000 / (√3 × 380 × cosφ)</code>، أحادي <code>I = P×1000 / (220 × cosφ)</code>، مضروباً في معامل الطلب.</li>
@@ -735,8 +884,8 @@ footer b{color:var(--muted)}
           <div class="err" id="e-t2limit"></div>
         </div>
       </div>
-      <details class="notes">
-        <summary>المعادلات والافتراضات</summary>
+      <details class="notes expander">
+        <summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار المعادلات والافتراضات" data-open="إخفاء المعادلات والافتراضات">إظهار المعادلات والافتراضات</span></summary>
         <div class="body">
           <ul>
             <li>ثلاثي: <code>VD = √3 × I × L × (R·cosφ + X·sinφ) / 1000</code>، أحادي: <code>VD = 2 × I × L × (R·cosφ + X·sinφ) / 1000</code>.</li>
@@ -785,7 +934,7 @@ footer b{color:var(--muted)}
           <div class="err" id="e-t3v"></div>
         </div>
       </div>
-      <div class="subbox">
+<details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار إعدادات الكابل (تيار القصر عند نهاية كابل)" data-open="إخفاء إعدادات الكابل (تيار القصر عند نهاية كابل)">إظهار إعدادات الكابل (تيار القصر عند نهاية كابل)</span></summary><div class="exp-body">      <div class="subbox">
         <div class="switch-row">
           <div>
             <div class="sw-label">تيار القصر عند نهاية كابل</div>
@@ -823,8 +972,8 @@ footer b{color:var(--muted)}
           </div>
         </div>
       </div>
-      <details class="notes">
-        <summary>المعادلات والافتراضات</summary>
+</div></details>      <details class="notes expander">
+        <summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار المعادلات والافتراضات" data-open="إخفاء المعادلات والافتراضات">إظهار المعادلات والافتراضات</span></summary>
         <div class="body">
           <ul>
             <li>عند أطراف المحول: <code>Ik = S / (√3 × V × Z%)</code> ثم تصحيح المعاوقة بمعامل <code>K<sub>T</sub> = 0.95 × c<sub>max</sub> / (1 + 0.6 × x<sub>T</sub>)</code> حيث <span class="num">c<sub>max</sub> = 1.05</span> للجهد المنخفض، و<span class="num">x<sub>T</sub> ≈ 0.995 × Z</span>.</li>
@@ -857,7 +1006,7 @@ footer b{color:var(--muted)}
   <div class="layout">
     <div class="card">
       <h3>الكابلات والتراي</h3>
-      <div class="rows-head"><span>قطر الكابل الخارجي (mm)</span><span>العدد</span><span></span></div>
+      <div class="rows-head"><span>قطر الكابل الخارجي (mm)</span><span>العدد</span><span></span><span></span></div>
       <div id="t4rows"></div>
       <button class="add-btn" type="button" id="t4add">+ إضافة كابل</button>
       <div class="grid2" style="margin-top:16px">
@@ -875,7 +1024,7 @@ footer b{color:var(--muted)}
           </select>
         </div>
       </div>
-      <p class="hint">القطر الخارجي من كتالوج الكابل ‏(شامل العزل والغلاف)، مش مقاس الموصل.</p>
+      <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار التنبيهات والملحوظات" data-open="إخفاء التنبيهات والملحوظات">إظهار التنبيهات والملحوظات</span></summary><div class="exp-body"><p class="hint">القطر الخارجي من كتالوج الكابل ‏(شامل العزل والغلاف)، مش مقاس الموصل.</p></div></details>
     </div>
     <div class="card result-card" aria-live="polite">
       <h3>النتيجة</h3>
@@ -899,7 +1048,7 @@ footer b{color:var(--muted)}
   <div class="layout">
     <div class="card">
       <h3>الأسلاك والماسورة</h3>
-      <div class="rows-head"><span>قطر السلك/الكابل الخارجي (mm)</span><span>العدد</span><span></span></div>
+      <div class="rows-head"><span>قطر السلك/الكابل الخارجي (mm)</span><span>العدد</span><span></span><span></span></div>
       <div id="t5rows"></div>
       <button class="add-btn" type="button" id="t5add">+ إضافة سلك/كابل</button>
       <div class="field" style="margin-top:16px">
@@ -907,7 +1056,7 @@ footer b{color:var(--muted)}
         <select id="t5conduit">
           <option value="" selected>— اختر مقاس الماسورة (أو سيبه وهنقترح لك) —</option>
         </select>
-        <div class="hint">الأقطار الداخلية تقريبية وبتختلف حسب الشركة المصنعة؛ راجع كتالوج الماسورة المستخدمة.</div>
+        <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار التنبيهات والملحوظات" data-open="إخفاء التنبيهات والملحوظات">إظهار التنبيهات والملحوظات</span></summary><div class="exp-body"><p class="hint" style="margin:0">الأقطار الداخلية تقريبية وبتختلف حسب الشركة المصنعة؛ راجع كتالوج الماسورة المستخدمة.</p></div></details>
       </div>
     </div>
     <div class="card result-card" aria-live="polite">
@@ -927,11 +1076,11 @@ footer b{color:var(--muted)}
 <section class="panel" id="panel-t6" role="tabpanel" aria-labelledby="tab-t6">
   <div class="panel-head">
     <h2>جدول الأحمال — قواطع وكابلات وفولتج دروب لمجموعة أحمال</h2>
-    <p>جدول زي شيت الإكسيل: كل صف حمل لوحده بمواصفة كابله الكاملة — مادة الموصل والعزل الداخلي والطبقة الوسطى (بطانة) والغلاف الخارجي والتسليح والحماية من الحريق وطريقة التمديد (مش لازم تراي) — وعدّل أي قيمة والنتيجة بتتحدّث في نفس الصف على طول: تيار التصميم والقاطع ومقاس الكابل ووصفه بتركيبته الكاملة (زي <span class="num">Cu/XLPE/PVC</span> أو <span class="num">Cu/XLPE/LS0H/PVC</span> في حالة الحماية من الحريق) والفولتج دروب والمعيار اللي حكم المقاس. الصفوف اللي تحت أمثلة للتجربة، عدّلها أو امسحها واكتب أحمالك.</p>
+    <p>كل صف حمل لوحده: اكتب الحمل وقدرته، والنتيجة — القاطع ومقاس الكابل ووصفه والمعيار الحاكم — بتظهر في نفس الصف على طول. الصفوف اللي تحت أمثلة للتجربة، عدّلها أو امسحها واكتب أحمالك.</p><details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار شرح الأداة بالتفصيل" data-open="إخفاء شرح الأداة بالتفصيل">إظهار شرح الأداة بالتفصيل</span></summary><div class="exp-body"><p>جدول زي شيت الإكسيل: كل صف حمل لوحده بمواصفة كابله الكاملة — مادة الموصل والعزل الداخلي والطبقة الوسطى (بطانة) والغلاف الخارجي والتسليح والحماية من الحريق وطريقة التمديد (مش لازم تراي) — وعدّل أي قيمة والنتيجة بتتحدّث في نفس الصف على طول: تيار التصميم والقاطع ومقاس الكابل ووصفه بتركيبته الكاملة (زي <span class="num">Cu/XLPE/PVC</span> أو <span class="num">Cu/XLPE/LS0H/PVC</span> في حالة الحماية من الحريق) والفولتج دروب والمعيار اللي حكم المقاس. الصفوف اللي تحت أمثلة للتجربة، عدّلها أو امسحها واكتب أحمالك.</p></div></details>
   </div>
   <div class="card">
     <h3>إعدادات مشتركة على كل الأحمال</h3>
-    <div class="subbox" style="margin-top:0">
+<details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار إعدادات فحص الشورت سيركت" data-open="إخفاء إعدادات فحص الشورت سيركت">إظهار إعدادات فحص الشورت سيركت</span></summary><div class="exp-body">    <div class="subbox" style="margin-top:0">
       <div class="switch-row">
         <div>
           <div class="sw-label">فحص تحمل الشورت سيركت لكل الأحمال</div>
@@ -956,19 +1105,22 @@ footer b{color:var(--muted)}
       </div>
     </div>
 
-    <div class="ls-toolbar">
+</div></details>    <div class="ls-toolbar">
       <button class="btn-ghost" type="button" id="t6add">+ إضافة حمل</button>
+      <button class="btn-soft" type="button" id="t6dupSel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>تكرار الصف المحدد</button>
+      <button class="btn-soft" type="button" id="t6delSel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>حذف الصف المحدد</button>
       <span class="spacer"></span>
       <button class="btn-primary" type="button" id="t6csv">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12M7 10.5 12 15.5l5-5M4 20h16"/></svg>
         تنزيل CSV للإكسيل
       </button>
     </div>
-    <p class="hint" style="margin:0 0 8px"><b>تنبيهات سريعة:</b> الطبقة الوسطى (البطانة) والغلاف الخارجي والتسليح وطبقات الحماية من الحريق (LS0H وشريط الميكا Mica) مواصفة وصفية للكابل — <b>مش بيغيّروا</b> سعة التحميل ولا الفولتج دروب ولا القاطع ولا مقاس الكابل ولا المعيار الحاكم في الأداة الأولية دي، وبيظهروا في «وصف الكابل» وملف CSV بس. وخلي بالك: <b>LS0H لوحده يعني دخان قليل وبدون هالوجين ومقاومة انتشار اللهب، أما مقاومة الحريق بمعنى استمرارية الدائرة (circuit integrity) فتحتاج شريط ميكا واختبار حريق معتمد من المصنّع</b> — المواصفة النهائية من كتالوج السويدي/المصنّع، والأداة دي لا تعتمد مقاومة الحريق. طريقة التمديد ليها معامل بيضرب في سعة التحميل قبل معامل التخفيض (اللي هو للحرارة والتجميع بس، عشان ما تحسبش نفس التأثير مرتين). معاملات التمديد استرشادية أولية نسبةً للتراي المثقب طبقاً <span class="num">IEC 60364-5-52</span> — أكّد سعة التحميل النهائية من كتالوج السويدي (Elsewedy) لطريقة التمديد الفعلية بالظبط.</p>
+    <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار التنبيهات والملحوظات" data-open="إخفاء التنبيهات والملحوظات">إظهار التنبيهات والملحوظات</span></summary><div class="exp-body"><p class="hint" style="margin:0 0 8px"><b>تنبيهات سريعة:</b> الطبقة الوسطى (البطانة) والغلاف الخارجي والتسليح وطبقات الحماية من الحريق (LS0H وشريط الميكا Mica) مواصفة وصفية للكابل — <b>مش بيغيّروا</b> سعة التحميل ولا الفولتج دروب ولا القاطع ولا مقاس الكابل ولا المعيار الحاكم في الأداة الأولية دي، وبيظهروا في «وصف الكابل» وملف CSV بس. وخلي بالك: <b>LS0H لوحده يعني دخان قليل وبدون هالوجين ومقاومة انتشار اللهب، أما مقاومة الحريق بمعنى استمرارية الدائرة (circuit integrity) فتحتاج شريط ميكا واختبار حريق معتمد من المصنّع</b> — المواصفة النهائية من كتالوج السويدي/المصنّع، والأداة دي لا تعتمد مقاومة الحريق. طريقة التمديد ليها معامل بيضرب في سعة التحميل قبل معامل التخفيض (اللي هو للحرارة والتجميع بس، عشان ما تحسبش نفس التأثير مرتين). معاملات التمديد استرشادية أولية نسبةً للتراي المثقب طبقاً <span class="num">IEC 60364-5-52</span> — أكّد سعة التحميل النهائية من كتالوج السويدي (Elsewedy) لطريقة التمديد الفعلية بالظبط.</p></div></details>
+    <div class="col-toggles"><span class="ct-note">الأعمدة الأساسية ظاهرة — افتح اللي تحتاجه:</span><button class="col-toggle" type="button" data-col-toggle="t6:spec" aria-pressed="false"><span class="ct-arrow" aria-hidden="true">▾</span><span class="ct-label" data-closed="إظهار مواصفة الكابل" data-open="إخفاء مواصفة الكابل">إظهار مواصفة الكابل</span></button><button class="col-toggle" type="button" data-col-toggle="t6:detail" aria-pressed="false"><span class="ct-arrow" aria-hidden="true">▾</span><span class="ct-label" data-closed="إظهار النتائج التفصيلية" data-open="إخفاء النتائج التفصيلية">إظهار النتائج التفصيلية</span></button></div>
     <p class="ls-scroll-hint">الجدول أعرض من الشاشة — اسحبه يمين وشمال عشان تشوف أعمدة النتائج، واسم الحمل ثابت على الطرف وانت بتسحب.</p>
 
     <div class="ls-wrap">
-      <table class="ls" aria-label="جدول الأحمال">
+      <table class="ls hide-spec hide-detail" id="t6table" aria-label="جدول الأحمال">
         <thead>
           <tr class="group">
             <th></th>
@@ -1014,8 +1166,8 @@ footer b{color:var(--muted)}
       <div class="stat"><div class="k">سليمة / فيها مشكلة</div><div class="v" id="t6totStatus">—</div></div>
     </div>
 
-    <details class="notes">
-      <summary>المعادلات والافتراضات</summary>
+    <details class="notes expander">
+      <summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار المعادلات والافتراضات" data-open="إخفاء المعادلات والافتراضات">إظهار المعادلات والافتراضات</span></summary>
       <div class="body">
         <ul>
           <li>نفس حسابات أداة «الكابل والقاطع» بالظبط، مطبقة على كل صف: التيار ثلاثي <code>I = P×1000 / (√3 × 380 × cosφ)</code> وأحادي <code>I = P×1000 / (220 × cosφ)</code>، مضروباً في معامل الطلب.</li>
@@ -1031,7 +1183,7 @@ footer b{color:var(--muted)}
         </ul>
       </div>
     </details>
-    <p class="hint" style="margin-top:12px"><b>ملحوظة:</b> دي حسابات أولية (Preliminary) طبقاً لمعايير <span class="num">IEC 60364 / 60228 / 60909</span>. قبل التنفيذ أو الشراء، راجع النتائج على كتالوج السويدي (Elsewedy) ومواصفات المشروع وبيانات الشركات المصنعة الفعلية.</p>
+    <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار التنبيهات والملحوظات" data-open="إخفاء التنبيهات والملحوظات">إظهار التنبيهات والملحوظات</span></summary><div class="exp-body"><p class="hint" style="margin-top:12px"><b>ملحوظة:</b> دي حسابات أولية (Preliminary) طبقاً لمعايير <span class="num">IEC 60364 / 60228 / 60909</span>. قبل التنفيذ أو الشراء، راجع النتائج على كتالوج السويدي (Elsewedy) ومواصفات المشروع وبيانات الشركات المصنعة الفعلية.</p></div></details>
   </div>
 </section>
 
@@ -1039,7 +1191,7 @@ footer b{color:var(--muted)}
 <section class="panel" id="panel-t7" role="tabpanel" aria-labelledby="tab-t7">
   <div class="panel-head">
     <h2>الأحمال الديناميكية <span class="num">Dynamic Load</span> — الطلب الأقصى بمعامل التباين طبقاً للكود المصري</h2>
-    <p>للمحركات والأحمال الميكانيكية (طلمبات، مراوح، كمبروسر، تشيلر): اكتب كل مجموعة أحمال بعدد وحداتها الكلي وعدد وحدات التشغيل <span class="num">Duty</span>، والباقي بيبقى <span class="num">Stand-by</span> وبيُستبعد من الطلب الأقصى لأنه مش بيشتغل مع وحدة التشغيل في نفس الوقت. وحدات التشغيل بتترتب من الأكبر للأصغر وبيتطبق عليها معامل التباين من جدول الكود المصري حسب نوع المبنى، فتطلع لك مساهمة كل صف في الطلب الأقصى والإجمالي النهائي بالـ <span class="num">kW / kvar / kVA</span> وتيار التصميم والقاطع الرئيسي المقترح، وكمان <b>قاطع حماية وكابل لكل محرك</b> (لكل وحدة لوحدها) وكابل التغذية الرئيسي. الصفوف اللي تحت أمثلة للتجربة، عدّلها أو امسحها واكتب أحمالك.</p>
+    <p>اكتب كل مجموعة محركات بعددها الكلي وعدد وحدات التشغيل <span class="num">Duty</span>، والباقي <span class="num">Stand-by</span> بيُستبعد من الطلب الأقصى. النتيجة: الطلب الأقصى وتيار التصميم والقاطع والكابل الرئيسي، وقاطع وكابل لكل محرك. الصفوف اللي تحت أمثلة للتجربة.</p><details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار شرح الأداة بالتفصيل" data-open="إخفاء شرح الأداة بالتفصيل">إظهار شرح الأداة بالتفصيل</span></summary><div class="exp-body"><p>للمحركات والأحمال الميكانيكية (طلمبات، مراوح، كمبروسر، تشيلر): اكتب كل مجموعة أحمال بعدد وحداتها الكلي وعدد وحدات التشغيل <span class="num">Duty</span>، والباقي بيبقى <span class="num">Stand-by</span> وبيُستبعد من الطلب الأقصى لأنه مش بيشتغل مع وحدة التشغيل في نفس الوقت. وحدات التشغيل بتترتب من الأكبر للأصغر وبيتطبق عليها معامل التباين من جدول الكود المصري حسب نوع المبنى، فتطلع لك مساهمة كل صف في الطلب الأقصى والإجمالي النهائي بالـ <span class="num">kW / kvar / kVA</span> وتيار التصميم والقاطع الرئيسي المقترح، وكمان <b>قاطع حماية وكابل لكل محرك</b> (لكل وحدة لوحدها) وكابل التغذية الرئيسي. الصفوف اللي تحت أمثلة للتجربة، عدّلها أو امسحها واكتب أحمالك.</p></div></details>
   </div>
   <div class="card">
     <h3>إعدادات مشتركة على كل الأحمال</h3>
@@ -1052,7 +1204,7 @@ footer b{color:var(--muted)}
           <option value="hotel">فنادق صغيرة ومباني عامة</option>
           <option value="office" selected>مكاتب ومحلات ومباني عامة (عدا الورش والمصانع)</option>
         </select>
-        <div class="dyn-rule" id="t7rule" aria-live="polite"></div>
+        <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار قاعدة الكود المصري" data-open="إخفاء قاعدة الكود المصري">إظهار قاعدة الكود المصري</span></summary><div class="exp-body"><div class="dyn-rule" id="t7rule" aria-live="polite"></div></div></details>
       </div>
       <div class="field" id="f-t7volt">
         <label class="lbl" for="t7volt">جهد التغذية ثلاثي الأطوار <span class="unit">(V)</span></label>
@@ -1061,7 +1213,7 @@ footer b{color:var(--muted)}
         <div class="hint">الأحمال الديناميكية هنا ثلاثية الأطوار؛ التيار بيتحسب على الجهد ده</div>
       </div>
     </div>
-    <div class="grid3">
+<details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار الإعدادات المتقدمة (الاحتياطي والمحول)" data-open="إخفاء الإعدادات المتقدمة (الاحتياطي والمحول)">إظهار الإعدادات المتقدمة (الاحتياطي والمحول)</span></summary><div class="exp-body">    <div class="grid3">
       <div class="field" id="f-t7reserve">
         <label class="lbl" for="t7reserve">معامل احتياطي / نمو <span class="unit">(%)</span></label>
         <input type="text" id="t7reserve" inputmode="decimal" value="0" autocomplete="off">
@@ -1082,7 +1234,7 @@ footer b{color:var(--muted)}
       </div>
     </div>
 
-    <div class="subbox">
+</div></details><details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار إعدادات فحص الشورت سيركت" data-open="إخفاء إعدادات فحص الشورت سيركت">إظهار إعدادات فحص الشورت سيركت</span></summary><div class="exp-body">    <div class="subbox">
       <div class="switch-row">
         <div>
           <div class="sw-label">فحص تحمل الشورت سيركت لكابلات المواتير والكابل الرئيسي</div>
@@ -1107,7 +1259,7 @@ footer b{color:var(--muted)}
       </div>
     </div>
 
-    <div class="subbox">
+</div></details><details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار إعدادات كابل التغذية الرئيسي" data-open="إخفاء إعدادات كابل التغذية الرئيسي">إظهار إعدادات كابل التغذية الرئيسي</span></summary><div class="exp-body">    <div class="subbox">
       <h3 style="margin-bottom:6px">كابل التغذية الرئيسي</h3>
       <p class="hint" style="margin:0 0 12px">بيتحجّم من تيار التصميم بعد التباين والاحتياطي، بتنسيق <span class="num">Ib ≤ In ≤ Iz</span> مع القاطع الرئيسي، وحد فولتج دروب <span class="num">5%</span>. النتيجة في الإجماليات تحت الجدول.</p>
       <div class="dyn-main-grid">
@@ -1151,19 +1303,22 @@ footer b{color:var(--muted)}
       </div>
     </div>
 
-    <div class="ls-toolbar">
+</div></details>    <div class="ls-toolbar">
       <button class="btn-ghost" type="button" id="t7add">+ إضافة مجموعة أحمال</button>
+      <button class="btn-soft" type="button" id="t7dupSel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>تكرار الصف المحدد</button>
+      <button class="btn-soft" type="button" id="t7delSel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>حذف الصف المحدد</button>
       <span class="spacer"></span>
       <button class="btn-primary" type="button" id="t7csv">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12M7 10.5 12 15.5l5-5M4 20h16"/></svg>
         تنزيل CSV للإكسيل
       </button>
     </div>
-    <p class="hint" style="margin:0 0 8px"><b>تنبيهات سريعة:</b> وحدات <span class="num">Stand-by</span> بتظهر في الحمل المتصل لكن <b>مساهمتها في الطلب الأقصى صفر</b>، على فرض إنها مش بتشتغل بالتوازي مع وحدة التشغيل — لو الاحتياطي ممكن يشتغل بالتوازي أو التبديل الأوتوماتيكي بيتداخل لحظياً، احسبه <span class="num">Duty</span>. أحمال السلامة زي <b>طلمبة الحريق لا يتطبق عليها معامل تباين أبداً</b>: فعّل «حمل حرج» في صفها فتتحسب <span class="num">100%</span> دائماً وخارج ترتيب التباين. محركات المصاعد ليها اعتبارات خاصة في الكود ومش داخلة في الجدول ده. دي حسابات أولية (Preliminary) — راجعها على أحدث إصدار من الكود المصري ومواصفات المشروع قبل الاعتماد. <b>قواطع وكابلات المواتير:</b> كل وحدة — بما فيها وحدة <span class="num">Stand-by</span> — ليها قاطع حماية محرك وكابل فرعي لوحدها؛ استبعاد الـ Stand-by بيخص الطلب الأقصى بس، مش فرعها. كابل المحرك بيتحجّم على سعة تحميل <span class="num">Iz ≥ 125%</span> من تيار المحرك <span class="num">FLC</span>، والقاطع المقترح <span class="num">MPCB</span> بمدى ضبط يغطي الـ FLC وبيتظبط عليه — لأنه بيحمي المحرك من الحمل الزائد والشورت سيركت، أما MCB عادي فوق الـ FLC فمش بيحمي المحرك من الحمل الزائد.</p>
+    <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار التنبيهات والملحوظات" data-open="إخفاء التنبيهات والملحوظات">إظهار التنبيهات والملحوظات</span></summary><div class="exp-body"><p class="hint" style="margin:0 0 8px"><b>تنبيهات سريعة:</b> وحدات <span class="num">Stand-by</span> بتظهر في الحمل المتصل لكن <b>مساهمتها في الطلب الأقصى صفر</b>، على فرض إنها مش بتشتغل بالتوازي مع وحدة التشغيل — لو الاحتياطي ممكن يشتغل بالتوازي أو التبديل الأوتوماتيكي بيتداخل لحظياً، احسبه <span class="num">Duty</span>. أحمال السلامة زي <b>طلمبة الحريق لا يتطبق عليها معامل تباين أبداً</b>: فعّل «حمل حرج» في صفها فتتحسب <span class="num">100%</span> دائماً وخارج ترتيب التباين. محركات المصاعد ليها اعتبارات خاصة في الكود ومش داخلة في الجدول ده. دي حسابات أولية (Preliminary) — راجعها على أحدث إصدار من الكود المصري ومواصفات المشروع قبل الاعتماد. <b>قواطع وكابلات المواتير:</b> كل وحدة — بما فيها وحدة <span class="num">Stand-by</span> — ليها قاطع حماية محرك وكابل فرعي لوحدها؛ استبعاد الـ Stand-by بيخص الطلب الأقصى بس، مش فرعها. كابل المحرك بيتحجّم على سعة تحميل <span class="num">Iz ≥ 125%</span> من تيار المحرك <span class="num">FLC</span>، والقاطع المقترح <span class="num">MPCB</span> بمدى ضبط يغطي الـ FLC وبيتظبط عليه — لأنه بيحمي المحرك من الحمل الزائد والشورت سيركت، أما MCB عادي فوق الـ FLC فمش بيحمي المحرك من الحمل الزائد.</p></div></details>
+    <div class="col-toggles"><span class="ct-note">الأعمدة الأساسية ظاهرة — افتح اللي تحتاجه:</span><button class="col-toggle" type="button" data-col-toggle="t7:spec" aria-pressed="false"><span class="ct-arrow" aria-hidden="true">▾</span><span class="ct-label" data-closed="إظهار مواصفة الكابل" data-open="إخفاء مواصفة الكابل">إظهار مواصفة الكابل</span></button><button class="col-toggle" type="button" data-col-toggle="t7:motor" aria-pressed="false"><span class="ct-arrow" aria-hidden="true">▾</span><span class="ct-label" data-closed="إظهار تفاصيل المحرك والبدء" data-open="إخفاء تفاصيل المحرك والبدء">إظهار تفاصيل المحرك والبدء</span></button><button class="col-toggle" type="button" data-col-toggle="t7:detail" aria-pressed="false"><span class="ct-arrow" aria-hidden="true">▾</span><span class="ct-label" data-closed="إظهار النتائج التفصيلية" data-open="إخفاء النتائج التفصيلية">إظهار النتائج التفصيلية</span></button></div>
     <p class="ls-scroll-hint">الجدول أعرض من الشاشة — اسحبه يمين وشمال عشان تشوف أعمدة النتائج، واسم الحمل ثابت على الطرف وانت بتسحب.</p>
 
     <div class="ls-wrap">
-      <table class="ls dyn" aria-label="الأحمال الديناميكية ومعامل التباين">
+      <table class="ls dyn hide-spec hide-motor hide-detail" id="t7table" aria-label="الأحمال الديناميكية ومعامل التباين">
         <thead>
           <tr class="group">
             <th></th>
@@ -1214,23 +1369,25 @@ footer b{color:var(--muted)}
       </table>
     </div>
 
-    <div class="dyn-totals" aria-live="polite">
-      <div class="stat"><div class="k">إجمالي الحمل المتصل</div><div class="v" id="t7totConn">—</div><div class="note">كل الوحدات بما فيها Stand-by</div></div>
-      <div class="stat"><div class="k">إجمالي حمل Duty قبل التباين</div><div class="v" id="t7totDuty">—</div><div class="note">وحدات التشغيل فقط، بالقدرة المقننة</div></div>
-      <div class="stat"><div class="k">Stand-by المستبعد من الطلب الأقصى</div><div class="v" id="t7totStandby">—</div><div class="note">مساهمته في الطلب الأقصى صفر</div></div>
+    <div class="col-toggles" style="margin-top:16px"><button class="col-toggle" type="button" id="t7totalsToggle" aria-pressed="false"><span class="ct-arrow" aria-hidden="true">▾</span><span class="ct-label" data-closed="إظهار الإجماليات التفصيلية" data-open="إخفاء الإجماليات التفصيلية">إظهار الإجماليات التفصيلية</span></button></div>
+    <div class="dyn-totals" id="t7totals" aria-live="polite">
+      <div class="stat detail-tile"><div class="k">إجمالي الحمل المتصل</div><div class="v" id="t7totConn">—</div><div class="note">كل الوحدات بما فيها Stand-by</div></div>
+      <div class="stat detail-tile"><div class="k">إجمالي حمل Duty قبل التباين</div><div class="v" id="t7totDuty">—</div><div class="note">وحدات التشغيل فقط، بالقدرة المقننة</div></div>
+      <div class="stat detail-tile"><div class="k">Stand-by المستبعد من الطلب الأقصى</div><div class="v" id="t7totStandby">—</div><div class="note">مساهمته في الطلب الأقصى صفر</div></div>
       <div class="stat hero"><div class="k">الطلب الأقصى بعد التباين</div><div class="v" id="t7totMD">—</div><div class="note" id="t7totMDsub">—</div></div>
-      <div class="stat"><div class="k">معامل التطابق المكافئ / معامل التباين</div><div class="v" id="t7totCoin">—</div><div class="note">التطابق = الطلب الأقصى ÷ مجموع الطلبات القصوى الفردية لوحدات Duty بعد معامل الاستخدام، والتباين مقلوبه</div></div>
+      <div class="stat detail-tile"><div class="k">معامل التطابق المكافئ / معامل التباين</div><div class="v" id="t7totCoin">—</div><div class="note">التطابق = الطلب الأقصى ÷ مجموع الطلبات القصوى الفردية لوحدات Duty بعد معامل الاستخدام، والتباين مقلوبه</div></div>
       <div class="stat"><div class="k">تيار التصميم</div><div class="v" id="t7totI">—</div><div class="note" id="t7totIsub">عند جهد التغذية</div></div>
       <div class="stat"><div class="k">القاطع الرئيسي المقترح</div><div class="v" id="t7totBreaker">—</div><div class="note">أقرب مقاس قياسي — أولي، راجع قدرة القطع والتنسيق</div></div>
       <div class="stat hero"><div class="k">كابل التغذية الرئيسي</div><div class="v" id="t7totMainCable">—</div><div class="note" id="t7totMainCableSub">من تيار التصميم بعد التباين والاحتياطي</div></div>
-      <div class="stat"><div class="k">أكبر محرك Duty وتيار بدئه</div><div class="v" id="t7totLargest">—</div><div class="note" id="t7totLargestSub">—</div></div>
-      <div class="stat" id="t7dipTile" hidden><div class="k">هبوط الجهد التقريبي عند بدء أكبر محرك</div><div class="v" id="t7totDip">—</div><div class="note" id="t7totDipSub">—</div></div>
+      <div class="stat detail-tile"><div class="k">أكبر محرك Duty وتيار بدئه</div><div class="v" id="t7totLargest">—</div><div class="note" id="t7totLargestSub">—</div></div>
+      <div class="stat detail-tile" id="t7dipTile" hidden><div class="k">هبوط الجهد التقريبي عند بدء أكبر محرك</div><div class="v" id="t7totDip">—</div><div class="note" id="t7totDipSub">—</div></div>
     </div>
 
-    <div id="t7note" style="margin-top:16px"></div>
+    <details class="expander" id="sldExpander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار مخطط SLD (مخطط أحادي الخط)" data-open="إخفاء مخطط SLD (مخطط أحادي الخط)">إظهار مخطط SLD (مخطط أحادي الخط)</span></summary><div class="exp-body"><div class="sld-toolbar"><button class="btn-soft" type="button" id="sldWhiteToggle" aria-pressed="true">خلفية بيضاء للطباعة</button><button class="btn-soft" type="button" id="sldFitToggle" aria-pressed="false">ملاءمة العرض</button><span class="spacer"></span><button class="btn-soft" type="button" id="sldSvgBtn">تنزيل SVG</button><button class="btn-soft" type="button" id="sldPngBtn">تنزيل PNG</button><button class="btn-soft" type="button" id="sldPrintBtn" aria-pressed="false">نسخة للطباعة</button></div><div class="sld-scroll" id="sldScroll"><div id="sldCanvas" role="img" aria-label="مخطط أحادي الخط SLD للأحمال الديناميكية"></div></div><p class="hint">المخطط بيترسم تلقائياً من جدول الأحمال الديناميكية وبيتحدّث مع أي تعديل. لو الفروع كتير، اسحب المخطط يمين وشمال أو فعّل «ملاءمة العرض».</p></div></details>
+    <details class="expander" id="t7noteExpander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار شرح حساب الطلب الأقصى" data-open="إخفاء شرح حساب الطلب الأقصى">إظهار شرح حساب الطلب الأقصى</span></summary><div class="exp-body"><div id="t7note"></div></div></details>
 
-    <details class="notes">
-      <summary>المعادلات والافتراضات ومرجع الكود المصري</summary>
+    <details class="notes expander">
+      <summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار المعادلات والافتراضات ومرجع الكود المصري" data-open="إخفاء المعادلات والافتراضات ومرجع الكود المصري">إظهار المعادلات والافتراضات ومرجع الكود المصري</span></summary>
       <div class="body">
         <ul>
           <li>تعريفات الكود المصري: <b>معامل التباين</b> (Diversity Factor) هو النسبة بين مجموع الطلبات القصوى لأجزاء المنظومة والطلب الأقصى لكامل المنظومة، و<b>معامل التطابق</b> (Coincidence Factor) هو مقلوبه. القيم الإرشادية في الكود تقريبية لأن التباين بيعتمد على طبيعة الاستخدام. المعاملان المعروضان هنا بيتحسبوا على مجموع الطلبات القصوى الفردية لوحدات Duty بعد الكفاءة ومعامل الاستخدام (من غير Stand-by)، عشان معامل الاستخدام ما يتحسبش مرة تانية كأنه تباين.</li>
@@ -1249,7 +1406,7 @@ footer b{color:var(--muted)}
         </ul>
       </div>
     </details>
-    <p class="hint" style="margin-top:12px"><b>ملحوظة:</b> دي حسابات أولية (Preliminary) طبقاً لجدول معاملات الطلب للمحركات في الكود المصري. قبل التنفيذ أو الشراء أو اعتماد قدرة المحول والقاطع الرئيسي، راجع النتائج على أحدث إصدار من الكود ومواصفات المشروع وبيانات المحركات الفعلية، والتصميم النهائي مسؤولية المهندس المصمم.</p>
+    <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار التنبيهات والملحوظات" data-open="إخفاء التنبيهات والملحوظات">إظهار التنبيهات والملحوظات</span></summary><div class="exp-body"><p class="hint" style="margin-top:12px"><b>ملحوظة:</b> دي حسابات أولية (Preliminary) طبقاً لجدول معاملات الطلب للمحركات في الكود المصري. قبل التنفيذ أو الشراء أو اعتماد قدرة المحول والقاطع الرئيسي، راجع النتائج على أحدث إصدار من الكود ومواصفات المشروع وبيانات المحركات الفعلية، والتصميم النهائي مسؤولية المهندس المصمم.</p></div></details>
   </div>
 </section>
 
@@ -1257,7 +1414,7 @@ footer b{color:var(--muted)}
 <section class="panel" id="panel-t8" role="tabpanel" aria-labelledby="tab-t8">
   <div class="panel-head">
     <h2>ترانك الداتا <span class="num">Data Trunking</span> — تحجيم مسار كابلات الشبكة والفايبر</h2>
-    <p>ضيف كابلات الداتا بأنواعها وأعدادها، وهنحسب مساحة مقطعها ونقترح أصغر مقاس ترانك قياسي يستوعبها عند نسبة الامتلاء اللي تختارها، مع احتياطي مستقبلي للنمو. الصفوف اللي تحت أمثلة للتجربة، عدّلها أو امسحها واكتب كابلاتك.</p>
+    <p>ضيف كابلات الداتا بأنواعها وأعدادها، وهنقترح أصغر مقاس ترانك قياسي يستوعبها مع احتياطي للنمو. الصفوف اللي تحت أمثلة للتجربة، عدّلها أو امسحها واكتب كابلاتك.</p><details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار شرح الأداة بالتفصيل" data-open="إخفاء شرح الأداة بالتفصيل">إظهار شرح الأداة بالتفصيل</span></summary><div class="exp-body"><p>ضيف كابلات الداتا بأنواعها وأعدادها، وهنحسب مساحة مقطعها ونقترح أصغر مقاس ترانك قياسي يستوعبها عند نسبة الامتلاء اللي تختارها، مع احتياطي مستقبلي للنمو. الصفوف اللي تحت أمثلة للتجربة، عدّلها أو امسحها واكتب كابلاتك.</p></div></details>
   </div>
   <div class="layout">
     <div class="card">
@@ -1265,8 +1422,8 @@ footer b{color:var(--muted)}
       <div class="data-head"><span>نوع الكابل</span><span>العدد</span><span>قطر الكابل (mm)</span><span></span></div>
       <div id="t8rows"></div>
       <button class="add-btn" type="button" id="t8add">+ إضافة نوع كابل</button>
-      <p class="hint">الأقطار الافتراضية تقريبية (Cat5e ‏5.2، Cat6 ‏6.2، Cat6A ‏7.5، Cat7 ‏8.0، فايبر داخلي ‏3.0 مم) وبتختلف حسب الشركة المصنعة ونوع الكابل (UTP/FTP/SFTP وعدد الأزواج) — أكّد القطر من داتا شيت الكابل المستخدم فعلياً، وعدّله في الخلية لو مختلف.</p>
-      <div class="grid2" style="margin-top:16px">
+      <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار التنبيهات والملحوظات" data-open="إخفاء التنبيهات والملحوظات">إظهار التنبيهات والملحوظات</span></summary><div class="exp-body"><p class="hint">الأقطار الافتراضية تقريبية (Cat5e ‏5.2، Cat6 ‏6.2، Cat6A ‏7.5، Cat7 ‏8.0، فايبر داخلي ‏3.0 مم) وبتختلف حسب الشركة المصنعة ونوع الكابل (UTP/FTP/SFTP وعدد الأزواج) — أكّد القطر من داتا شيت الكابل المستخدم فعلياً، وعدّله في الخلية لو مختلف.</p></div></details>
+<details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار إعدادات الامتلاء والاحتياطي" data-open="إخفاء إعدادات الامتلاء والاحتياطي">إظهار إعدادات الامتلاء والاحتياطي</span></summary><div class="exp-body">      <div class="grid2" style="margin-top:16px">
         <div class="field" id="f-t8fill">
           <label class="lbl" for="t8fill">أقصى نسبة امتلاء <span class="unit">(%)</span></label>
           <input type="text" id="t8fill" inputmode="decimal" value="40" autocomplete="off">
@@ -1280,15 +1437,17 @@ footer b{color:var(--muted)}
           <div class="hint">نسبة زيادة على مساحة الكابلات الحالية قبل التحجيم</div>
         </div>
       </div>
-      <div class="ls-toolbar">
+</div></details>      <div class="ls-toolbar">
+      <button class="btn-soft" type="button" id="t8dupSel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>تكرار الصف المحدد</button>
+      <button class="btn-soft" type="button" id="t8delSel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>حذف الصف المحدد</button>
         <span class="spacer"></span>
         <button class="btn-primary" type="button" id="t8csv">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12M7 10.5 12 15.5l5-5M4 20h16"/></svg>
           تنزيل CSV للإكسيل
         </button>
       </div>
-      <details class="notes">
-        <summary>المعادلات والتنبيهات</summary>
+      <details class="notes expander">
+        <summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار المعادلات والتنبيهات" data-open="إخفاء المعادلات والتنبيهات">إظهار المعادلات والتنبيهات</span></summary>
         <div class="body">
           <ul>
             <li>مساحة الكابل الواحد <code>A = π·d² / 4</code>، ومساحة الترانك الداخلية المطلوبة = <code>Σ(العدد × A) × (1 + الاحتياطي) / أقصى نسبة امتلاء</code>، وبنختار أصغر مقاس قياسي من القائمة مساحته لا تقل عن المطلوبة. المقاسات هنا أبعاد داخلية اسمية (عرض×ارتفاع) — أكّد المساحة الداخلية الفعلية من كتالوج مصنّع الترانك، لأن سمك الجدران والفواصل بيقللها.</li>
@@ -1313,12 +1472,13 @@ footer b{color:var(--muted)}
 </section>
 
 <footer>
-  <p><b>ملحوظة مهمة:</b> دي حسابات أولية (Preliminary) طبقاً لمعايير <span class="num">IEC 60364 / 60228 / 60909</span>، ومعاملات تباين الأحمال الديناميكية طبقاً لجدول الكود المصري، ونسبة امتلاء ترانك الداتا كممارسة مسارات طبقاً <span class="num">TIA-569</span>، لأغراض التصميم والتعليم. قبل التنفيذ أو الشراء، راجع النتائج على أحدث إصدار من الكود المصري وكتالوج السويدي (Elsewedy) ومواصفات المشروع وبيانات الشركات المصنعة الفعلية.</p>
+  <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار التنبيهات والملحوظات" data-open="إخفاء التنبيهات والملحوظات">إظهار التنبيهات والملحوظات</span></summary><div class="exp-body"><p><b>ملحوظة مهمة:</b> دي حسابات أولية (Preliminary) طبقاً لمعايير <span class="num">IEC 60364 / 60228 / 60909</span>، ومعاملات تباين الأحمال الديناميكية طبقاً لجدول الكود المصري، ونسبة امتلاء ترانك الداتا كممارسة مسارات طبقاً <span class="num">TIA-569</span>، لأغراض التصميم والتعليم. قبل التنفيذ أو الشراء، راجع النتائج على أحدث إصدار من الكود المصري وكتالوج السويدي (Elsewedy) ومواصفات المشروع وبيانات الشركات المصنعة الفعلية.</p></div></details>
   <p><span class="num">Eduneers Tools</span> — أدوات حسابية من <b>EDUNEERS</b> لمهندسي وطلاب التوزيع الكهربائي.</p>
 </footer>
 
 </div>
 
+<div id="sldPrintArea" aria-hidden="true"></div>
 <div id="summaryBar" role="status">
   <span class="dot" aria-hidden="true"></span>
   <span class="txt" id="summaryText">—</span>
@@ -1397,6 +1557,10 @@ function field(id, opts){
   else if(opts.lte != null && !(v <= opts.lte)) msg = opts.lteMsg || ("لازم يكون " + opts.lte + " أو أقل");
   else if(opts.lt != null && !(v < opts.lt)) msg = opts.ltMsg || ("لازم يكون أقل من " + opts.lt);
   if(wrap) wrap.classList.toggle("invalid", !!msg);
+  if(msg && input.closest){
+    var det = input.closest("details.expander");
+    if(det && !det.open) det.open = true;
+  }
   if(err) err.textContent = msg;
   input.setAttribute("aria-invalid", msg ? "true" : "false");
   return msg ? NaN : v;
@@ -1529,11 +1693,11 @@ function calcT1(){
         "حتى أكبر مقاس (<span class='num'>300 mm²</span>" + (sets>1 ? " × " + sets : "") + ") مش محقق: " + reasons.join(" و") + ". " +
         "جرّب تزود عدد الكابلات المتوازية (Sets)، أو قسّم الحمل على أكثر من فيدر" +
         (t1FaultOn ? "، أو راجع زمن فصل القاطع — قاطع أسرع بيقلل المقاس المطلوب للشورت سيركت" : "") + ".") +
-      '<div class="criteria"><h4>أقل مقاس مطلوب لكل معيار</h4>' +
+      '<details class="expander result-expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار تفاصيل المعايير" data-open="إخفاء تفاصيل المعايير">إظهار تفاصيل المعايير</span></summary><div class="exp-body"><div class="criteria"><h4>أقل مقاس مطلوب لكل معيار</h4>' +
       critRow("سعة التحميل Ampacity", "Iz ≥ In بعد التخفيض", idxAmp, false) +
       critRow("هبوط الجهد Voltage Drop", "VD ≤ " + fmt(vdMax,1) + "% على طول " + fmt(len,0) + " م", idxVd, false) +
       critRow("تحمل الشورت سيركت", t1FaultOn ? "S ≥ " + fmt(sMinFault,1) + " mm² (أدياباتي)" : "الفحص غير مفعّل", idxSc, false, t1FaultOn ? null : "—") +
-      '</div>';
+      '</div></div></details>';
     setSummary("t1", "مفيش مقاس كافٍ — زوّد الـ Sets أو قسّم الحمل", "");
     return;
   }
@@ -1594,11 +1758,11 @@ function calcT1(){
       '<div class="node"><div class="n">' + In + ' A</div><div class="t">In القاطع</div></div><div class="le">≤</div>' +
       '<div class="node"><div class="n">' + fmt(Iz,1) + ' A</div><div class="t">Iz الكابل</div></div>' +
     '</div>' +
-    '<div class="criteria"><h4>أقل مقاس مطلوب لكل معيار — والمقاس النهائي هو الأكبر فيهم</h4>' +
+    '<details class="expander result-expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار تفاصيل المعايير" data-open="إخفاء تفاصيل المعايير">إظهار تفاصيل المعايير</span></summary><div class="exp-body"><div class="criteria"><h4>أقل مقاس مطلوب لكل معيار — والمقاس النهائي هو الأكبر فيهم</h4>' +
       critRow("سعة التحميل Ampacity", "Iz ≥ In = " + In + " A بعد التخفيض", idxAmp, govNames.indexOf("amp") >= 0) +
       critRow("هبوط الجهد Voltage Drop", "VD ≤ " + fmt(vdMax,1) + "% على طول " + fmt(len,0) + " م", idxVd, govNames.indexOf("vd") >= 0) +
       critRow("تحمل الشورت سيركت", t1FaultOn ? "S ≥ " + fmt(sMinFault,1) + " mm² عند " + fmt(faultKa,1) + " kA / " + fmt(faultT,2) + " s" : "الفحص غير مفعّل", idxSc, govNames.indexOf("sc") >= 0, t1FaultOn ? null : "—") +
-    '</div>' +
+    '</div></div></details>' +
     (mat === "al" ? '<p class="hint">قيم الألومنيوم (السعة والمقاومة) تقريبية — أكّدها من كتالوج الشركة المصنعة قبل الاعتماد.</p>' : '');
 
   var plain = "Eduneers Tools — تحجيم الكابل والقاطع\n" +
@@ -1749,6 +1913,8 @@ function makeRow(container, dia, qty){
   row.innerHTML =
     '<div class="field"><input type="text" inputmode="decimal" class="row-dia" value="' + dia + '" aria-label="قطر الكابل بالمليمتر"><div class="err"></div></div>' +
     '<div class="field"><input type="text" inputmode="numeric" class="row-qty" value="' + qty + '" aria-label="عدد الكابلات"><div class="err"></div></div>' +
+    '<button type="button" class="icon-btn row-dup" aria-label="تكرار الصف" title="تكرار الصف">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>' +
     '<button type="button" class="remove-btn" aria-label="حذف الصف">×</button>';
   container.appendChild(row);
   return row;
@@ -2063,7 +2229,7 @@ function validateLoadRow(tr, d){
     var input = tr.querySelector("." + c[0]);
     input.classList.toggle("invalid-cell", !c[1]);
     input.setAttribute("aria-invalid", c[1] ? "false" : "true");
-    if(!c[1]) errors.push(c[2]);
+    if(!c[1]){ errors.push(c[2]); revealInvalidCell(input); }
   });
   return errors;
 }
@@ -2076,6 +2242,7 @@ function calcT6(){
   } else { clearField("t6faultka"); clearField("t6faultt"); }
 
   var rows = Array.prototype.slice.call($("t6rows").querySelectorAll(".ls-row"));
+  syncRowToolbar("t6");
   var totKw = 0, totIb = 0, okCount = 0, badCount = 0;
   lsLast = [];
 
@@ -2167,6 +2334,7 @@ $("t6faultToggle").addEventListener("click", function(){
 $("t6add").addEventListener("click", function(){
   var tr = makeLoadRow({name:"حمل جديد", kw:10, phases:3, pf:0.85, demand:1, len:30,
     mat:"cu", ins:"xlpe", bedding:"none", sheath:"pvc", armour:"none", fire:"normal", install:"tray", derate:0.9, vdMax:5});
+  selectRow("t6", tr);
   calcT6();
   var nameInput = tr.querySelector(".ls-name");
   nameInput.focus(); nameInput.select();
@@ -2187,10 +2355,16 @@ $("t6rows").addEventListener("click", function(e){
   var dup = e.target.closest(".ls-dup"), del = e.target.closest(".ls-del");
   if(dup){
     var src = dup.closest(".ls-row");
-    makeLoadRow(readLoadRow(src), src);
+    var nr6 = makeLoadRow(readLoadRow(src), src);
+    copyRowValues(src, nr6);
+    selectRow("t6", nr6);
     calcT6();
   } else if(del && !del.disabled){
-    del.closest(".ls-row").remove();
+    var row6 = del.closest(".ls-row");
+    var next6 = row6.nextElementSibling || row6.previousElementSibling;
+    row6.remove();
+    selectedRows.t6 = null;
+    selectRow("t6", next6);
     calcT6();
   }
 });
@@ -2557,7 +2731,7 @@ function validateDynRow(tr, d){
     var input = tr.querySelector("." + c[0]);
     input.classList.toggle("invalid-cell", !c[1]);
     input.setAttribute("aria-invalid", c[1] ? "false" : "true");
-    if(!c[1]) errors.push(c[2]);
+    if(!c[1]){ errors.push(c[2]); revealInvalidCell(input); }
   });
   return errors;
 }
@@ -2594,6 +2768,7 @@ function calcT7(){
   var mainValid = !isNaN(mainLen) && !isNaN(mainDerate);
 
   var rows = Array.prototype.slice.call($("t7rows").querySelectorAll(".dyn-row"));
+  syncRowToolbar("t7");
   var data = rows.map(readDynRow);
   var errorsList = rows.map(function(tr, i){ return validateDynRow(tr, data[i]); });
   var validIdx = [];
@@ -2714,6 +2889,8 @@ function calcT7(){
     $("t7note").innerHTML = govBadge("bad", "راجع المدخلات المظللة بالأحمر",
       "فيه قيم غير صالحة في الإعدادات أو صفوف الجدول، والإجماليات هتظهر أول ما تتصلح.");
     setSummary("t7", "الأحمال الديناميكية: راجع المدخلات المظللة بالأحمر", "");
+    $("t7noteExpander").open = true;
+    renderSLD();
     return;
   }
 
@@ -2843,6 +3020,7 @@ function calcT7(){
     (mainFeeder && mainFeeder.cable.ok ? " · الكابل الرئيسي <span class='num'>" + mainFeeder.cable.cable + "</span>" : "") +
     " · Stand-by مستبعد <span class='num'>" + fmt(t.standbyKva,1) + " kVA</span>",
     plain);
+  renderSLD();
 }
 DYN_SAMPLES.forEach(function(d){ makeDynRow(d); });
 
@@ -2856,6 +3034,7 @@ $("t7add").addEventListener("click", function(){
   var tr = makeDynRow({name:"حمل ديناميكي جديد", type:"pump", total:2, duty:1, kw:15,
     powerType:"shaft", eta:0.88, pf:0.85, util:1, start:"star", startMult:2, critical:false,
     len:30, mat:"cu", ins:"xlpe", install:"tray", derate:1, vdMax:5});
+  selectRow("t7", tr);
   calcT7();
   var nameInput = tr.querySelector(".dyn-name");
   nameInput.focus(); nameInput.select();
@@ -2878,10 +3057,16 @@ $("t7rows").addEventListener("click", function(e){
     calcT7();
   } else if(dup){
     var src = dup.closest(".dyn-row");
-    makeDynRow(readDynRow(src), src);
+    var nr7 = makeDynRow(readDynRow(src), src);
+    copyRowValues(src, nr7);
+    selectRow("t7", nr7);
     calcT7();
   } else if(del && !del.disabled){
-    del.closest(".dyn-row").remove();
+    var row7 = del.closest(".dyn-row");
+    var next7 = row7.nextElementSibling || row7.previousElementSibling;
+    row7.remove();
+    selectedRows.t7 = null;
+    selectRow("t7", next7);
     calcT7();
   }
 });
@@ -3076,6 +3261,7 @@ function calcT8(){
     gteMsg:"الاحتياطي ما ينفعش يكون سالب",
     lteMsg:"الاحتياطي كبير جداً — راجع القيمة"});
   var rows = Array.prototype.slice.call($("t8rows").querySelectorAll(".data-row"));
+  syncRowToolbar("t8");
   var data = rows.map(readDataRow);
   var rowsValid = true;
   rows.forEach(function(row, i){
@@ -3171,7 +3357,8 @@ function calcT8(){
 T8_SAMPLES.forEach(function(d){ makeDataRow(d); });
 
 $("t8add").addEventListener("click", function(){
-  makeDataRow({type:"cat6", qty:24, dia:DATA_TYPES.cat6.dia});
+  var tr8 = makeDataRow({type:"cat6", qty:24, dia:DATA_TYPES.cat6.dia});
+  selectRow("t8", tr8);
   calcT8();
 });
 $("t8rows").addEventListener("input", function(){ calcT8(); });
@@ -3187,10 +3374,16 @@ $("t8rows").addEventListener("click", function(e){
   var dup = e.target.closest(".data-dup"), del = e.target.closest(".data-del");
   if(dup){
     var src = dup.closest(".data-row");
-    makeDataRow(readDataRow(src), src);
+    var nr8 = makeDataRow(readDataRow(src), src);
+    copyRowValues(src, nr8);
+    selectRow("t8", nr8);
     calcT8();
   } else if(del && !del.disabled){
-    del.closest(".data-row").remove();
+    var row8 = del.closest(".data-row");
+    var next8 = row8.nextElementSibling || row8.previousElementSibling;
+    row8.remove();
+    selectedRows.t8 = null;
+    selectRow("t8", next8);
     calcT8();
   }
 });
@@ -3241,6 +3434,460 @@ $("t8csv").addEventListener("click", function(){
   a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 });
+
+/* ================= simplification: expanders, column groups, row toolbars ================= */
+document.addEventListener("toggle", function(e){
+  var d = e.target;
+  if(!d.classList || !d.classList.contains("expander")) return;
+  var lab = d.querySelector(":scope > summary .exp-label");
+  if(lab) lab.textContent = d.open ? lab.getAttribute("data-open") : lab.getAttribute("data-closed");
+}, true);
+
+var COL_GROUPS = {
+  t6:{table:"t6table", base:1100, inputCols:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],
+      resCols:[17,18,19,20,21,22,23],
+      groups:{spec:{cols:[7,8,9,10,11,12,13,14,15,16], extra:800},
+              detail:{cols:[4,6,17,21], extra:380}}},
+  t7:{table:"t7table", base:1660,
+      inputCols:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],
+      resCols:[21,22,23,24,25,26,27,28,29,30,31,32,33,34,35],
+      groups:{spec:{cols:[15,16,17,18,19,20], extra:640},
+              motor:{cols:[3,8,9,11,12,13,24,28], extra:820},
+              detail:{cols:[21,22,23,27,32,33], extra:680}}}
+};
+function applyColumnGroups(tool){
+  var cfg = COL_GROUPS[tool], table = $(cfg.table);
+  if(!table) return;
+  var hidden = {}, width = cfg.base;
+  Object.keys(cfg.groups).forEach(function(g){
+    if(table.classList.contains("hide-" + g)){
+      cfg.groups[g].cols.forEach(function(c){ hidden[c] = true; });
+    } else width += cfg.groups[g].extra;
+  });
+  table.style.minWidth = width + "px";
+  var groupCells = table.querySelectorAll("thead tr.group th");
+  if(groupCells.length >= 3){
+    groupCells[1].colSpan = cfg.inputCols.filter(function(c){ return !hidden[c]; }).length;
+    groupCells[2].colSpan = cfg.resCols.filter(function(c){ return !hidden[c]; }).length;
+  }
+}
+function setColumnGroup(tool, group, show){
+  var table = $(COL_GROUPS[tool].table);
+  table.classList.toggle("hide-" + group, !show);
+  var btn = document.querySelector('[data-col-toggle="' + tool + ':' + group + '"]');
+  if(btn){
+    btn.setAttribute("aria-pressed", show ? "true" : "false");
+    var lab = btn.querySelector(".ct-label");
+    if(lab) lab.textContent = show ? lab.getAttribute("data-open") : lab.getAttribute("data-closed");
+  }
+  applyColumnGroups(tool);
+}
+document.querySelectorAll("[data-col-toggle]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var parts = btn.getAttribute("data-col-toggle").split(":");
+    var table = $(COL_GROUPS[parts[0]].table);
+    setColumnGroup(parts[0], parts[1], table.classList.contains("hide-" + parts[1]));
+  });
+});
+applyColumnGroups("t6");
+applyColumnGroups("t7");
+/* an invalid cell in a hidden column group reveals its group so it can be fixed */
+function revealInvalidCell(input){
+  var td = input.closest ? input.closest("td") : null;
+  if(!td) return;
+  var table = td.closest("table");
+  if(!table || (table.id !== "t6table" && table.id !== "t7table")) return;
+  var tool = table.id === "t6table" ? "t6" : "t7";
+  var idx = td.cellIndex + 1;
+  Object.keys(COL_GROUPS[tool].groups).forEach(function(g){
+    if(COL_GROUPS[tool].groups[g].cols.indexOf(idx) >= 0 &&
+       table.classList.contains("hide-" + g)){
+      setColumnGroup(tool, g, true);
+    }
+  });
+}
+
+var selectedRows = {t6:null, t7:null, t8:null};
+var ROW_CFG = {
+  t6:{box:"t6rows", rowClass:"ls-row", read:readLoadRow, make:makeLoadRow, calc:calcT6, focusSel:".ls-name"},
+  t7:{box:"t7rows", rowClass:"dyn-row", read:readDynRow, make:makeDynRow, calc:calcT7, focusSel:".dyn-name"},
+  t8:{box:"t8rows", rowClass:"data-row", read:readDataRow, make:makeDataRow, calc:calcT8, focusSel:".data-qty"}
+};
+function getToolRows(tool){
+  return Array.prototype.slice.call(
+    $(ROW_CFG[tool].box).querySelectorAll("." + ROW_CFG[tool].rowClass));
+}
+function selectRow(tool, row){
+  if(selectedRows[tool] && selectedRows[tool] !== row)
+    selectedRows[tool].classList.remove("row-selected");
+  selectedRows[tool] = row || null;
+  if(row) row.classList.add("row-selected");
+  syncRowToolbar(tool);
+}
+function syncRowToolbar(tool){
+  var rows = getToolRows(tool);
+  if(!selectedRows[tool] || rows.indexOf(selectedRows[tool]) < 0){
+    if(selectedRows[tool]) selectedRows[tool].classList.remove("row-selected");
+    selectedRows[tool] = rows.length ? rows[0] : null;
+    if(selectedRows[tool]) selectedRows[tool].classList.add("row-selected");
+  }
+  var dupBtn = $(tool + "dupSel"), delBtn = $(tool + "delSel");
+  if(dupBtn) dupBtn.disabled = !rows.length;
+  if(delBtn) delBtn.disabled = rows.length <= 1;
+}
+function copyRowValues(src, dst){
+  /* raw values copied cell-by-cell so even an invalid entry duplicates exactly */
+  var a = src.querySelectorAll("input, select"), b = dst.querySelectorAll("input, select");
+  for(var i = 0; i < Math.min(a.length, b.length); i++) b[i].value = a[i].value;
+  var ca = src.querySelector(".dyn-crit"), cb = dst.querySelector(".dyn-crit");
+  if(ca && cb){
+    cb.setAttribute("aria-pressed", ca.getAttribute("aria-pressed"));
+    cb.textContent = ca.textContent;
+  }
+}
+function duplicateSelectedRow(tool){
+  var cfg = ROW_CFG[tool], rows = getToolRows(tool);
+  var src = (selectedRows[tool] && rows.indexOf(selectedRows[tool]) >= 0)
+    ? selectedRows[tool] : rows[0];
+  if(!src) return;
+  var nr = cfg.make(cfg.read(src), src);
+  copyRowValues(src, nr);
+  selectRow(tool, nr);
+  cfg.calc();
+  var f = nr.querySelector(cfg.focusSel);
+  if(f){ f.focus(); if(f.select) f.select(); }
+}
+function deleteSelectedRow(tool){
+  var cfg = ROW_CFG[tool], rows = getToolRows(tool);
+  if(rows.length <= 1) return;
+  var src = (selectedRows[tool] && rows.indexOf(selectedRows[tool]) >= 0)
+    ? selectedRows[tool] : rows[0];
+  var idx = rows.indexOf(src);
+  var next = rows[idx + 1] || rows[idx - 1] || null;
+  src.remove();
+  selectedRows[tool] = null;
+  selectRow(tool, next);
+  cfg.calc();
+}
+["t6","t7","t8"].forEach(function(tool){
+  var box = $(ROW_CFG[tool].box);
+  ["focusin","click"].forEach(function(evt){
+    box.addEventListener(evt, function(e){
+      var row = e.target.closest ? e.target.closest("." + ROW_CFG[tool].rowClass) : null;
+      if(row && box.contains(row)) selectRow(tool, row);
+    }, true);
+  });
+  $(tool + "dupSel").addEventListener("click", function(){ duplicateSelectedRow(tool); });
+  $(tool + "delSel").addEventListener("click", function(){ deleteSelectedRow(tool); });
+  syncRowToolbar(tool);
+});
+$("t7totalsToggle").addEventListener("click", function(){
+  var totals = $("t7totals"), show = !totals.classList.contains("show-detail");
+  totals.classList.toggle("show-detail", show);
+  this.setAttribute("aria-pressed", show ? "true" : "false");
+  var lab = this.querySelector(".ct-label");
+  lab.textContent = show ? lab.getAttribute("data-open") : lab.getAttribute("data-closed");
+});
+
+/* ================= SLD: single line diagram for dynamic (motor) loads ================= */
+var sldWhite = true, sldFit = false, sldSvg = "", sldW = 0, sldH = 0;
+function escXml(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function sldWrapName(name, maxChars){
+  var words = String(name || "حمل بدون اسم").split(/\s+/), lines = [""];
+  words.forEach(function(w){
+    var cur = lines[lines.length - 1];
+    if(cur && (cur + " " + w).length > maxChars && lines.length < 2) lines.push(w);
+    else lines[lines.length - 1] = cur ? cur + " " + w : w;
+  });
+  return lines.map(function(l){
+    return l.length > maxChars + 4 ? l.slice(0, maxChars + 3) + "…" : l;
+  });
+}
+function renderSLD(){
+  var canvas = $("sldCanvas");
+  if(!canvas || !dynLast || !dynLast.data) return;
+  var ink = sldWhite ? "#16222f" : "#e9eff5";
+  var muted = sldWhite ? "#5b6d7f" : "#a9bccf";
+  var faint = sldWhite ? "#8a9aac" : "#71879c";
+  var bg = sldWhite ? "#ffffff" : "#101922";
+  var panel = sldWhite ? "#f2f5f8" : "#182230";
+  var accent = sldWhite ? "#b77900" : "#ffb020";
+  var red = sldWhite ? "#c62828" : "#ff7a7a";
+  var standbyCol = sldWhite ? "#8a97a5" : "#71879c";
+
+  var data = dynLast.data, errorsList = dynLast.errorsList || [];
+  var resByRow = {};
+  if(dynLast.result)
+    dynLast.validIdx.forEach(function(rowIdx, k){ resByRow[rowIdx] = dynLast.result.rows[k]; });
+  var N = Math.max(1, data.length);
+  var branchW = 200;
+  var W = Math.max(840, N * branchW + 64);
+  var H = 848;
+  sldW = W; sldH = H;
+  var cx = W / 2;
+  var startX = (W - N * branchW) / 2 + branchW / 2;
+  var busY = 322, motorCy = 552, motorR = 32;
+  var p = [];
+  function line(x1,y1,x2,y2,color,w,dash){
+    p.push('<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+      '" stroke="' + color + '" stroke-width="' + (w || 2) + '"' +
+      (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>');
+  }
+  function rect(x,y,w,h,fill,stroke,sw,dash,rx){
+    p.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h +
+      '" rx="' + (rx == null ? 4 : rx) + '" fill="' + fill + '" stroke="' + stroke +
+      '" stroke-width="' + (sw || 1.6) + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>');
+  }
+  function text(x,y,str,size,color,weight,anchor,dir){
+    p.push('<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="' + color +
+      '" font-weight="' + (weight || 600) + '" text-anchor="' + (anchor || "middle") +
+      '" direction="' + (dir || "rtl") + '" unicode-bidi="plaintext">' + escXml(str) + '</text>');
+  }
+  function labelBg(x, y, w){
+    p.push('<rect x="' + (x - w/2) + '" y="' + (y - 13) + '" width="' + w +
+      '" height="18" fill="' + bg + '"/>');
+  }
+  function breakerSymbol(x, y, color){
+    /* y = top of symbol; vertical line passes through */
+    rect(x - 17, y, 34, 26, bg, color, 2, null, 3);
+    line(x - 11, y + 20, x + 11, y + 6, color, 2);
+    p.push('<circle cx="' + (x - 11) + '" cy="' + (y + 20) + '" r="2.6" fill="' + color + '"/>');
+    p.push('<circle cx="' + (x + 11) + '" cy="' + (y + 6) + '" r="2.6" fill="' + color + '"/>');
+  }
+  function motorSymbol(x, cy, r, color, dash){
+    p.push('<circle cx="' + x + '" cy="' + cy + '" r="' + r + '" fill="' + bg +
+      '" stroke="' + color + '" stroke-width="2.4"' +
+      (dash ? ' stroke-dasharray="6 5"' : '') + '/>');
+    text(x, cy + 8, "M", 24, color, 800, "middle", "ltr");
+  }
+
+  p.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + bg + '"/>');
+  rect(10, 10, W - 20, H - 20, "none", faint, 1.2, null, 6);
+
+  /* ---- source / transformer ---- */
+  var hasTrafo = dynLast.trafoKva != null && !isNaN(dynLast.trafoKva) &&
+                 dynLast.trafoZ != null && !isNaN(dynLast.trafoZ);
+  var volt = dynLast.voltage && !isNaN(dynLast.voltage) ? dynLast.voltage : 380;
+  rect(cx - 150, 28, 300, 62, panel, ink, 1.8, null, 8);
+  if(hasTrafo){
+    p.push('<circle cx="' + (cx - 104) + '" cy="50" r="17" fill="none" stroke="' + ink + '" stroke-width="2"/>');
+    p.push('<circle cx="' + (cx - 104) + '" cy="70" r="17" fill="none" stroke="' + ink + '" stroke-width="2"/>');
+    text(cx + 26, 54, "محول التغذية", 17, ink, 800);
+    text(cx + 26, 78, fmt(dynLast.trafoKva,0) + " kVA · Z = " + fmt(dynLast.trafoZ,1) +
+      "% · " + fmt(volt,0) + " V", 14, muted, 700, "middle", "ltr");
+  } else {
+    text(cx, 54, "مصدر التغذية", 17, ink, 800);
+    text(cx, 78, fmt(volt,0) + " V · 3~ · 50 Hz", 14, muted, 700, "middle", "ltr");
+  }
+
+  /* ---- main feeder cable + main breaker ---- */
+  line(cx, 90, cx, busY, ink, 2.6);
+  var t = dynLast.result ? dynLast.result.totals : null;
+  var mf = dynLast.mainFeeder;
+  var mainCableTxt = mf && mf.cable && mf.cable.ok ? mf.cable.desc : null;
+  text(cx - 26, 128, "كابل التغذية الرئيسي", 14, muted, 700, "end", "ltr");
+  if(mainCableTxt){
+    text(cx - 26, 150, mainCableTxt, 14.5, ink, 800, "end", "ltr");
+    text(cx - 26, 170, fmt(dynLast.main.len,0) + " m", 13, muted, 600, "end", "ltr");
+  } else {
+    text(cx - 26, 150, "راجع مدخلات الكابل الرئيسي", 13.5, red, 700, "end");
+  }
+  breakerSymbol(cx, 196, ink);
+  text(cx + 30, 204, "القاطع الرئيسي", 14, muted, 700, "start", "ltr");
+  text(cx + 30, 226, t && t.breaker
+      ? (t.breaker <= 125 ? "MCB " : "MCCB ") + t.breaker + " A"
+      : (t ? "> 1600 A" : "—"), 15, ink, 800, "start", "ltr");
+  if(dynLast.reserve > 0)
+    text(cx + 30, 246, "احتياطي " + fmt(dynLast.reserve,0) + "%", 12.5, muted, 600, "start");
+
+  /* ---- busbar ---- */
+  var xFirst = startX, xLast = startX + (N - 1) * branchW;
+  line(Math.min(xFirst, cx) - 46, busY, Math.max(xLast, cx) + 46, busY, accent, 5);
+  text(Math.min(xFirst, cx) - 46, busY - 14, "لوحة التوزيع", 15, ink, 800, "start", "ltr");
+  if(t)
+    text(Math.max(xLast, cx) + 46, busY - 14,
+      "MD " + fmt(t.mdKva,1) + " kVA · " + fmt(t.designI,0) + " A",
+      14, ink, 800, "end", "ltr");
+
+  /* ---- branches ---- */
+  data.forEach(function(d, i){
+    var x = startX + i * branchW;
+    var r = resByRow[i], b = dynLast.branchByRow ? dynLast.branchByRow[i] : null;
+    var errors = errorsList[i] || [];
+    var standby = Math.max(0, (d.total || 0) - (d.duty || 0));
+    var col = d.critical ? red : ink;
+    var twoMotors = d.total >= 2 && d.duty >= 1 && standby >= 1 && d.total <= 3;
+    line(x, busY, x, twoMotors ? motorCy - 52 : motorCy - motorR, col, 2.2,
+         errors.length ? "5 5" : null);
+    if(errors.length || !r || !b){
+      motorSymbol(x, motorCy, motorR, standbyCol, true);
+      text(x, 438, "راجع المدخلات", 15, red, 800);
+      if(errors.length) text(x, 462, errors[0], 12, muted, 600);
+    } else {
+      /* branch breaker (MPCB / MCCB+OL) */
+      var m = b.mpcb;
+      labelBg(x, 344, 168);
+      text(x, 344, m.kind === "mccb-ol"
+          ? (m.In ? "MCCB " + m.In + " A" : "MCCB > 1600 A")
+          : "MPCB " + fmt(m.lo,2) + "–" + fmt(m.hi,2) + " A",
+        14.5, col, 800, "middle", "ltr");
+      breakerSymbol(x, 352, col);
+      labelBg(x, 398, 190);
+      text(x, 398, m.kind === "mccb-ol"
+          ? "أوفرلود ريلاي — ضبط " + fmt(m.setting,1) + " A"
+          : "ضبط " + fmt(m.setting,1) + " A", 13, muted, 700);
+      /* starter */
+      rect(x - 27, 412, 54, 24, bg, col, 1.8, null, 3);
+      line(x - 27, 424, x - 8, 424, col, 1.8);
+      line(x - 8, 430, x + 12, 418, col, 1.8);
+      line(x + 12, 424, x + 27, 424, col, 1.8);
+      labelBg(x, 456, 150);
+      text(x, 456, DYN_STARTS[d.start] ? DYN_STARTS[d.start].label : d.start, 13.5, muted, 700);
+      /* motor cable */
+      if(b.cable && b.cable.ok){
+        labelBg(x, 484, 190); labelBg(x, 503, 64);
+        text(x, 484, b.cable.desc, 13.5, ink, 800, "middle", "ltr");
+        text(x, 503, fmt(d.len,0) + " m", 12.5, muted, 600, "middle", "ltr");
+      } else {
+        text(x, 484, "راجع مقاس كابل المحرك", 13, red, 700);
+      }
+      /* motor(s) */
+      if(twoMotors){
+        line(x - 42, motorCy - 52, x + 42, motorCy - 52, col, 2);
+        line(x - 42, motorCy - 52, x - 42, motorCy - 29, col, 2);
+        line(x + 42, motorCy - 52, x + 42, motorCy - 29, standbyCol, 2, "5 5");
+        motorSymbol(x - 42, motorCy, 29, col, false);
+        motorSymbol(x + 42, motorCy, 29, standbyCol, true);
+        text(x - 42, motorCy + 48, "Duty", 12.5, muted, 700, "middle", "ltr");
+        text(x + 42, motorCy + 48, "Stand-by", 12.5, standbyCol, 700, "middle", "ltr");
+      } else {
+        motorSymbol(x, motorCy, motorR, standby === d.total && d.total > 0 ? standbyCol : col,
+                    standby === d.total && d.total > 0);
+        if(d.total > 1){
+          p.push('<circle cx="' + (x + motorR - 2) + '" cy="' + (motorCy - motorR + 2) +
+            '" r="13" fill="' + accent + '"/>');
+          text(x + motorR - 2, motorCy - motorR + 7, "×" + d.total, 12,
+               sldWhite ? "#ffffff" : "#241a02", 800, "middle", "ltr");
+        }
+      }
+    }
+    /* name + ratings */
+    var nameLines = sldWrapName(d.name, 20);
+    var ny = motorCy + (twoMotors ? 74 : 56);
+    nameLines.forEach(function(ln, li){
+      text(x, ny + li * 20, ln, 15, d.critical ? red : ink, 800);
+    });
+    var ry = ny + nameLines.length * 20 + 4;
+    text(x, ry, (d.total > 1 ? d.total + "×" : "") + fmt(d.kw,1) + " kW" +
+      (d.powerType === "shaft" ? " (Shaft)" : ""), 13.5, ink, 700, "middle", "ltr");
+    if(standby > 0)
+      text(x, ry + 19, d.duty + " Duty + " + standby + " Stand-by", 12.5, muted, 600, "middle", "ltr");
+    else
+      text(x, ry + 19, d.duty + " Duty", 12.5, muted, 600, "middle", "ltr");
+    if(r) text(x, ry + 38, "FLC " + fmt(r.flc,1) + " A", 13, muted, 700, "middle", "ltr");
+    if(d.critical){
+      rect(x - 72, ry + 48, 144, 22, red, red, 1, null, 11);
+      text(x, ry + 63, "حمل حرج — 100%", 13, "#ffffff", 800);
+    }
+  });
+  if(!data.length)
+    text(cx, 470, "ضيف مجموعة أحمال عشان يترسم المخطط", 16, muted, 700);
+
+  /* ---- title block ---- */
+  var ty = H - 104;
+  rect(18, ty, W - 36, 86, panel, ink, 1.6, null, 4);
+  var cells = [0.30, 0.22, 0.24, 0.24], acc = 18;
+  var cellX = cells.map(function(f){
+    var w = (W - 36) * f, c = acc + w / 2; acc += w; return {c:c, w:w, x:acc - w};
+  });
+  cellX.slice(1).forEach(function(c){ line(c.x, ty, c.x, ty + 86, faint, 1); });
+  /* right-most cell: title (RTL reading order) */
+  var c0 = cellX[3], c1 = cellX[2], c2 = cellX[1], c3 = cellX[0];
+  text(c0.c, ty + 26, "مخطط أحادي الخط — الأحمال الديناميكية", 13.5, ink, 800);
+  text(c0.c, ty + 50, "Single Line Diagram (SLD)", 12.5, muted, 600, "middle", "ltr");
+  text(c0.c, ty + 72, "Eduneers Tools", 13.5, muted, 700, "middle", "ltr");
+  var today = new Date();
+  var dateStr = today.getFullYear() + "-" +
+    String(today.getMonth() + 1).padStart(2, "0") + "-" +
+    String(today.getDate()).padStart(2, "0");
+  text(c1.c, ty + 30, dateStr, 14, ink, 700, "middle", "ltr");
+  text(c1.c, ty + 56, t ? "MD " + fmt(t.mdP,1) + " kW / " + fmt(t.mdKva,1) + " kVA" : "MD —",
+       13.5, muted, 700, "middle", "ltr");
+  var bld = DYN_BUILDINGS[dynLast.building];
+  sldWrapName(bld ? bld.label : "", 24).forEach(function(ln, li){
+    text(c2.c, ty + 26 + li * 19, ln, 13, ink, 700);
+  });
+  text(c2.c, ty + 72, bld && bld.office ? "تباين الكود المصري 100/80/60" : "تباين الكود المصري 100 + 50",
+       12, muted, 600);
+  text(c3.c, ty + 30, "حسابات أولية (Preliminary)", 12.5, muted, 700);
+  text(c3.c, ty + 52, "راجع الكود المصري ومواصفات المشروع", 11.5, muted, 600);
+  text(c3.c, ty + 72, "قبل التنفيذ أو الاعتماد", 11.5, muted, 600);
+
+  sldSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H +
+    '" viewBox="0 0 ' + W + ' ' + H + '" font-family="IBM Plex Sans Arabic, Cairo, Tahoma, sans-serif" ' +
+    'role="img" aria-label="مخطط أحادي الخط SLD للأحمال الديناميكية">' + p.join("") + '</svg>';
+  canvas.innerHTML = sldSvg;
+  $("sldScroll").classList.toggle("dark", !sldWhite);
+}
+function sldDownload(blob, name){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 600);
+}
+$("sldWhiteToggle").addEventListener("click", function(){
+  sldWhite = !sldWhite;
+  this.setAttribute("aria-pressed", sldWhite ? "true" : "false");
+  renderSLD();
+});
+$("sldFitToggle").addEventListener("click", function(){
+  sldFit = !sldFit;
+  this.setAttribute("aria-pressed", sldFit ? "true" : "false");
+  this.textContent = sldFit ? "الحجم الطبيعي" : "ملاءمة العرض";
+  $("sldScroll").classList.toggle("fit", sldFit);
+});
+$("sldSvgBtn").addEventListener("click", function(){
+  if(!sldSvg) renderSLD();
+  sldDownload(new Blob([sldSvg], {type:"image/svg+xml;charset=utf-8"}), "eduneers-sld.svg");
+});
+$("sldPngBtn").addEventListener("click", function(){
+  if(!sldSvg) renderSLD();
+  var url = URL.createObjectURL(new Blob([sldSvg], {type:"image/svg+xml;charset=utf-8"}));
+  var img = new Image();
+  img.onload = function(){
+    var scale = 2, cv = document.createElement("canvas");
+    cv.width = sldW * scale; cv.height = sldH * scale;
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = sldWhite ? "#ffffff" : "#101922";
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    if(cv.toBlob) cv.toBlob(function(blob){
+      if(blob) sldDownload(blob, "eduneers-sld.png");
+    }, "image/png");
+  };
+  img.src = url;
+});
+$("sldPrintBtn").addEventListener("click", function(){
+  /* in-page print version: shows the SLD alone on white; the user prints
+     from their browser/device (direct print is unavailable in the shell) */
+  if(!sldSvg) renderSLD();
+  var on = !document.body.classList.contains("print-sld");
+  document.body.classList.toggle("print-sld", on);
+  this.setAttribute("aria-pressed", on ? "true" : "false");
+  this.textContent = on ? "إخفاء نسخة الطباعة" : "نسخة للطباعة";
+  if(on){
+    $("sldPrintArea").innerHTML =
+      '<p class="sld-print-hint">دي نسخة المخطط لوحده على خلفية بيضاء — اطبعها من متصفحك أو جهازك، أو نزّلها SVG/PNG من الأزرار فوق.</p>' + sldSvg;
+    $("sldPrintArea").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+});
+
 
 /* ================= wiring ================= */
 var CALC = { t1:calcT1, t2:calcT2, t3:calcT3, t4:calcT4, t5:calcT5, t6:calcT6, t7:calcT7, t8:calcT8 };
@@ -3333,6 +3980,10 @@ document.querySelectorAll("[data-preset]").forEach(function(btn){
 });
 function setFault(on){
   t1FaultOn = on;
+  if(on){
+    var det = $("t1faultToggle").closest("details.expander");
+    if(det) det.open = true;
+  }
   $("t1faultToggle").setAttribute("aria-pressed", on ? "true" : "false");
   $("t1faultFields").hidden = !on;
 }
@@ -3347,7 +3998,27 @@ document.querySelectorAll("input, select").forEach(function(elm){
   var c = $(cid);
   c.addEventListener("input", function(){ CALC[activeTab](); });
   c.addEventListener("click", function(e){
-    if(e.target.classList.contains("remove-btn") && !e.target.disabled){
+    var dupBtn = e.target.closest ? e.target.closest(".row-dup") : null;
+    if(dupBtn){
+      /* copy diameter+qty into the first empty slot, else a new row after this one */
+      var src = dupBtn.closest(".cable-row");
+      var dia = src.querySelector(".row-dia").value;
+      var qty = src.querySelector(".row-qty").value;
+      var empty = null;
+      c.querySelectorAll(".cable-row").forEach(function(row){
+        if(!empty && row !== src &&
+           (row.querySelector(".row-dia").value.trim() === "" ||
+            row.querySelector(".row-qty").value.trim() === "")) empty = row;
+      });
+      if(empty){
+        empty.querySelector(".row-dia").value = dia;
+        empty.querySelector(".row-qty").value = qty;
+      } else {
+        var nr = makeRow(c, dia, qty);
+        c.insertBefore(nr, src.nextSibling);
+      }
+      CALC[activeTab]();
+    } else if(e.target.classList.contains("remove-btn") && !e.target.disabled){
       e.target.closest(".cable-row").remove();
       CALC[activeTab]();
     }
