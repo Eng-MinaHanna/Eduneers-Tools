@@ -587,9 +587,38 @@ body.print-sld #sldPrintArea svg{width:100%;height:auto;display:block}
 .user-box .email{font-weight:700;direction:ltr;unicode-bidi:embed;font-size:.92rem}
 @media (max-width:640px){.account-bar{padding:14px}.account-bar .acc-btn{flex:1 1 auto;justify-content:center}}
 
+/* ---- activation lock ---- */
+#licOverlay{position:fixed;inset:0;z-index:9999;background:rgba(8,12,22,.96);display:flex;align-items:center;justify-content:center;padding:20px}
+#licOverlay[hidden]{display:none}
+.lic-card{max-width:520px;width:100%;background:var(--card,#131e33);border:1px solid var(--line2,#2a3a5c);border-radius:20px;padding:30px 26px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.lic-card h2{margin:0 0 8px;font-size:1.35rem}
+.lic-card p{color:var(--muted,#9fb0cc);line-height:1.9;margin:6px 0}
+.lic-mid{font-family:ui-monospace,Consolas,monospace;direction:ltr;font-size:1.25rem;font-weight:800;letter-spacing:1px;background:rgba(245,166,35,.1);border:1px dashed var(--amber,#f5a623);border-radius:12px;padding:12px;margin:14px 0;word-break:break-all}
+.lic-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.lic-card textarea{width:100%;box-sizing:border-box;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:.85rem;background:#0b1322;color:#e6ecf5;border:1px solid var(--line2,#2a3a5c);border-radius:12px;padding:12px;min-height:84px;resize:vertical}
+.lic-err{color:var(--red,#ff6b6b);min-height:1.6em;font-weight:700}
+.lic-ok{color:#3ddc84;font-weight:700}
+body.lic-locked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
 </style>
 </head>
-<body>
+<body class="lic-locked">
+<div id="licOverlay" data-nosync>
+  <div class="lic-card" role="dialog" aria-modal="true" aria-labelledby="licTitle">
+    <h2 id="licTitle">🔐 تفعيل Eduneers Tools</h2>
+    <p>البرنامج مقفول وبيتفعل بكود مربوط بجهازك. ابعت الـ Machine ID ده على واتساب <b dir="ltr">01276971432</b> وهيوصلك كود التفعيل.</p>
+    <div class="lic-mid" id="licMid">…</div>
+    <div class="lic-row">
+      <button type="button" class="acc-btn" id="licCopy">نسخ الـ Machine ID</button>
+      <a class="acc-btn" id="licWa" href="#" target="_blank" rel="noopener">إرسال على واتساب</a>
+    </div>
+    <textarea id="licCode" placeholder="الصق كود التفعيل هنا EDT1.…" autocomplete="off" spellcheck="false"></textarea>
+    <div class="lic-err" id="licErr" role="alert"></div>
+    <div class="lic-row">
+      <button type="button" class="acc-btn primary" id="licActivate">تفعيل</button>
+    </div>
+    <p style="font-size:.85rem">الكود بيشتغل على الجهاز ده بس. مسح بيانات المتصفح ممكن يغيّر الـ Machine ID ويحتاج كود جديد.</p>
+  </div>
+</div>
 <div class="wrap">
 
 <div class="account-bar" data-nosync>
@@ -4501,6 +4530,133 @@ window.__eduneersSync = {
 };
 })();
 
+</script>
+<script>
+/* Eduneers Tools activation — Machine-ID licensing, locked from first run.
+   Scheme shared with exe/APK: payload EDUNEERS1|{MID}|{yyyy-MM-dd|PERMANENT}|{EDITION},
+   ECDSA P-256/SHA-256 raw r||s, code EDT1.{base32(payload)}.{base32(sig)} grouped. */
+(function(){
+"use strict";
+var PUBKEY_B64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEGnAP4XQsyU3SeAaR4ZDvHk0ap53DQg3Lww+/1GQXnkCzbQVH/vfX29zLCmdNp5zDA/x6kHEYBvAZScYPdN7qyg==";
+var LS_UUID = "eduneers-device-uuid", LS_CODE = "eduneers-activation-code";
+function $(id){ return document.getElementById(id); }
+function b64ToBytes(b64){ var s = atob(b64), a = new Uint8Array(s.length);
+  for (var i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a; }
+function base32Decode(str){
+  var alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", bits = 0, value = 0, out = [];
+  str = str.toUpperCase().replace(/[^A-Z2-7]/g, "");
+  for (var i=0;i<str.length;i++){
+    value = (value << 5) | alphabet.indexOf(str[i]); bits += 5;
+    if (bits >= 8){ out.push((value >>> (bits-8)) & 0xff); bits -= 8; }
+  }
+  return new Uint8Array(out);
+}
+function deviceUuid(){
+  var u = null;
+  try { u = localStorage.getItem(LS_UUID); } catch(e){}
+  if (!u){
+    u = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){
+          var r = Math.random()*16|0; return (c==="x"?r:(r&0x3|0x8)).toString(16); });
+    try { localStorage.setItem(LS_UUID, u); } catch(e){}
+  }
+  return u;
+}
+function fingerprint(){
+  var n = navigator, s = window.screen || {};
+  return [deviceUuid(), n.userAgent||"", n.language||"", n.platform||"",
+          (s.width||0)+"x"+(s.height||0), s.colorDepth||"",
+          Intl.DateTimeFormat().resolvedOptions().timeZone||""].join("|");
+}
+function machineId(){
+  var data = new TextEncoder().encode("EDUNEERS-MID1|" + fingerprint());
+  return crypto.subtle.digest("SHA-256", data).then(function(buf){
+    var bytes = new Uint8Array(buf).slice(0,8), hex = "";
+    bytes.forEach(function(b){ hex += b.toString(16).padStart(2,"0"); });
+    return hex.toUpperCase().replace(/(.{4})(?=.)/g, "$1-");
+  });
+}
+function verifyCode(code, mid){
+  var parts = String(code||"").trim().replace(/\s+/g,"").split(".");
+  if (parts.length !== 3 || parts[0].toUpperCase() !== "EDT1")
+    return Promise.reject(new Error("صيغة الكود غلط — انسخه كامل زي ما وصلك."));
+  var payloadBytes, sigBytes;
+  try { payloadBytes = base32Decode(parts[1]); sigBytes = base32Decode(parts[2]); }
+  catch(e){ return Promise.reject(new Error("صيغة الكود غلط — انسخه كامل زي ما وصلك.")); }
+  var payload = new TextDecoder().decode(payloadBytes);
+  var f = payload.split("|");
+  if (f.length !== 4 || f[0] !== "EDUNEERS1")
+    return Promise.reject(new Error("الكود ده مش كود تفعيل Eduneers Tools."));
+  if (f[1] !== mid)
+    return Promise.reject(new Error("الكود ده مربوط بجهاز تاني — ابعت الـ Machine ID الظاهر قدامك واطلب كود لجهازك."));
+  if (f[2] !== "PERMANENT"){
+    var today = new Date(); today.setHours(0,0,0,0);
+    var exp = new Date(f[2] + "T23:59:59");
+    if (isNaN(exp) || exp < today)
+      return Promise.reject(new Error("كود التفعيل منتهي بتاريخ " + f[2] + " — تواصل لتجديد التفعيل."));
+  }
+  return crypto.subtle.importKey("spki", b64ToBytes(PUBKEY_B64),
+      {name:"ECDSA", namedCurve:"P-256"}, false, ["verify"])
+    .then(function(key){
+      return crypto.subtle.verify({name:"ECDSA", hash:"SHA-256"}, key, sigBytes, payloadBytes);
+    })
+    .then(function(ok){
+      if (!ok) throw new Error("الكود غير صحيح — تأكد إنك نسخته كامل من غير نقص.");
+      return {mid:f[1], expiry:f[2], edition:f[3]};
+    });
+}
+function unlock(info){
+  document.body.classList.remove("lic-locked");
+  var ov = $("licOverlay"); if (ov) ov.hidden = true;
+  window.__eduneersLicense = info;
+}
+function showErr(msg){ var e = $("licErr"); if (e) e.textContent = msg; }
+var currentMid = null;
+function init(){
+  if (!(window.crypto && crypto.subtle)){
+    showErr("المتصفح ده مش بيدعم التحقق الآمن — افتح الموقع من متصفح حديث.");
+    return;
+  }
+  machineId().then(function(mid){
+    currentMid = mid;
+    $("licMid").textContent = mid;
+    $("licWa").href = "https://wa.me/201276971432?text=" +
+      encodeURIComponent("عايز كود تفعيل Eduneers Tools — Machine ID: " + mid);
+    var saved = null;
+    try { saved = localStorage.getItem(LS_CODE); } catch(e){}
+    if (saved){
+      verifyCode(saved, mid).then(unlock).catch(function(err){
+        showErr(err.message);
+      });
+    }
+  });
+  $("licCopy").addEventListener("click", function(){
+    if (!currentMid) return;
+    var done = function(){ showErr(""); $("licCopy").textContent = "اتنسخ ✓";
+      setTimeout(function(){ $("licCopy").textContent = "نسخ الـ Machine ID"; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(currentMid).then(done).catch(function(){});
+    else {
+      var ta = document.createElement("textarea"); ta.value = currentMid;
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e){}
+      ta.remove();
+    }
+  });
+  $("licActivate").addEventListener("click", function(){
+    if (!currentMid) return;
+    showErr("");
+    verifyCode($("licCode").value, currentMid).then(function(info){
+      try { localStorage.setItem(LS_CODE, $("licCode").value.trim()); } catch(e){}
+      unlock(info);
+    }).catch(function(err){ showErr(err.message); });
+  });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+/* exposed for tests */
+window.__eduneersLicensing = { verifyCode: verifyCode, machineId: machineId, base32Decode: base32Decode };
+})();
 </script>
 </body>
 </html>
