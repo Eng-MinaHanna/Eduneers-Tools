@@ -599,6 +599,13 @@ body.print-sld #sldPrintArea svg{width:100%;height:auto;display:block}
 .lic-err{color:var(--red,#ff6b6b);min-height:1.6em;font-weight:700}
 .lic-ok{color:#3ddc84;font-weight:700}
 body.lic-locked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
+
+/* ---- revocation lock (distinct from activation) ---- */
+#revOverlay{position:fixed;inset:0;z-index:10000;background:rgba(26,7,12,.97);display:flex;align-items:center;justify-content:center;padding:20px}
+#revOverlay[hidden]{display:none}
+.rev-card{border-color:var(--red,#ff6b6b)}
+.rev-card h2{color:var(--red,#ff6b6b)}
+body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
 </style>
 </head>
 <body class="lic-locked">
@@ -617,6 +624,17 @@ body.lic-locked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
       <button type="button" class="acc-btn primary" id="licActivate">تفعيل</button>
     </div>
     <p style="font-size:.85rem">الكود بيشتغل على الجهاز ده بس. مسح بيانات المتصفح ممكن يغيّر الـ Machine ID ويحتاج كود جديد.</p>
+  </div>
+</div>
+<div id="revOverlay" data-nosync hidden>
+  <div class="lic-card rev-card" role="alertdialog" aria-modal="true" aria-labelledby="revTitle">
+    <h2 id="revTitle">⛔ تم إلغاء تفعيلك — تواصل مع Eduneers</h2>
+    <p>تم إلغاء تفعيل Eduneers Tools على الجهاز ده، والبرنامج مقفول. كود تفعيل جديد لنفس الجهاز مش هيشتغل طول ما الإلغاء ساري.</p>
+    <div class="lic-mid" id="revMid">…</div>
+    <p style="font-size:.9rem">لو شايف إن ده حصل بالغلط، ابعت الـ Machine ID ده على واتساب <b dir="ltr">01276971432</b>.</p>
+    <div class="lic-row">
+      <a class="acc-btn" id="revWa" href="#" target="_blank" rel="noopener">إرسال على واتساب</a>
+    </div>
   </div>
 </div>
 <div class="wrap">
@@ -4539,6 +4557,16 @@ window.__eduneersSync = {
 "use strict";
 var PUBKEY_B64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEGnAP4XQsyU3SeAaR4ZDvHk0ap53DQg3Lww+/1GQXnkCzbQVH/vfX29zLCmdNp5zDA/x6kHEYBvAZScYPdN7qyg==";
 var LS_UUID = "eduneers-device-uuid", LS_CODE = "eduneers-activation-code";
+/* Revocation: shared revocations.json lists SHA-256 hex of
+   UTF-8 "EDUNEERS-REV1|" + MACHINE-ID (hashed IDs only, never raw IDs). */
+var LS_REV_CACHE = "eduneers-revocations-cache";
+var REV_URLS = [
+  "https://raw.githubusercontent.com/Eng-MinaHanna/Eduneers-Tools/main/revocations.json",
+  "https://eng-minahanna.github.io/Eduneers-Tools/revocations.json"
+];
+var REV_CHECK_MS = 10 * 60 * 1000; /* re-check every 10 minutes */
+var REV_MSG = "تم إلغاء تفعيلك — تواصل مع Eduneers";
+var revoked = false, unlocked = false, lastRevList = null, revApplySeq = 0;
 function $(id){ return document.getElementById(id); }
 function b64ToBytes(b64){ var s = atob(b64), a = new Uint8Array(s.length);
   for (var i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a; }
@@ -4605,10 +4633,126 @@ function verifyCode(code, mid){
       return {mid:f[1], expiry:f[2], edition:f[3]};
     });
 }
+function revocationHash(mid){
+  var data = new TextEncoder().encode("EDUNEERS-REV1|" + mid);
+  return crypto.subtle.digest("SHA-256", data).then(function(buf){
+    var hex = "";
+    new Uint8Array(buf).forEach(function(b){ hex += b.toString(16).padStart(2,"0"); });
+    return hex;
+  });
+}
+/* Returns a normalized list, or null if malformed (caller ignores it safely). */
+function validateRevocationList(obj){
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+  if (obj.version !== 1 || !Array.isArray(obj.revoked)) return null;
+  var seen = {}, out = [];
+  for (var i=0;i<obj.revoked.length;i++){
+    var h = obj.revoked[i];
+    if (typeof h !== "string" || !/^[0-9a-fA-F]{64}$/.test(h)) return null;
+    h = h.toLowerCase();
+    if (!seen[h]){ seen[h] = true; out.push(h); }
+  }
+  return { version: 1,
+           updatedAt: (typeof obj.updatedAt === "string" && obj.updatedAt) ? obj.updatedAt : null,
+           revoked: out };
+}
+function readRevocationCache(){
+  try {
+    var raw = localStorage.getItem(LS_REV_CACHE);
+    if (!raw) return null;
+    var parsed = JSON.parse(raw);
+    var list = parsed && validateRevocationList(parsed.list);
+    if (!list) return null;
+    return { list: list, cachedAt: (typeof parsed.cachedAt === "string") ? parsed.cachedAt : null };
+  } catch(e){ return null; }
+}
+function writeRevocationCache(list){
+  try {
+    localStorage.setItem(LS_REV_CACHE, JSON.stringify(
+      { list: list, cachedAt: new Date().toISOString() }));
+  } catch(e){}
+}
+function enforceRevoked(){
+  revoked = true; unlocked = false;
+  try { localStorage.removeItem(LS_CODE); } catch(e){}
+  window.__eduneersLicense = null;
+  document.body.classList.add("lic-locked");
+  document.body.classList.add("revoked");
+  var lic = $("licOverlay"); if (lic) lic.hidden = true;
+  var rev = $("revOverlay"); if (rev) rev.hidden = false;
+  if (currentMid){
+    var rm = $("revMid"); if (rm) rm.textContent = currentMid;
+    var rw = $("revWa"); if (rw) rw.href = "https://wa.me/201276971432?text=" +
+      encodeURIComponent("تم إلغاء تفعيلي في Eduneers Tools — Machine ID: " + currentMid);
+  }
+  var login = $("loginBtn"); if (login) login.disabled = true;
+  var act = $("licActivate"); if (act) act.disabled = true;
+}
+function clearRevokedState(){
+  var was = revoked;
+  revoked = false;
+  document.body.classList.remove("revoked");
+  var rev = $("revOverlay"); if (rev) rev.hidden = true;
+  var login = $("loginBtn"); if (login) login.disabled = false;
+  var act = $("licActivate"); if (act) act.disabled = false;
+  if (was && !unlocked){
+    /* Stored code was cleared on revocation: back to normal activation. */
+    document.body.classList.add("lic-locked");
+    var lic = $("licOverlay"); if (lic) lic.hidden = false;
+  }
+}
+/* Applies a validated list. Resolves true if this device is revoked. */
+function applyRevocationList(list){
+  var valid = validateRevocationList(list);
+  if (!valid || !currentMid) return Promise.resolve(revoked);
+  lastRevList = valid;
+  var seq = ++revApplySeq;
+  return revocationHash(currentMid).then(function(hash){
+    if (seq !== revApplySeq) return revoked; /* a newer list superseded this one */
+    if (valid.revoked.indexOf(hash) !== -1){ enforceRevoked(); return true; }
+    clearRevokedState();
+    return false;
+  }).catch(function(){ return revoked; });
+}
+function isStaleRevList(list){
+  if (!lastRevList || !list.updatedAt || !lastRevList.updatedAt) return false;
+  var a = Date.parse(list.updatedAt), b = Date.parse(lastRevList.updatedAt);
+  return !isNaN(a) && !isNaN(b) && a < b;
+}
+/* Fetch fresh list (primary, then fallback); on any failure fall back to the
+   cached last-good list. Never fetched + no cache: allow (normal activation).
+   Malformed responses are ignored and never overwrite the cache. */
+function checkRevocations(){
+  var attempt = function(i){
+    if (i >= REV_URLS.length){
+      var cached = readRevocationCache();
+      return cached ? applyRevocationList(cached.list) : Promise.resolve(revoked);
+    }
+    var url = REV_URLS[i] + "?ts=" + Date.now();
+    var fetched;
+    try { fetched = fetch(url, { cache: "no-store" }); }
+    catch(e){ return attempt(i+1); }
+    return Promise.resolve(fetched).then(function(res){
+      if (!res || !res.ok) throw new Error("revocations fetch failed");
+      return res.text();
+    }).then(function(text){
+      var list = null;
+      try { list = validateRevocationList(JSON.parse(text)); } catch(e){}
+      if (!list) return attempt(i+1); /* malformed: try fallback, keep cache */
+      if (isStaleRevList(list)) return revoked; /* stale mirror: keep newer list */
+      writeRevocationCache(list);
+      return applyRevocationList(list);
+    }).catch(function(){ return attempt(i+1); });
+  };
+  return attempt(0);
+}
 function unlock(info){
+  if (revoked){ enforceRevoked(); return false; }
+  unlocked = true;
   document.body.classList.remove("lic-locked");
   var ov = $("licOverlay"); if (ov) ov.hidden = true;
   window.__eduneersLicense = info;
+  return true;
 }
 function showErr(msg){ var e = $("licErr"); if (e) e.textContent = msg; }
 var currentMid = null;
@@ -4622,13 +4766,30 @@ function init(){
     $("licMid").textContent = mid;
     $("licWa").href = "https://wa.me/201276971432?text=" +
       encodeURIComponent("عايز كود تفعيل Eduneers Tools — Machine ID: " + mid);
-    var saved = null;
-    try { saved = localStorage.getItem(LS_CODE); } catch(e){}
-    if (saved){
-      verifyCode(saved, mid).then(unlock).catch(function(err){
-        showErr(err.message);
-      });
-    }
+    var trySavedCode = function(){
+      if (revoked || unlocked) return;
+      var saved = null;
+      try { saved = localStorage.getItem(LS_CODE); } catch(e){}
+      if (saved){
+        verifyCode(saved, mid).then(function(info){
+          if (!revoked) unlock(info); else enforceRevoked();
+        }).catch(function(err){
+          if (!revoked) showErr(err.message);
+        });
+      }
+    };
+    /* Cached list first (honored offline), then a fresh fetch on load.
+       Wait for that first check before unlocking a saved code, but don't
+       hang forever on a slow network: after 6s allow, and the in-flight
+       check still locks the app if it later reports this device revoked. */
+    var cached = readRevocationCache();
+    var cachedApplied = cached ? applyRevocationList(cached.list) : Promise.resolve(false);
+    cachedApplied.then(function(){
+      var firstCheck = checkRevocations();
+      var softTimeout = new Promise(function(resolve){ setTimeout(resolve, 6000); });
+      return Promise.race([firstCheck, softTimeout]);
+    }).then(trySavedCode).catch(trySavedCode);
+    setInterval(function(){ checkRevocations(); }, REV_CHECK_MS);
   });
   $("licCopy").addEventListener("click", function(){
     if (!currentMid) return;
@@ -4645,17 +4806,23 @@ function init(){
   });
   $("licActivate").addEventListener("click", function(){
     if (!currentMid) return;
+    if (revoked){ enforceRevoked(); showErr(REV_MSG); return; }
     showErr("");
     verifyCode($("licCode").value, currentMid).then(function(info){
+      if (revoked){ enforceRevoked(); showErr(REV_MSG); return; }
       try { localStorage.setItem(LS_CODE, $("licCode").value.trim()); } catch(e){}
       unlock(info);
-    }).catch(function(err){ showErr(err.message); });
+    }).catch(function(err){ if (!revoked) showErr(err.message); });
   });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
 /* exposed for tests */
-window.__eduneersLicensing = { verifyCode: verifyCode, machineId: machineId, base32Decode: base32Decode };
+window.__eduneersLicensing = { verifyCode: verifyCode, machineId: machineId, base32Decode: base32Decode,
+  revocationHash: revocationHash, validateRevocationList: validateRevocationList,
+  checkRevocations: checkRevocations, applyRevocationList: applyRevocationList,
+  readRevocationCache: readRevocationCache,
+  isRevoked: function(){ return revoked; } };
 })();
 </script>
 </body>
