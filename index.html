@@ -4564,7 +4564,10 @@ var REV_URLS = [
   "https://raw.githubusercontent.com/Eng-MinaHanna/Eduneers-Tools/main/revocations.json",
   "https://eng-minahanna.github.io/Eduneers-Tools/revocations.json"
 ];
-var REV_CHECK_MS = 10 * 60 * 1000; /* re-check every 10 minutes */
+var REV_CHECK_MS = 120 * 1000; /* re-check every 2 minutes */
+var REV_JITTER_MS = 15 * 1000; /* ±15s jitter, randomized per schedule */
+var REV_MIN_GAP_MS = 30 * 1000; /* return checks skip if last check <30s ago */
+var lastRevCheckAt = 0;
 var REV_MSG = "تم إلغاء تفعيلك — تواصل مع Eduneers";
 var revoked = false, unlocked = false, lastRevList = null, revApplySeq = 0;
 function $(id){ return document.getElementById(id); }
@@ -4723,6 +4726,7 @@ function isStaleRevList(list){
    cached last-good list. Never fetched + no cache: allow (normal activation).
    Malformed responses are ignored and never overwrite the cache. */
 function checkRevocations(){
+  lastRevCheckAt = Date.now();
   var attempt = function(i){
     if (i >= REV_URLS.length){
       var cached = readRevocationCache();
@@ -4745,6 +4749,16 @@ function checkRevocations(){
     }).catch(function(){ return attempt(i+1); });
   };
   return attempt(0);
+}
+/* Next periodic check in 120s ±15s, re-randomized on every schedule. */
+function scheduleRevCheck(){
+  var delay = REV_CHECK_MS + (Math.random() * 2 - 1) * REV_JITTER_MS;
+  setTimeout(function(){ checkRevocations(); scheduleRevCheck(); }, delay);
+}
+/* Check when the user returns to the tab/window, throttled to a 30s gap. */
+function checkRevocationsOnReturn(){
+  if (Date.now() - lastRevCheckAt < REV_MIN_GAP_MS) return;
+  checkRevocations();
 }
 function unlock(info){
   if (revoked){ enforceRevoked(); return false; }
@@ -4789,7 +4803,11 @@ function init(){
       var softTimeout = new Promise(function(resolve){ setTimeout(resolve, 6000); });
       return Promise.race([firstCheck, softTimeout]);
     }).then(trySavedCode).catch(trySavedCode);
-    setInterval(function(){ checkRevocations(); }, REV_CHECK_MS);
+    scheduleRevCheck();
+    document.addEventListener("visibilitychange", function(){
+      if (document.visibilityState === "visible") checkRevocationsOnReturn();
+    });
+    window.addEventListener("focus", checkRevocationsOnReturn);
   });
   $("licCopy").addEventListener("click", function(){
     if (!currentMid) return;
@@ -4821,6 +4839,9 @@ else init();
 window.__eduneersLicensing = { verifyCode: verifyCode, machineId: machineId, base32Decode: base32Decode,
   revocationHash: revocationHash, validateRevocationList: validateRevocationList,
   checkRevocations: checkRevocations, applyRevocationList: applyRevocationList,
+  checkRevocationsOnReturn: checkRevocationsOnReturn,
+  revCheckMs: REV_CHECK_MS, revJitterMs: REV_JITTER_MS, revMinGapMs: REV_MIN_GAP_MS,
+  lastRevCheckAt: function(){ return lastRevCheckAt; },
   readRevocationCache: readRevocationCache,
   isRevoked: function(){ return revoked; } };
 })();
