@@ -4438,7 +4438,11 @@ function initAuth(){
   (function waitGis(){
     if(window.google && google.accounts && google.accounts.oauth2){
       tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: clientId(), scope: SCOPES, callback: onToken
+        client_id: clientId(), scope: SCOPES, callback: onToken,
+        error_callback: function(err){
+          setStatus("تسجيل الدخول ما كملش (" + ((err && err.type) || "خطأ") +
+                    ") — لو المتصفح حجب النافذة المنبثقة اسمح بيها وجرّب تاني", "err");
+        }
       });
     } else if(tries++ < 50) setTimeout(waitGis, 200);
   })();
