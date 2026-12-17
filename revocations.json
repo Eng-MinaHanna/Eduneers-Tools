@@ -1,5 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T04:20:02Z",
-  "revoked": []
+  "updatedAt": "2026-12-17T04:21:01Z",
+  "revoked": [
+    "32b40b09a2d60d5ed368968bad44477e1d9196a8c4006f316354de354fe72d3e"
+  ]
 }
