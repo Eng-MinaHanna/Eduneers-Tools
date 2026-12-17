@@ -4568,6 +4568,7 @@ var REV_CHECK_MS = 120 * 1000; /* re-check every 2 minutes */
 var REV_JITTER_MS = 15 * 1000; /* ±15s jitter, randomized per schedule */
 var REV_MIN_GAP_MS = 30 * 1000; /* return checks skip if last check <30s ago */
 var lastRevCheckAt = 0;
+var lastRevCheckInfo = null; /* debug: sources/chosen of last check */
 var REV_MSG = "تم إلغاء تفعيلك — تواصل مع Eduneers";
 var revoked = false, unlocked = false, lastRevList = null, revApplySeq = 0;
 function $(id){ return document.getElementById(id); }
@@ -4675,6 +4676,52 @@ function writeRevocationCache(list){
       { list: list, cachedAt: new Date().toISOString() }));
   } catch(e){}
 }
+/* Epoch ms of a list's updatedAt, or null if missing/unparseable. */
+function revListTime(list){
+  if (!list || !list.updatedAt) return null;
+  var t = Date.parse(list.updatedAt);
+  return isNaN(t) ? null : t;
+}
+function unionRevLists(lists){
+  var seen = {}, out = [], updatedAt = null;
+  lists.forEach(function(list){
+    if (!list) return;
+    if (!updatedAt && list.updatedAt) updatedAt = list.updatedAt;
+    list.revoked.forEach(function(h){
+      if (!seen[h]){ seen[h] = true; out.push(h); }
+    });
+  });
+  return { version: 1, updatedAt: updatedAt, revoked: out };
+}
+/* Pick the newest candidate [{list, source, url}]: dated beats undated,
+   newest updatedAt wins, and ties (same timestamp, or all undated) union
+   the sets so a diverged mirror can never un-revoke at the same instant.
+   A strictly newer list still replaces an older one, so un-revoking works. */
+function pickNewestRevCandidate(candidates){
+  var valid = (candidates || []).filter(function(c){ return c && c.list; });
+  if (!valid.length) return null;
+  var dated = valid.filter(function(c){ return revListTime(c.list) !== null; });
+  var pool = dated.length ? dated : valid;
+  var maxTime = null;
+  pool.forEach(function(c){
+    var t = revListTime(c.list);
+    if (t !== null && (maxTime === null || t > maxTime)) maxTime = t;
+  });
+  var winners = pool.filter(function(c){
+    return maxTime === null || revListTime(c.list) === maxTime;
+  });
+  if (winners.length === 1)
+    return { list: winners[0].list, sources: winners, union: false };
+  return { list: unionRevLists(winners.map(function(c){ return c.list; })),
+           sources: winners, union: true };
+}
+/* Newest list already known locally: cached last-good vs in-memory list. */
+function revBaseline(){
+  var candidates = [], cached = readRevocationCache();
+  if (cached) candidates.push({ list: cached.list, source: "cache", url: null });
+  if (lastRevList) candidates.push({ list: lastRevList, source: "last", url: null });
+  return pickNewestRevCandidate(candidates);
+}
 function enforceRevoked(){
   revoked = true; unlocked = false;
   try { localStorage.removeItem(LS_CODE); } catch(e){}
@@ -4708,6 +4755,11 @@ function clearRevokedState(){
 function applyRevocationList(list){
   var valid = validateRevocationList(list);
   if (!valid || !currentMid) return Promise.resolve(revoked);
+  var validTime = revListTime(valid), lastTime = revListTime(lastRevList);
+  if (lastTime !== null && (validTime === null || validTime < lastTime))
+    return Promise.resolve(revoked); /* older/undated never overwrites newer */
+  if (lastTime !== null && validTime === lastTime)
+    valid = unionRevLists([valid, lastRevList]); /* same instant: keep both */
   lastRevList = valid;
   var seq = ++revApplySeq;
   return revocationHash(currentMid).then(function(hash){
@@ -4718,37 +4770,92 @@ function applyRevocationList(list){
   }).catch(function(){ return revoked; });
 }
 function isStaleRevList(list){
-  if (!lastRevList || !list.updatedAt || !lastRevList.updatedAt) return false;
-  var a = Date.parse(list.updatedAt), b = Date.parse(lastRevList.updatedAt);
-  return !isNaN(a) && !isNaN(b) && a < b;
+  var baseline = revBaseline();
+  if (!baseline) return false;
+  var a = revListTime(list), b = revListTime(baseline.list);
+  if (b === null) return false;
+  return a === null || a < b;
 }
-/* Fetch fresh list (primary, then fallback); on any failure fall back to the
-   cached last-good list. Never fetched + no cache: allow (normal activation).
-   Malformed responses are ignored and never overwrite the cache. */
+/* Fetch BOTH mirrors in parallel and apply the newest valid list.
+   The raw CDN ignores ?ts cache-busting (max-age=300) while Pages honors
+   it (max-age=600), so a stale-but-well-formed primary must not mask a
+   newer fallback. An older fetched list never overwrites the cache or
+   lastRevList; if both fetches fail/are malformed, the cached last-good
+   list is honored. Never fetched + no cache: allow (normal activation). */
 function checkRevocations(){
   lastRevCheckAt = Date.now();
-  var attempt = function(i){
-    if (i >= REV_URLS.length){
-      var cached = readRevocationCache();
-      return cached ? applyRevocationList(cached.list) : Promise.resolve(revoked);
-    }
-    var url = REV_URLS[i] + "?ts=" + Date.now();
+  var ts = Date.now();
+  var info = { at: new Date(ts).toISOString(), sources: [], chosen: null, revoked: null };
+  lastRevCheckInfo = info;
+  var fetchOne = function(i){
+    var baseUrl = REV_URLS[i];
+    var source = baseUrl.indexOf("raw.githubusercontent.com") !== -1 ? "raw" : "pages";
+    var entry = { source: source, url: baseUrl, ok: false,
+                  updatedAt: null, count: null, error: null };
+    info.sources[i] = entry;
     var fetched;
-    try { fetched = fetch(url, { cache: "no-store" }); }
-    catch(e){ return attempt(i+1); }
+    try { fetched = fetch(baseUrl + "?ts=" + ts, { cache: "no-store" }); }
+    catch(e){ entry.error = String((e && e.message) || e); return Promise.resolve(null); }
     return Promise.resolve(fetched).then(function(res){
-      if (!res || !res.ok) throw new Error("revocations fetch failed");
+      if (!res || !res.ok)
+        throw new Error("revocations fetch failed" + (res ? " (" + res.status + ")" : ""));
       return res.text();
     }).then(function(text){
       var list = null;
       try { list = validateRevocationList(JSON.parse(text)); } catch(e){}
-      if (!list) return attempt(i+1); /* malformed: try fallback, keep cache */
-      if (isStaleRevList(list)) return revoked; /* stale mirror: keep newer list */
-      writeRevocationCache(list);
-      return applyRevocationList(list);
-    }).catch(function(){ return attempt(i+1); });
+      if (!list){ entry.error = "malformed"; return null; }
+      entry.ok = true; entry.updatedAt = list.updatedAt; entry.count = list.revoked.length;
+      return { list: list, source: source, url: baseUrl };
+    }).catch(function(e){
+      entry.error = String((e && e.message) || e);
+      return null;
+    });
   };
-  return attempt(0);
+  return Promise.all(REV_URLS.map(function(_, i){ return fetchOne(i); }))
+  .then(function(results){
+    var fetched = pickNewestRevCandidate(results.filter(function(r){ return !!r; }));
+    /* Baseline read after the fetches land, so a concurrent newer check
+       that already updated cache/lastRevList is never overwritten. */
+    var baseline = revBaseline();
+    var finish = function(kind, picked, writeCache){
+      info.chosen = picked ? {
+        kind: kind,
+        source: picked.sources.map(function(c){ return c.source; }).join("+"),
+        url: picked.sources.length === 1 ? picked.sources[0].url : null,
+        updatedAt: picked.list.updatedAt,
+        count: picked.list.revoked.length,
+        union: !!picked.union
+      } : { kind: kind, source: null, url: null, updatedAt: null, count: null, union: false };
+      if (picked && writeCache) writeRevocationCache(picked.list);
+      var applied = picked ? applyRevocationList(picked.list) : Promise.resolve(revoked);
+      return applied.then(function(isRev){
+        info.revoked = isRev;
+        try { console.info("[Eduneers] revocation check", info); } catch(e){}
+        return isRev;
+      });
+    };
+    if (!fetched){
+      /* Both failed/malformed: honor the cached last-good list. */
+      var kind = !baseline ? "none"
+        : baseline.sources.some(function(c){ return c.source === "cache"; }) ? "cache" : "last";
+      return finish(kind, baseline, false);
+    }
+    var fetchedTime = revListTime(fetched.list);
+    var baselineTime = baseline ? revListTime(baseline.list) : null;
+    if (baseline && baselineTime !== null &&
+        (fetchedTime === null || fetchedTime < baselineTime)){
+      info.staleFetched = { updatedAt: fetched.list.updatedAt,
+                            count: fetched.list.revoked.length };
+      return finish("kept-newer", baseline, false);
+    }
+    if (baseline && baselineTime !== null && fetchedTime === baselineTime){
+      return finish("fetch", {
+        list: unionRevLists([fetched.list, baseline.list]),
+        sources: fetched.sources.concat(baseline.sources), union: true
+      }, true);
+    }
+    return finish("fetch", fetched, true);
+  });
 }
 /* Next periodic check in 120s ±15s, re-randomized on every schedule. */
 function scheduleRevCheck(){
@@ -4842,6 +4949,9 @@ window.__eduneersLicensing = { verifyCode: verifyCode, machineId: machineId, bas
   checkRevocationsOnReturn: checkRevocationsOnReturn,
   revCheckMs: REV_CHECK_MS, revJitterMs: REV_JITTER_MS, revMinGapMs: REV_MIN_GAP_MS,
   lastRevCheckAt: function(){ return lastRevCheckAt; },
+  lastRevCheck: function(){ return lastRevCheckInfo; },
+  isStaleRevList: isStaleRevList,
+  pickNewestRevCandidate: pickNewestRevCandidate,
   readRevocationCache: readRevocationCache,
   isRevoked: function(){ return revoked; } };
 })();
