@@ -605,6 +605,8 @@ body.lic-locked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
 #revOverlay[hidden]{display:none}
 .rev-card{border-color:var(--red,#ff6b6b)}
 .rev-card h2{color:var(--red,#ff6b6b)}
+.lic-status{color:var(--muted,#9fb0cc);font-weight:700;min-height:1.6em;line-height:1.9}
+.lic-card .acc-btn[disabled]{opacity:.55;cursor:wait}
 body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
 </style>
 </head>
@@ -622,7 +624,9 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
     <div class="lic-err" id="licErr" role="alert"></div>
     <div class="lic-row">
       <button type="button" class="acc-btn primary" id="licActivate">تفعيل</button>
+      <button type="button" class="acc-btn" id="licRecheck">التأكد من حالتي الآن</button>
     </div>
+    <div class="lic-status" id="licRecheckStatus" role="status" aria-live="polite"></div>
     <p style="font-size:.85rem">الكود بيشتغل على الجهاز ده بس. مسح بيانات المتصفح ممكن يغيّر الـ Machine ID ويحتاج كود جديد.</p>
   </div>
 </div>
@@ -633,8 +637,10 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
     <div class="lic-mid" id="revMid">…</div>
     <p style="font-size:.9rem">لو شايف إن ده حصل بالغلط، ابعت الـ Machine ID ده على واتساب <b dir="ltr">01276971432</b>.</p>
     <div class="lic-row">
+      <button type="button" class="acc-btn primary" id="revRecheck">التأكد من حالتي الآن</button>
       <a class="acc-btn" id="revWa" href="#" target="_blank" rel="noopener">إرسال على واتساب</a>
     </div>
+    <div class="lic-status" id="revRecheckStatus" role="status" aria-live="polite"></div>
   </div>
 </div>
 <div class="wrap">
@@ -4567,7 +4573,10 @@ var REV_URLS = [
 var REV_CHECK_MS = 120 * 1000; /* re-check every 2 minutes */
 var REV_JITTER_MS = 15 * 1000; /* ±15s jitter, randomized per schedule */
 var REV_MIN_GAP_MS = 30 * 1000; /* return checks skip if last check <30s ago */
+var REV_RECHECK_SPAM_MS = 5 * 1000; /* manual «التأكد من حالتي الآن»: max 1 forced check / 5s */
 var lastRevCheckAt = 0;
+var lastManualRecheckAt = 0;
+var manualRecheckInFlight = null;
 var lastRevCheckInfo = null; /* debug: sources/chosen of last check */
 var REV_MSG = "تم إلغاء تفعيلك — تواصل مع Eduneers";
 var revoked = false, unlocked = false, lastRevList = null, revApplySeq = 0;
@@ -4867,6 +4876,99 @@ function checkRevocationsOnReturn(){
   if (Date.now() - lastRevCheckAt < REV_MIN_GAP_MS) return;
   checkRevocations();
 }
+/* Restore activation from a stored code, in place (no reload, so all form
+   and table data stays untouched). Resolves true if now unlocked; otherwise
+   the activation form is shown. Note enforceRevoked() clears the stored
+   code, so after an un-revoke this usually lands on the activation form. */
+function restoreActivation(){
+  if (revoked){ enforceRevoked(); return Promise.resolve(false); }
+  if (unlocked) return Promise.resolve(true);
+  var saved = null;
+  try { saved = localStorage.getItem(LS_CODE); } catch(e){}
+  var showForm = function(){
+    document.body.classList.add("lic-locked");
+    var lic = $("licOverlay"); if (lic) lic.hidden = false;
+  };
+  if (!saved || !currentMid){ showForm(); return Promise.resolve(false); }
+  return verifyCode(saved, currentMid).then(function(info){
+    if (revoked){ enforceRevoked(); return false; }
+    return unlock(info);
+  }).catch(function(err){
+    if (!revoked){ showForm(); showErr(err.message); }
+    return false;
+  });
+}
+function recheckTimeText(ts){
+  var d = new Date(ts), p = function(n){ return (n < 10 ? "0" : "") + n; };
+  return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+}
+function setRecheckStatus(msg){
+  ["licRecheckStatus", "revRecheckStatus"].forEach(function(id){
+    var el = $(id); if (el) el.textContent = msg;
+  });
+}
+function setRecheckButtons(disabled, label){
+  ["licRecheck", "revRecheck"].forEach(function(id){
+    var b = $(id); if (!b) return;
+    b.disabled = disabled;
+    if (label) b.textContent = label;
+  });
+}
+/* «التأكد من حالتي الآن» (revoked overlay + activation screen): force an
+   immediate revocation recheck of BOTH mirrors (newest updatedAt wins, as in
+   checkRevocations), bypassing the 30s return-check throttle; the button
+   itself is spam-throttled to one forced check per 5s. If the device is no
+   longer revoked, unlock in place without reload: restore activation from a
+   valid stored code, else show the activation form. Form/table data is never
+   touched. Resolves true if still revoked. */
+function manualRecheck(){
+  if (manualRecheckInFlight) return manualRecheckInFlight;
+  var now = Date.now();
+  if (now - lastManualRecheckAt < REV_RECHECK_SPAM_MS)
+    return Promise.resolve(revoked); /* spam throttle */
+  if (!currentMid){
+    setRecheckStatus("استنى لحظة لحد ما يظهر الـ Machine ID وحاول تاني.");
+    return Promise.resolve(revoked);
+  }
+  lastManualRecheckAt = now;
+  var wasRevoked = revoked;
+  setRecheckButtons(true, "جاري التأكد…");
+  setRecheckStatus("جاري التأكد من حالتك دلوقتي…");
+  var finish = function(){
+    manualRecheckInFlight = null;
+    setRecheckButtons(true, "التأكد من حالتي الآن");
+    var wait = REV_RECHECK_SPAM_MS - (Date.now() - lastManualRecheckAt);
+    if (wait > 0) setTimeout(function(){ setRecheckButtons(false); }, wait);
+    else setRecheckButtons(false);
+  };
+  manualRecheckInFlight = checkRevocations().then(function(isRev){
+    var at = "آخر تأكد: " + recheckTimeText(Date.now());
+    var kind = lastRevCheckInfo && lastRevCheckInfo.chosen &&
+               lastRevCheckInfo.chosen.kind;
+    var fresh = kind === "fetch"; /* a fetched list was actually applied */
+    if (isRev){
+      setRecheckStatus(fresh
+        ? "لسه الإلغاء ساري — " + at
+        : "مقدرناش نوصل للسيرفر دلوقتي، ولسه الإلغاء ساري حسب آخر قائمة معروفة — " + at);
+      return true;
+    }
+    return restoreActivation().then(function(nowUnlocked){
+      if (nowUnlocked)
+        setRecheckStatus(wasRevoked
+          ? "تمام، الإلغاء اتشال وتم التفعيل ✓ — " + at
+          : "تمام، تم التفعيل ✓ — " + at);
+      else if (!fresh)
+        setRecheckStatus("مقدرناش نوصل للسيرفر دلوقتي — جرّب تاني كمان شوية. " + at);
+      else if (wasRevoked)
+        setRecheckStatus("تمام، الإلغاء اتشال — فعّل بكودك عشان تدخل. " + at);
+      else
+        setRecheckStatus("إنت مش ملغي — فعّل بكودك عشان تدخل. " + at);
+      return false;
+    });
+  }).then(function(isRev){ finish(); return isRev; },
+          function(){ finish(); return revoked; });
+  return manualRecheckInFlight;
+}
 function unlock(info){
   if (revoked){ enforceRevoked(); return false; }
   unlocked = true;
@@ -4878,6 +4980,10 @@ function unlock(info){
 function showErr(msg){ var e = $("licErr"); if (e) e.textContent = msg; }
 var currentMid = null;
 function init(){
+  ["licRecheck", "revRecheck"].forEach(function(id){
+    var b = $(id);
+    if (b) b.addEventListener("click", function(){ manualRecheck(); });
+  });
   if (!(window.crypto && crypto.subtle)){
     showErr("المتصفح ده مش بيدعم التحقق الآمن — افتح الموقع من متصفح حديث.");
     return;
@@ -4887,18 +4993,7 @@ function init(){
     $("licMid").textContent = mid;
     $("licWa").href = "https://wa.me/201276971432?text=" +
       encodeURIComponent("عايز كود تفعيل Eduneers Tools — Machine ID: " + mid);
-    var trySavedCode = function(){
-      if (revoked || unlocked) return;
-      var saved = null;
-      try { saved = localStorage.getItem(LS_CODE); } catch(e){}
-      if (saved){
-        verifyCode(saved, mid).then(function(info){
-          if (!revoked) unlock(info); else enforceRevoked();
-        }).catch(function(err){
-          if (!revoked) showErr(err.message);
-        });
-      }
-    };
+    var trySavedCode = function(){ return restoreActivation(); };
     /* Cached list first (honored offline), then a fresh fetch on load.
        Wait for that first check before unlocking a saved code, but don't
        hang forever on a slow network: after 6s allow, and the in-flight
@@ -4947,7 +5042,11 @@ window.__eduneersLicensing = { verifyCode: verifyCode, machineId: machineId, bas
   revocationHash: revocationHash, validateRevocationList: validateRevocationList,
   checkRevocations: checkRevocations, applyRevocationList: applyRevocationList,
   checkRevocationsOnReturn: checkRevocationsOnReturn,
+  manualRecheck: manualRecheck, restoreActivation: restoreActivation,
   revCheckMs: REV_CHECK_MS, revJitterMs: REV_JITTER_MS, revMinGapMs: REV_MIN_GAP_MS,
+  revRecheckSpamMs: REV_RECHECK_SPAM_MS,
+  lastManualRecheckAt: function(){ return lastManualRecheckAt; },
+  isUnlocked: function(){ return unlocked; },
   lastRevCheckAt: function(){ return lastRevCheckAt; },
   lastRevCheck: function(){ return lastRevCheckInfo; },
   isStaleRevList: isStaleRevList,
