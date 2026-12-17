@@ -9789,6 +9789,7 @@ function applyFont(){
   var s=lsGet("eduneers-web-font",{size:16.5,family:"def"});
   var f=FONTS[s.family]||FONTS.def;
   document.documentElement.style.setProperty("--wfs",s.size+"px");
+  document.documentElement.style.fontSize=(s.size/16.5*16)+"px";
   document.documentElement.style.setProperty("--wfont",f.body);
   document.documentElement.style.setProperty("--wfont-head",f.head);
   var r=document.getElementById("wFontSize");if(r)r.value=s.size;
