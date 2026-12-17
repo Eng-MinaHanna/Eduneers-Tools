@@ -614,7 +614,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
 <div id="licOverlay" data-nosync>
   <div class="lic-card" role="dialog" aria-modal="true" aria-labelledby="licTitle">
     <h2 id="licTitle">🔐 تفعيل Eduneers Tools</h2>
-    <p>البرنامج مقفول وبيتفعل بكود مربوط بجهازك. ابعت الـ Machine ID ده على واتساب <b dir="ltr">01276971432</b> وهيوصلك كود التفعيل.</p>
+    <p>البرنامج مقفول وبيتفعل بكود مربوط بجهازك. ابعت الـ Machine ID ده على واتساب <b dir="ltr">01203006152</b> وهيوصلك كود التفعيل.</p>
     <div class="lic-mid" id="licMid">…</div>
     <div class="lic-row">
       <button type="button" class="acc-btn" id="licCopy">نسخ الـ Machine ID</button>
@@ -635,7 +635,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
     <h2 id="revTitle">⛔ تم إلغاء تفعيلك — تواصل مع Eduneers</h2>
     <p>تم إلغاء تفعيل Eduneers Tools على الجهاز ده، والبرنامج مقفول. كود تفعيل جديد لنفس الجهاز مش هيشتغل طول ما الإلغاء ساري.</p>
     <div class="lic-mid" id="revMid">…</div>
-    <p style="font-size:.9rem">لو شايف إن ده حصل بالغلط، ابعت الـ Machine ID ده على واتساب <b dir="ltr">01276971432</b>.</p>
+    <p style="font-size:.9rem">لو شايف إن ده حصل بالغلط، ابعت الـ Machine ID ده على واتساب <b dir="ltr">01203006152</b>.</p>
     <div class="lic-row">
       <button type="button" class="acc-btn primary" id="revRecheck">التأكد من حالتي الآن</button>
       <a class="acc-btn" id="revWa" href="#" target="_blank" rel="noopener">إرسال على واتساب</a>
@@ -4741,7 +4741,7 @@ function enforceRevoked(){
   var rev = $("revOverlay"); if (rev) rev.hidden = false;
   if (currentMid){
     var rm = $("revMid"); if (rm) rm.textContent = currentMid;
-    var rw = $("revWa"); if (rw) rw.href = "https://wa.me/201276971432?text=" +
+    var rw = $("revWa"); if (rw) rw.href = "https://wa.me/201203006152?text=" +
       encodeURIComponent("تم إلغاء تفعيلي في Eduneers Tools — Machine ID: " + currentMid);
   }
   var login = $("loginBtn"); if (login) login.disabled = true;
@@ -4991,7 +4991,7 @@ function init(){
   machineId().then(function(mid){
     currentMid = mid;
     $("licMid").textContent = mid;
-    $("licWa").href = "https://wa.me/201276971432?text=" +
+    $("licWa").href = "https://wa.me/201203006152?text=" +
       encodeURIComponent("عايز كود تفعيل Eduneers Tools — Machine ID: " + mid);
     var trySavedCode = function(){ return restoreActivation(); };
     /* Cached list first (honored offline), then a fresh fetch on load.
