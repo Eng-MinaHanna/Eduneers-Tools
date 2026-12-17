@@ -628,6 +628,80 @@ body.lic-locked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
 .lic-card .acc-btn[disabled]{opacity:.55;cursor:wait}
 body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
 </style>
+<script>
+/* Auto-update: GitHub Pages serves this page with a cache lifetime, so a
+   returning visitor can keep running an old build until a hard refresh
+   (Ctrl+F5). This checker fetches version.json with no-store; when the
+   published build differs from the one running, it reloads once with a
+   ?v=<build> cache-buster. If the user has already started typing, it
+   shows a banner instead of reloading under them. Bump the build in
+   index.html, config.js query and version.json together on every
+   publish (see bump-build.py). */
+window.__EDUNEERS_BUILD__ = "2026-12-17.2";
+(function () {
+  if (location.protocol === "file:") return;
+  var startedAt = Date.now();
+  var dirty = false;
+  addEventListener("input", function () { dirty = true; }, { once: true, capture: true });
+
+  function reloadTo(build) {
+    var url = new URL(location.href);
+    url.searchParams.set("v", build);
+    location.replace(url.toString());
+  }
+
+  function showBanner(build) {
+    function render() {
+      if (document.getElementById("eduneers-update-banner")) return;
+      var bar = document.createElement("div");
+      bar.id = "eduneers-update-banner";
+      bar.setAttribute("dir", "rtl");
+      bar.style.cssText = "position:fixed;inset-inline:12px;bottom:12px;z-index:99999;" +
+        "background:#182230;color:#e9eff5;border:1px solid #ffb020;border-radius:14px;" +
+        "padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;" +
+        "font-family:inherit;box-shadow:0 18px 44px rgba(0,0,0,.38)";
+      var text = document.createElement("span");
+      text.textContent = "في نسخة أحدث من Eduneers Tools جاهزة.";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "حدّث دلوقتي";
+      btn.style.cssText = "background:#ffb020;color:#241a02;border:0;border-radius:10px;" +
+        "padding:8px 16px;font-weight:800;cursor:pointer;font-family:inherit";
+      btn.addEventListener("click", function () { reloadTo(build); });
+      bar.appendChild(text);
+      bar.appendChild(btn);
+      document.body.appendChild(bar);
+    }
+    if (document.body) render();
+    else addEventListener("DOMContentLoaded", render, { once: true });
+  }
+
+  function check() {
+    fetch("version.json?ts=" + Date.now(), { cache: "no-store" })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (!data || !data.build || data.build === window.__EDUNEERS_BUILD__) return;
+        var key = "eduneers-auto-reloaded-" + data.build;
+        var alreadyReloaded = false;
+        try { alreadyReloaded = !!sessionStorage.getItem(key); } catch (e) {}
+        if (!dirty && !alreadyReloaded && Date.now() - startedAt < 15000) {
+          try { sessionStorage.setItem(key, "1"); } catch (e) {}
+          reloadTo(data.build);
+        } else {
+          showBanner(data.build);
+        }
+      })
+      .catch(function () { /* offline or not published yet: keep running */ });
+  }
+
+  check();
+  setInterval(check, 5 * 60 * 1000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) check();
+  });
+})();
+</script>
+
 </head>
 <body class="lic-locked">
 <div id="licOverlay" data-nosync>
@@ -4130,7 +4204,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js"></script>
+<script src="config.js?v=2026-12-17.2"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -8801,7 +8875,7 @@ render();
   #mLearn .lr-inline.one{grid-template-columns:1fr}
   #mLearn .lr-inline.one .lr-photo img{height:230px;object-fit:contain}
 </style>
-<script src="photos-data.js"></script>
+<script src="photos-data.js?v=2026-12-17.2"></script>
 <script id="eduneers-photos-js">
 (function(){'use strict';
 var INLINE={"lrBreakers": [["أنواع القواطع", [["mcb.jpg", "قاطع مصغر MCB على سكة DIN", "mlele.com"], ["mccb.jpg", "قاطع مقولب MCCB للتيارات الأعلى", "nhp.com.au"], ["acb.jpg", "قواطع هوائية ACB داخل لوحة سويتش جير", "btb-electric.com"]]], ["التسريب الأرضي", [["rcd.jpg", "قاطع تسرب أرضي RCD/RCCB — 30mA", "ple.vn"], ["rcbo.jpg", "قاطع RCBO: تسرب وزيادة تيار في جهاز واحد", "m.media-amazon.com"]]]], "lrCables": [["أنواع التسليح", [["swa.jpg", "كابل مسلح SWA — أسلاك فولاذية تحت الغلاف", "electriccable.co.uk"], ["awa.jpg", "كابل أحادي القلب مدرع بأسلاك ألومنيوم AWA", "fwcable.com"], ["sta.jpg", "كابل مدرع بشريط صلب STA", "shanpowercable.com"], ["armouredcut.jpg", "مقطع كابل مدرع مبين طبقاته والتسليح", "jcelectrics.com"]]], ["الموصل والعزل", [["flexcable.jpg", "كابل مرن مطاطي H07RN-F", "asset.conrad.com"]]], ["طرق التركيب", [["tray.jpg", "تراي كابلات مركب في السقف", "wheelerelectrical.com"], ["ladder.jpg", "سلم كابلات Cable Ladder مجلفن", "media.3ce.vn"], ["conduit.jpg", "مواسير Conduit أثناء التنفيذ", "phtopindustry.com"], ["trunking.jpg", "مجرى كابلات PVC Trunking", "cn-hdpe.com"]]]], "lrTransformers": [["أنواع المحولات", [["transformer.jpg", "محول توزيع زيتي في محطة فرعية", "starfreighttrading.com"], ["drytransformer.jpg", "محول جاف Cast Resin ثلاثي الأطوار", "sk.yaweitechnology.com"]]], ["الحمايات", [["buchholz.jpg", "ريلاي بوخهولز Buchholz لحماية المحول", "5.imimg.com"]]], ["مغيّر الجهد", [["tapchanger.jpg", "مغير جهد تحت الحمل OLTC", "tamilcrew.com"]]]], "lrGenerators": [["ديزل أم غاز", [["opengenerator.jpg", "مولد ديزل مفتوح بدون كابينة", "cdn.merheinflare.com"], ["generator.jpg", "مولد ديزل مغلق بصندوق عازل للصوت", "industrialgeneratorset.com"]]], ["ATS", [["ats.jpg", "لوحة تحويل تلقائي ATS", "5.imimg.com"]]], ["بطاريات البدء", [["batteries.jpg", "بنك بطاريات على أرفف", "static.tildacdn.com"]]]], "lrRooms": [["الخلوصات حول المعدة", [["transformer.jpg", "محول توزيع زيتي في محطة فرعية", "starfreighttrading.com"]]], ["التهوية", [["generator.jpg", "مولد ديزل مغلق بصندوق عازل للصوت", "industrialgeneratorset.com"]]], ["مسارات الكابلات", [["ladder.jpg", "سلم كابلات Cable Ladder مجلفن", "media.3ce.vn"], ["tray.jpg", "تراي كابلات مركب في السقف", "wheelerelectrical.com"]]]], "lrPanels": [["تسلسل اللوحات", [["mdb.jpg", "لوحة توزيع رئيسية MDB من الداخل", "wodfa.com"], ["smdb.jpg", "لوحة توزيع فرعية رئيسية SMDB", "shopcdnpro.grainajz.com"], ["mcbconsumer.jpg", "لوحة توزيع منزلية بقواطع MCB", "0nline.uk"]]], ["الباسبار", [["busbar.jpg", "قضبان نحاسية Busbar داخل لوحة", "images.yybcdn.com"]]]], "lrEarthing": [["مقاومة قطب التأريض", [["earthrod.jpg", "قضيب تأريض نحاسي مدبب", "nexusgroupindia.in"], ["earthpit.jpg", "حجرة تفتيش التأريض Earth Pit", "psgltd.com"]]], ["مانعات الصواعق", [["spd.jpg", "مانع صواعق SPD على سكة DIN", "ktirio.gr"]]]], "lrPowerFactor": [["خطوات المكثفات", [["capacitor.jpg", "لوحة مكثفات تحسين معامل القدرة", "store.lacasadelcontrol.com.mx"]]]], "lrMotors": [["مقارنة طرق البدء", [["vsd.jpg", "مغير سرعة VSD/VFD للموتور", "files.rexel.it"], ["softstarter.jpg", "بادئ تشغيل ناعم Soft Starter", "assets.new.siemens.com"]]], ["ضبط MPCB", [["mpcb.jpg", "قاطع حماية موتور MPCB", "hnelectric.pk"]]]], "lrLighting": [["مستويات الإضاءة", [["luxmeter.jpg", "قياس الإضاءة بجهاز Lux Meter", "image.hubber.pro"]]], ["الكفاءة", [["downlight.jpg", "داون لايت LED غائر في السقف", "benweilighting.com"], ["panel.jpg", "بانل LED في سقف مكتب", "ggmmoebel.com"], ["highbay.jpg", "كشافات هاي باي في مخزن مرتفع", "discountled.us"], ["spot.jpg", "سبوت LED غائر COB", "i.pinimg.com"]]], ["إضاءة الطوارئ", [["emergency.jpg", "كشاف طوارئ Bulkhead", "nekto.sk"], ["exit.jpg", "علامة خروج طوارئ مضيئة", "masterled.es"]]]], "lrUps": [["أنواع UPS", [["ups.jpg", "وحدة UPS ببطارية داخلية", "shop.vb.net"]]], ["أنواع البطاريات", [["batteries.jpg", "بنك بطاريات على أرفف", "static.tildacdn.com"]]]], "lrUnderground": [["طريقة الدفن", [["swa.jpg", "كابل مسلح SWA — أسلاك فولاذية تحت الغلاف", "electriccable.co.uk"], ["conduit.jpg", "مواسير Conduit أثناء التنفيذ", "phtopindustry.com"]]]], "lrKnxBms": [["KNX —", [["knx.jpg", "مشغل KNX متعدد القنوات على سكة DIN", "homeautomationcompany.ae"], ["knxsensor.jpg", "حساس حضور KNX سقفي", "smartbee.lv"], ["knxkeypad.jpg", "لوحة مفاتيح KNX حائطية لمسية", "hdlrus.ru"], ["knxpsu.jpg", "وحدة تغذية KNX على سكة DIN", "knx.org"]]], ["BMS —", [["bms.jpg", "شاشة نظام إدارة المبنى BMS", "pid-controls.com"], ["modbus.jpg", "بوابة Modbus على سكة DIN", "fhi.nl"]]]], "lrMeasurements": [["Megger", [["megger.jpg", "جهاز قياس مقاومة العزل Megger", "i.ebayimg.com"]]], ["Earth Tester", [["earthtester.jpg", "جهاز قياس مقاومة الأرضي مع الأوتاد", "bkpmedia.s3.amazonaws.com"]]], ["Loop Impedance", [["clamp.jpg", "قياس التيار بكلامب ميتر", "comparison.shoppingexpert.net"]]], ["Thermography", [["thermal.jpg", "كاميرا حرارية لفحص لوحة وكشف نقطة ساخنة", "yarel-eng.com"]]], ["Power Quality", [["harmonics.jpg", "محلل جودة قدرة لقياس التوافقيات", "uri-nevo.co.il"]]]], "lrSymbols": [["رموز المخططات", [["mcbconsumer.jpg", "لوحة توزيع منزلية بقواطع MCB", "0nline.uk"], ["wallswitch.jpg", "مفتاح إضاءة حائطي", "poradnik-remontowy24.pl"]]]], "lrUnits": [["أكواد IP", [["flood.jpg", "كشاف LED خارجي Floodlight IP65", "solarpoweredledstreetlight.com"]]]], "lr2Lighting": [["مستويات الإضاءة المطلوبة", [["luxmeter.jpg", "قياس الإضاءة بجهاز Lux Meter", "image.hubber.pro"]]], ["أنواع الوحدات", [["spot.jpg", "سبوت LED غائر COB", "i.pinimg.com"], ["downlight.jpg", "داون لايت LED غائر في السقف", "benweilighting.com"], ["panel.jpg", "بانل LED في سقف مكتب", "ggmmoebel.com"], ["highbay.jpg", "كشافات هاي باي في مخزن مرتفع", "discountled.us"], ["flood.jpg", "كشاف LED خارجي Floodlight IP65", "solarpoweredledstreetlight.com"], ["strip.jpg", "شريط LED في كوف السقف", "ledstrips.cn"], ["track.jpg", "إضاءة تراك بسبوتات", "static.tildacdn.biz"]]], ["إضاءة الطوارئ", [["emergency.jpg", "كشاف طوارئ Bulkhead", "nekto.sk"], ["exit.jpg", "علامة خروج طوارئ مضيئة", "masterled.es"]]]], "lr2Sockets": [["أنواع البرايز", [["socket.jpg", "بريزة قوى غائرة في الحائط", "lgz.ru"], ["industrialsocket.jpg", "فيشة صناعية IEC 60309 زرقاء", "image.sourcingai.com"]]], ["مفاتيح الفصل", [["isolator.jpg", "مفتاح عزل دوار Isolator", "m.media-amazon.com"], ["wallswitch.jpg", "مفتاح إضاءة حائطي", "poradnik-remontowy24.pl"]]]], "lr2Knx": [["الأجهزة الأساسية", [["knx.jpg", "مشغل KNX متعدد القنوات على سكة DIN", "homeautomationcompany.ae"], ["knxsensor.jpg", "حساس حضور KNX سقفي", "smartbee.lv"], ["knxkeypad.jpg", "لوحة مفاتيح KNX حائطية لمسية", "hdlrus.ru"], ["knxpsu.jpg", "وحدة تغذية KNX على سكة DIN", "knx.org"]]], ["بوابة DALI", [["dali.jpg", "درايفر/وحدة تحكم DALI", "grontljus.com"]]]], "lr2Bms": [["إيه هو BMS", [["bms.jpg", "شاشة نظام إدارة المبنى BMS", "pid-controls.com"]]], ["البروتوكولات", [["modbus.jpg", "بوابة Modbus على سكة DIN", "fhi.nl"], ["knx.jpg", "مشغل KNX متعدد القنوات على سكة DIN", "homeautomationcompany.ae"]]]], "lr2Fire": [["تقليدي", [["firepanel.jpg", "لوحة تحكم إنذار حريق", "slninfosys.com"]]], ["أنواع الكواشف", [["detector.jpg", "كاشف دخان معنون Addressable", "nordencommunication.com"], ["heatdetector.jpg", "كاشف حرارة إنذار حريق", "patigeni.com"], ["beamdetector.jpg", "كاشف دخان شعاعي Beam مع العاكس", "tng.ge"], ["flamdetector.jpg", "كاشف لهب صناعي IR3", "ftp3.syscom.mx"], ["detectorbase.jpg", "كاشف دخان مركب في السقف", "lirp.cdn-website.com"]]], ["نقاط النداء", [["callpoint.jpg", "نقطة نداء يدوية MCP حمراء", "firedetectionshop.co.uk"], ["sounder.jpg", "سرينة وفلاشر إنذار حريق", "tradeling.com"]]], ["توصيل الحلقة", [["firecable.jpg", "بكرة كابل إنذار حريق أحمر", "sfcable.com"]]]], "lr2IpIk": [["الرقم الثاني", [["flood.jpg", "كشاف LED خارجي Floodlight IP65", "solarpoweredledstreetlight.com"], ["emergency.jpg", "كشاف طوارئ Bulkhead", "nekto.sk"]]]], "lr2Cctv": [["أنواع الكاميرات", [["cctv.jpg", "كاميرا مراقبة CCTV خارجية", "dnsl.co.ke"], ["domecamera.jpg", "كاميرا مراقبة Dome", "5.imimg.com"]]]], "lr2Data": [["كابلات النحاس", [["trunking.jpg", "مجرى كابلات PVC Trunking", "cn-hdpe.com"], ["tray.jpg", "تراي كابلات مركب في السقف", "wheelerelectrical.com"]]], ["الراك والباتش", [["datarack.jpg", "راك داتا وباتش بانل", "anginternetservices.com"]]], ["الفايبر", [["fiber.jpg", "لحام فايبر أوبتيك بجهاز Fusion Splicer", "tjsfiberoptics.com"]]]], "lr2Harmonics": [["مصادرها الشائعة", [["vsd.jpg", "مغير سرعة VSD/VFD للموتور", "files.rexel.it"]]], ["قياسها", [["harmonics.jpg", "محلل جودة قدرة لقياس التوافقيات", "uri-nevo.co.il"]]]], "lr2Selectivity": [["الفكرة", [["mccb.jpg", "قاطع مقولب MCCB للتيارات الأعلى", "nhp.com.au"], ["mcb.jpg", "قاطع مصغر MCB على سكة DIN", "mlele.com"]]]], "lr2ArcFlash": [["ليه خطير", [["mdb.jpg", "لوحة توزيع رئيسية MDB من الداخل", "wodfa.com"], ["thermal.jpg", "كاميرا حرارية لفحص لوحة وكشف نقطة ساخنة", "yarel-eng.com"]]]], "lr2Testing": [["مقاومة العزل", [["megger.jpg", "جهاز قياس مقاومة العزل Megger", "i.ebayimg.com"]]], ["التأريض", [["earthtester.jpg", "جهاز قياس مقاومة الأرضي مع الأوتاد", "bkpmedia.s3.amazonaws.com"], ["earthpit.jpg", "حجرة تفتيش التأريض Earth Pit", "psgltd.com"]]], ["إضاءة وقياسات", [["luxmeter.jpg", "قياس الإضاءة بجهاز Lux Meter", "image.hubber.pro"], ["clamp.jpg", "قياس التيار بكلامب ميتر", "comparison.shoppingexpert.net"], ["thermal.jpg", "كاميرا حرارية لفحص لوحة وكشف نقطة ساخنة", "yarel-eng.com"]]]]};
