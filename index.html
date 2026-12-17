@@ -489,10 +489,8 @@ table.ls tbody tr.row-selected{background:rgba(255,176,32,.07)}
 table.ls tbody tr.row-selected td:nth-child(2){box-shadow:inset 3px 0 0 var(--amber)}
 .data-row.row-selected{outline:1px solid rgba(255,176,32,.45);outline-offset:4px;border-radius:12px}
 .dyn-totals:not(.show-detail) .detail-tile{display:none}
-#t6table{min-width:1100px}
+#t6table{min-width:1180px}
 #t7table{min-width:1660px}
-#t6table.hide-spec thead tr:not(.group) th:nth-child(7),
-#t6table.hide-spec tbody td:nth-child(7),
 #t6table.hide-spec thead tr:not(.group) th:nth-child(8),
 #t6table.hide-spec tbody td:nth-child(8),
 #t6table.hide-spec thead tr:not(.group) th:nth-child(9),
@@ -510,15 +508,17 @@ table.ls tbody tr.row-selected td:nth-child(2){box-shadow:inset 3px 0 0 var(--am
 #t6table.hide-spec thead tr:not(.group) th:nth-child(15),
 #t6table.hide-spec tbody td:nth-child(15),
 #t6table.hide-spec thead tr:not(.group) th:nth-child(16),
-#t6table.hide-spec tbody td:nth-child(16){display:none}
+#t6table.hide-spec tbody td:nth-child(16),
+#t6table.hide-spec thead tr:not(.group) th:nth-child(17),
+#t6table.hide-spec tbody td:nth-child(17){display:none}
 #t6table.hide-detail thead tr:not(.group) th:nth-child(4),
 #t6table.hide-detail tbody td:nth-child(4),
-#t6table.hide-detail thead tr:not(.group) th:nth-child(6),
-#t6table.hide-detail tbody td:nth-child(6),
-#t6table.hide-detail thead tr:not(.group) th:nth-child(17),
-#t6table.hide-detail tbody td:nth-child(17),
-#t6table.hide-detail thead tr:not(.group) th:nth-child(21),
-#t6table.hide-detail tbody td:nth-child(21){display:none}
+#t6table.hide-detail thead tr:not(.group) th:nth-child(7),
+#t6table.hide-detail tbody td:nth-child(7),
+#t6table.hide-detail thead tr:not(.group) th:nth-child(18),
+#t6table.hide-detail tbody td:nth-child(18),
+#t6table.hide-detail thead tr:not(.group) th:nth-child(22),
+#t6table.hide-detail tbody td:nth-child(22){display:none}
 #t7table.hide-spec thead tr:not(.group) th:nth-child(15),
 #t7table.hide-spec tbody td:nth-child(15),
 #t7table.hide-spec thead tr:not(.group) th:nth-child(16),
@@ -637,7 +637,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-17.4";
+window.__EDUNEERS_BUILD__ = "2026-12-17.5";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -866,7 +866,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
           <label class="lbl" for="t1derate">معامل التخفيض <span class="unit">Derating</span></label>
           <input type="text" id="t1derate" inputmode="decimal" value="0.9" autocomplete="off">
           <div class="err" id="e-t1derate"></div>
-          <div class="hint">حرارة + تجميع كابلات + طريقة التركيب</div>
+          <div class="hint" id="t1tempHint">حرارة + تجميع: عند 50°C معامل الحرارة وحده XLPE ‏≈0.82 وPVC ‏≈0.71 قبل التجميع — الافتراضي 0.9 ما يكفيش في بيئة حارة</div>
         </div>
         <div class="field">
           <label class="lbl" for="t1sets">كابلات متوازية <span class="unit">Sets</span></label>
@@ -879,6 +879,29 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
         </div>
       </div>
 </div></details>      <div class="grid2">
+        <div class="field">
+          <label class="lbl" for="t1install">طريقة التمديد</label>
+          <select id="t1install">
+            <option value="tray" selected>كابل تراي مثقب (E) — ×1.00</option>
+            <option value="ladder">لادر / هواء حر (F) — ×1.06</option>
+            <option value="wall">تثبيت مباشر على حائط (C) — ×0.96</option>
+            <option value="conduit_wall">مواسير على حائط (B2) — ×0.84</option>
+            <option value="conduit_insul">مواسير داخل حائط معزول (A2) — ×0.77</option>
+            <option value="buried_duct">مدفون في مواسير/دكت (D1) — ×0.89</option>
+            <option value="buried_direct">مدفون مباشرة (D2) — ×0.91</option>
+          </select>
+          <div class="hint">معامل استرشادي نسبةً للتراي — أكّد السعة من كتالوج المصنّع</div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="t1cont">حمل مستمر؟</label>
+          <select id="t1cont">
+            <option value="0" selected>لا — حمل عادي</option>
+            <option value="1">نعم — مستمر أكثر من 3 ساعات (قاطع ×1.25)</option>
+          </select>
+          <div class="hint">الحمل المستمر معامل طلبه 1.0، والقاطع بيتحجّم على 125% من Ib</div>
+        </div>
+      </div>
+      <div class="grid2">
         <div class="field">
           <label class="lbl" id="t1-mat-lbl">مادة الموصل</label>
           <div class="seg" role="group" aria-labelledby="t1-mat-lbl">
@@ -904,7 +927,10 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
           <label class="lbl" for="t1vdmax">أقصى هبوط جهد مسموح <span class="unit">(%)</span></label>
           <input type="text" id="t1vdmax" inputmode="decimal" value="5" autocomplete="off">
           <div class="err" id="e-t1vdmax"></div>
-          <div class="hint">عادةً 5% للفيدر + الفرعي، و3% للإضاءة</div>
+          <div class="presets" style="margin:6px 0 0">
+            <button class="preset" type="button" data-vdpreset="t1vdmax:3">إضاءة 3%</button>
+            <button class="preset" type="button" data-vdpreset="t1vdmax:5">قوى 5%</button>
+          </div>
         </div>
       </div>
 
@@ -930,6 +956,12 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
               <div class="hint">من منحنى القاطع عند تيار القصر</div>
             </div>
           </div>
+          <div class="field" id="f-t1icu" style="margin-top:10px">
+            <label class="lbl" for="t1icu">قدرة قطع القاطع Icu <span class="unit">(kA) — اختياري</span></label>
+            <input type="text" id="t1icu" inputmode="decimal" value="" placeholder="مثال: 36" autocomplete="off">
+            <div class="err" id="e-t1icu"></div>
+            <div class="hint">لو كتبتها هنفحص Icu ≥ تيار القصر عند المصدر</div>
+          </div>
         </div>
       </div>
 
@@ -938,7 +970,9 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
         <div class="body">
           <ul>
             <li>التيار: ثلاثي <code>I = P×1000 / (√3 × 380 × cosφ)</code>، أحادي <code>I = P×1000 / (220 × cosφ)</code>، مضروباً في معامل الطلب.</li>
-            <li>سعة التحميل من جدول <span class="num">IEC 60364-5-52</span> طريقة C ‏(3 موصلات محملة)، مضروبة في معامل التخفيض وعدد الـ Sets. قيم الألومنيوم تقريبية ‏(≈ 0.78 × النحاس) — راجع كتالوج الشركة المصنعة.</li>
+            <li>سعة التحميل من جدول <span class="num">IEC 60364-5-52</span> طريقة C ‏(3 موصلات محملة)، مضروبة في معامل طريقة التمديد (استرشادي نسبةً للتراي E=1.00: ‏F=1.06، C=0.96، B2=0.84، A2=0.77، D1=0.89، D2=0.91) ثم معامل التخفيض للحرارة/التجميع وعدد الـ Sets — ما تحسبش التمديد مرتين. عند حرارة محيط 50°C معامل الحرارة وحده XLPE ‏≈0.82 وPVC ‏≈0.71.</li>
+            <li>الحمل المستمر (أكثر من 3 ساعات): معامل الطلب 1.0 والقاطع على 125% من Ib. وقدرة القطع لازم Icu ≥ Ik عند نقطة التركيب.</li>
+            <li>قيم الألومنيوم تقريبية ‏(≈ 0.78 × النحاس) — راجع كتالوج الشركة المصنعة.</li>
             <li>التنسيق المطلوب: <code>Ib ≤ In ≤ Iz</code> ‏(تيار الحمل ≤ القاطع ≤ سعة الكابل بعد التخفيض).</li>
             <li>هبوط الجهد بمقاومة الموصل عند أقصى حرارة تشغيل ‏(XLPE ‏90°C / PVC ‏70°C) طبقاً <span class="num">IEC 60228</span>، ومفاعلة <span class="num">0.08 Ω/km</span>.</li>
             <li>تحمل القصر: <code>S_min = Ik×√t / k</code> حيث k للنحاس/XLPE ‏= 143، نحاس/PVC ‏= 115، ألومنيوم/XLPE ‏= 94، ألومنيوم/PVC ‏= 76.</li>
@@ -1029,6 +1063,10 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
           <label class="lbl" for="t2limit">الحد المسموح <span class="unit">(%)</span></label>
           <input type="text" id="t2limit" inputmode="decimal" value="5" autocomplete="off">
           <div class="err" id="e-t2limit"></div>
+          <div class="presets" style="margin:6px 0 0">
+            <button class="preset" type="button" data-vdpreset="t2limit:3">إضاءة 3%</button>
+            <button class="preset" type="button" data-vdpreset="t2limit:5">قوى 5%</button>
+          </div>
         </div>
       </div>
       <details class="notes expander">
@@ -1063,6 +1101,9 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
   <div class="layout">
     <div class="card">
       <h3>بيانات المحول</h3>
+      <div class="presets">
+        <button class="preset" type="button" id="t3preset500">مثال: محول 500 kVA / 400V / Z=4%</button>
+      </div>
       <div class="grid3">
         <div class="field" id="f-t3kva">
           <label class="lbl" for="t3kva">قدرة المحول <span class="unit">(kVA)</span></label>
@@ -1101,6 +1142,12 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
               <select id="t3size"></select>
             </div>
           </div>
+          <div class="field" id="f-t3bus" style="margin-top:10px">
+            <label class="lbl" for="t3bus">معاوقة Busway إضافية <span class="unit">(mΩ/فازة) — اختياري</span></label>
+            <input type="text" id="t3bus" inputmode="decimal" value="0" autocomplete="off">
+            <div class="err" id="e-t3bus"></div>
+            <div class="hint">من كتالوج الباس واي — بتتضاف لمعاوقة الكابل عند نقطة العطل</div>
+          </div>
           <div class="grid2">
             <div class="field">
               <label class="lbl" id="t3-mat-lbl">مادة الموصل</label>
@@ -1123,9 +1170,10 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
         <summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار المعادلات والافتراضات" data-open="إخفاء المعادلات والافتراضات">إظهار المعادلات والافتراضات</span></summary>
         <div class="body">
           <ul>
-            <li>عند أطراف المحول: <code>Ik = S / (√3 × V × Z%)</code> ثم تصحيح المعاوقة بمعامل <code>K<sub>T</sub> = 0.95 × c<sub>max</sub> / (1 + 0.6 × x<sub>T</sub>)</code> حيث <span class="num">c<sub>max</sub> = 1.05</span> للجهد المنخفض، و<span class="num">x<sub>T</sub> ≈ 0.995 × Z</span>.</li>
+            <li>عند أطراف المحول: <code>Ik = c<sub>max</sub> × S / (√3 × V × Z% × K<sub>T</sub>)</code> بتصحيح المعاوقة بمعامل <code>K<sub>T</sub> = 0.95 × c<sub>max</sub> / (1 + 0.6 × x<sub>T</sub>)</code> حيث <span class="num">c<sub>max</sub> = 1.05</span> للجهد المنخفض، و<span class="num">x<sub>T</sub> ≈ 0.995 × Z</span>.</li>
             <li>عند نهاية الكابل: <code>Z<sub>total</sub> = Z<sub>source</sub> + Z<sub>cable</sub></code> لكل فازة، بمقاومة الكابل عند حرارة التشغيل القصوى ومفاعلة <span class="num">0.08 Ω/km</span>.</li>
             <li>تيار الذروة: <code>ip = κ × √2 × Ik</code> حيث κ من نسبة R/X عند نقطة العطل.</li>
+            <li>Ik الأدنى بـ c<sub>min</sub>=0.95 تقريبي لفحص حساسية الحماية (الفصل المغناطيسي لازم يشتغل عند أقل تيار قصر).</li>
             <li>الحساب بيعتبر المحول هو المصدر الوحيد؛ مساهمة الشبكة الأعلى والمحركات غير محسوبة.</li>
           </ul>
         </div>
@@ -1148,7 +1196,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
 <section class="panel" id="panel-t4" role="tabpanel" aria-labelledby="tab-t4">
   <div class="panel-head">
     <h2>نسبة ملء تراي الكابلات</h2>
-    <p>ضيف الكابلات بأقطارها الخارجية، وهنحسب نسبة الملء ونقترح عرض التراي المناسب عند حد <span class="num">40%</span>.</p>
+    <p>ضيف الكابلات بأقطارها الخارجية، وهنحسب نسبة الملء ونقترح عرض التراي المناسب بمعيارين: ملء <span class="num">40%</span> وعرض الطبقة الواحدة بتباعد — والأكبر هو الحاكم.</p>
   </div>
   <div class="layout">
     <div class="card">
@@ -1161,7 +1209,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
           <label class="lbl" for="t4width">عرض التراي <span class="unit">(mm)</span></label>
           <select id="t4width">
             <option>100</option><option>150</option><option selected>200</option><option>300</option>
-            <option>400</option><option>450</option><option>600</option><option>750</option><option>900</option>
+            <option>400</option><option>450</option><option>500</option><option>600</option><option>750</option><option>900</option>
           </select>
         </div>
         <div class="field">
@@ -1171,7 +1219,13 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
           </select>
         </div>
       </div>
-      <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار التنبيهات والملحوظات" data-open="إخفاء التنبيهات والملحوظات">إظهار التنبيهات والملحوظات</span></summary><div class="exp-body"><p class="hint">القطر الخارجي من كتالوج الكابل ‏(شامل العزل والغلاف)، مش مقاس الموصل.</p></div></details>
+      <div class="field" style="margin-top:12px" id="f-t4spacing">
+        <label class="lbl" for="t4spacing">معامل تباعد الطبقة الواحدة</label>
+        <input type="text" id="t4spacing" inputmode="decimal" value="2.15" autocomplete="off">
+        <div class="err" id="e-t4spacing"></div>
+        <div class="hint">العرض المطلوب للطبقة الواحدة = مجموع الأقطار × المعامل (2.15 بتباعد واحتياطي، 1.0 كابلات لاصقة) — وبنختار الأكبر من معيار المساحة والعرض</div>
+      </div>
+      <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار التنبيهات والملحوظات" data-open="إخفاء التنبيهات والملحوظات">إظهار التنبيهات والملحوظات</span></summary><div class="exp-body"><p class="hint">القطر الخارجي من كتالوج الكابل ‏(شامل العزل والغلاف)، مش مقاس الموصل. الكابلات الكبيرة بتتمد طبقة واحدة بتباعد عشان الحرارة — معيار المساحة لوحده بيصغّر العرض خطيرًا لأنه بيسمح بالتكديس.</p></div></details>
     </div>
     <div class="card result-card" aria-live="polite">
       <h3>النتيجة</h3>
@@ -1190,7 +1244,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
 <section class="panel" id="panel-t5" role="tabpanel" aria-labelledby="tab-t5">
   <div class="panel-head">
     <h2>نسبة ملء المواسير</h2>
-    <p>ضيف الأسلاك أو الكابلات اللي هتتسحب في الماسورة، وهنقترح المقاس المناسب عند حد ملء <span class="num">40%</span> — ولو اخترت مقاس بنفسك هنفحصه لك.</p>
+    <p>ضيف الأسلاك أو الكابلات اللي هتتسحب في الماسورة، وهنقترح المقاس المناسب عند حد ملء حسب العدد: سلك واحد <span class="num">53%</span>، سلكين <span class="num">31%</span>، 3 أو أكثر <span class="num">40%</span> — ولو اخترت مقاس بنفسك هنفحصه لك.</p>
   </div>
   <div class="layout">
     <div class="card">
@@ -1271,7 +1325,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
         <thead>
           <tr class="group">
             <th></th>
-            <th colspan="15">مدخلات الحمل ومواصفة الكابل وطريقة التمديد</th>
+            <th colspan="16">مدخلات الحمل ومواصفة الكابل وطريقة التمديد</th>
             <th colspan="7" class="res-group">النتائج المحسوبة</th>
             <th></th>
           </tr>
@@ -1280,6 +1334,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
             <th>اسم الحمل</th>
             <th>الحمل<br>(kW)</th>
             <th>النظام</th>
+            <th>الفازة<br>R/Y/B</th>
             <th>معامل<br>القدرة pf</th>
             <th>معامل<br>الطلب</th>
             <th>طول الكابل<br>(متر)</th>
@@ -1306,11 +1361,23 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
       </table>
     </div>
 
+    <div class="grid2" style="max-width:520px;margin-bottom:12px">
+      <div class="field" id="f-t6df">
+        <label class="lbl" for="t6df">معامل طلب اللوحة DF <span class="unit">(0–1)</span></label>
+        <input type="text" id="t6df" inputmode="decimal" value="0.9" autocomplete="off">
+        <div class="err" id="e-t6df"></div>
+        <div class="hint">بيتطبق على إجمالي الطلب بعد معاملات طلب الصفوف — لحساب القاطع الرئيسي المقترح</div>
+      </div>
+    </div>
     <div class="ls-totals" aria-live="polite">
       <div class="stat"><div class="k">عدد الأحمال</div><div class="v" id="t6totCount">—</div></div>
       <div class="stat"><div class="k">إجمالي الحمل بعد معامل الطلب</div><div class="v" id="t6totKw">—</div></div>
       <div class="stat"><div class="k">إجمالي تيار التصميم التقريبي</div><div class="v" id="t6totIb">—</div><div class="note">جمع حسابي لتيارات الصفوف — للاسترشاد، مش تيار لوحة فعلي</div></div>
       <div class="stat"><div class="k">سليمة / فيها مشكلة</div><div class="v" id="t6totStatus">—</div></div>
+      <div class="stat"><div class="k">توزيع الفازات R / Y / B</div><div class="v" id="t6totPhases">—</div><div class="note">kVA بعد معامل الطلب — الأحادي على فازته والثلاثي متقسم بالتساوي</div></div>
+      <div class="stat"><div class="k">عدم الاتزان</div><div class="v" id="t6totImbalance">—</div><div class="note">(الأكبر − الأصغر) ÷ الأكبر — الهدف ≤ 10%</div></div>
+      <div class="stat"><div class="k">طلب اللوحة بعد DF</div><div class="v" id="t6totDemand">—</div><div class="note" id="t6totDemandSub">—</div></div>
+      <div class="stat"><div class="k">القاطع الرئيسي المقترح</div><div class="v" id="t6totMain">—</div><div class="note">من طلب اللوحة عند 380V — أولي، راجع Icu والتنسيق</div></div>
     </div>
 
     <details class="notes expander">
@@ -1363,9 +1430,9 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
 <details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span><span class="exp-label" data-closed="إظهار الإعدادات المتقدمة (الاحتياطي والمحول)" data-open="إخفاء الإعدادات المتقدمة (الاحتياطي والمحول)">إظهار الإعدادات المتقدمة (الاحتياطي والمحول)</span></summary><div class="exp-body">    <div class="grid3">
       <div class="field" id="f-t7reserve">
         <label class="lbl" for="t7reserve">معامل احتياطي / نمو <span class="unit">(%)</span></label>
-        <input type="text" id="t7reserve" inputmode="decimal" value="0" autocomplete="off">
+        <input type="text" id="t7reserve" inputmode="decimal" value="20" autocomplete="off">
         <div class="err" id="e-t7reserve"></div>
-        <div class="hint">بيتطبق على تيار التصميم قبل اختيار القاطع الرئيسي</div>
+        <div class="hint">احتياطي توسع 20–25% افتراضيًا — بيتطبق على تيار التصميم قبل اختيار القاطع الرئيسي، وعدّله حسب المشروع</div>
       </div>
       <div class="field" id="f-t7trafo">
         <label class="lbl" for="t7trafo">قدرة المحول <span class="unit">(kVA) — اختياري</span></label>
@@ -1581,7 +1648,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-17.4";
           <label class="lbl" for="t8reserve">احتياطي مستقبلي <span class="unit">(%)</span></label>
           <input type="text" id="t8reserve" inputmode="decimal" value="25" autocomplete="off">
           <div class="err" id="e-t8reserve"></div>
-          <div class="hint">نسبة زيادة على مساحة الكابلات الحالية قبل التحجيم</div>
+          <div class="hint">نسبة زيادة على مساحة الكابلات الحالية قبل التحجيم — خلي بالك: حد الامتلاء 40% بيترك نمو أصلًا، فإضافة احتياطي 25% بتخلي الامتلاء الابتدائي الفعلي ≤ 32% (تحفظ مزدوج مقصود للنمو)</div>
         </div>
       </div>
 </div></details>      <div class="ls-toolbar">
@@ -1645,7 +1712,7 @@ var AMP = {
 var R20 = {1.5:12.1,2.5:7.41,4:4.61,6:3.08,10:1.83,16:1.15,25:0.727,35:0.524,50:0.387,70:0.268,95:0.193,120:0.153,150:0.124,185:0.0991,240:0.0754,300:0.0601};
 var BREAKERS = [6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600];
 var K_ADIABATIC = {cu:{xlpe:143,pvc:115}, al:{xlpe:94,pvc:76}};
-var TRAY_WIDTHS = [100,150,200,300,400,450,600,750,900];
+var TRAY_WIDTHS = [100,150,200,300,400,450,500,600,750,900];
 /* conduit nominal OD -> approx inner diameter (mm) */
 var CONDUITS = [
   {nom:16,id:13},{nom:20,id:17},{nom:25,id:21},{nom:32,id:27},{nom:40,id:35},
@@ -1773,13 +1840,19 @@ function calcT1(){
   var len = field("t1len", {gt:0, gtMsg:"طول الكابل لازم يكون أكبر من صفر"});
   var vdMax = field("t1vdmax", {gt:0, lte:20, gtMsg:"حد هبوط الجهد لازم يكون أكبر من صفر", lteMsg:"حد هبوط الجهد كبير جداً — راجع القيمة"});
   var sets = Number($("t1sets").value);
-  var faultKa = NaN, faultT = NaN;
+  var install = INSTALL_METHODS[$("t1install").value] || INSTALL_METHODS.tray;
+  var continuous = $("t1cont").value === "1";
+  var faultKa = NaN, faultT = NaN, icu = NaN;
   if(t1FaultOn){
     faultKa = field("t1faultka", {gt:0, gtMsg:"تيار القصر لازم يكون أكبر من صفر — صفر مش قيمة مقبولة"});
     faultT = field("t1faultt", {gt:0, gtMsg:"زمن الفصل لازم يكون أكبر من صفر"});
-  } else { clearField("t1faultka"); clearField("t1faultt"); }
+    if($("t1icu").value.trim() !== "")
+      icu = field("t1icu", {gt:0, gtMsg:"قدرة القطع Icu لازم تكون أكبر من صفر kA"});
+    else clearField("t1icu");
+  } else { clearField("t1faultka"); clearField("t1faultt"); clearField("t1icu"); }
 
-  if([load,pf,demand,derate,len,vdMax].some(isNaN) || (t1FaultOn && (isNaN(faultKa) || isNaN(faultT)))){
+  if([load,pf,demand,derate,len,vdMax].some(isNaN) || (t1FaultOn && (isNaN(faultKa) || isNaN(faultT) ||
+      ($("t1icu").value.trim() !== "" && isNaN(icu))))){
     invalidResult(el, "t1"); return;
   }
 
@@ -1787,8 +1860,9 @@ function calcT1(){
     ? (phases === 3 ? load*1000/(Math.sqrt(3)*V*pf) : load*1000/(V*pf)) * demand
     : load * demand;
 
+  var breakerReq = continuous ? 1.25 * Ib : Ib;
   var In = null;
-  for(var i=0;i<BREAKERS.length;i++){ if(BREAKERS[i] >= Ib){ In = BREAKERS[i]; break; } }
+  for(var i=0;i<BREAKERS.length;i++){ if(BREAKERS[i] >= breakerReq){ In = BREAKERS[i]; break; } }
   if(In === null){
     el.innerHTML =
       '<div class="hero-result"><div class="cap">تيار التصميم</div><div class="big">' + fmt(Ib,0) + ' A</div></div>' +
@@ -1806,7 +1880,7 @@ function calcT1(){
   var idxAmp = -1, idxVd = -1, idxSc = -1, idxFinal = -1;
   for(var j=0;j<SIZES.length;j++){
     var s = SIZES[j];
-    var iz = ampacity(s, mat, ins) * derate * sets;
+    var iz = ampacity(s, mat, ins) * install.factor * derate * sets;
     var vd = voltageDrop(Ib, len, s, mat, ins, pf, phases, sets);
     var vdPct = vd / V * 100;
     var scOk = !t1FaultOn || (s * sets >= sMinFault);
@@ -1850,7 +1924,7 @@ function calcT1(){
   }
 
   var size = SIZES[idxFinal];
-  var Iz = ampacity(size, mat, ins) * derate * sets;
+  var Iz = ampacity(size, mat, ins) * install.factor * derate * sets;
   var vdV = voltageDrop(Ib, len, size, mat, ins, pf, phases, sets);
   var vdPctF = vdV / V * 100;
   var cableLabel = (sets > 1 ? sets + "×(" : "") + cores + "×" + fmt(size,1) + (sets > 1 ? ")" : "") + " mm²";
@@ -1891,8 +1965,11 @@ function calcT1(){
     govBadge("info", govTitle, govText) +
     '<div class="stat-grid">' +
       stat("تيار التصميم Ib", fmt(Ib,1) + ' <small>A</small>') +
-      stat("القاطع In", breakerType + ' ' + In + ' <small>A</small>', In <= 125 ? "MCB قياسي" : "MCCB — راجع قدرة القطع Icu") +
-      stat("سعة الكابل بعد التخفيض Iz", fmt(Iz,1) + ' <small>A</small>', "قبل التخفيض " + fmt(ampacity(size,mat,ins)*sets,1) + " A × " + fmt(derate,2)) +
+      stat("القاطع In", breakerType + ' ' + In + ' <small>A</small>',
+        (continuous ? "حمل مستمر: على 125% من Ib = " + fmt(breakerReq,1) + " A" :
+          (In <= 125 ? "MCB قياسي" : "MCCB — راجع قدرة القطع Icu"))) +
+      stat("سعة الكابل بعد التخفيض Iz", fmt(Iz,1) + ' <small>A</small>',
+        "جدول " + fmt(ampacity(size,mat,ins)*sets,1) + " A × تمديد " + fmt(install.factor,2) + " × تخفيض " + fmt(derate,2)) +
       stat("هبوط الجهد", fmt(vdPctF,2) + ' <small>%</small>', fmt(vdV,1) + " V من " + V + " V — الحد " + fmt(vdMax,1) + "%") +
       (t1FaultOn
         ? stat("تحمل الشورت سيركت", fmt(withstandKa,1) + ' <small>kA</small>',
@@ -1900,6 +1977,11 @@ function calcT1(){
         : stat("فحص الشورت سيركت", "غير مفعّل", "فعّله من المدخلات لو معروف تيار القصر")) +
       stat("الجهد عند الحمل", fmt(V - vdV,1) + ' <small>V</small>') +
     '</div>' +
+    (t1FaultOn && !isNaN(icu)
+      ? (icu >= faultKa
+        ? govBadge("ok", "قدرة القطع كافية", "Icu = <span class='num'>" + fmt(icu,1) + " kA</span> ≥ تيار القصر <span class='num'>" + fmt(faultKa,1) + " kA</span> عند المصدر.")
+        : govBadge("bad", "قدرة القطع غير كافية", "Icu = <span class='num'>" + fmt(icu,1) + " kA</span> أقل من تيار القصر <span class='num'>" + fmt(faultKa,1) + " kA</span> — القاطع ممكن يفشل في فصل القصر. اختار قاطع Icu أعلى."))
+      : '') +
     '<div class="chain" aria-label="تنسيق الحماية">' +
       '<div class="node"><div class="n">' + fmt(Ib,1) + ' A</div><div class="t">Ib الحمل</div></div><div class="le">≤</div>' +
       '<div class="node"><div class="n">' + In + ' A</div><div class="t">In القاطع</div></div><div class="le">≤</div>' +
@@ -1916,7 +1998,9 @@ function calcT1(){
     "الحمل: " + fmt(load,2) + (mode==="kw" ? " kW" : " A") + "، " + (phases===3 ? "ثلاثي 380V" : "أحادي 220V") +
     "، cosφ=" + fmt(pf,2) + "، معامل طلب=" + fmt(demand,2) + "\n" +
     "تيار التصميم Ib = " + fmt(Ib,1) + " A\n" +
-    "القاطع: " + breakerType + " " + In + " A\n" +
+    "القاطع: " + breakerType + " " + In + " A" + (continuous ? " (حمل مستمر ×1.25)" : "") +
+    (t1FaultOn && !isNaN(icu) ? "، Icu=" + fmt(icu,1) + " kA " + (icu >= faultKa ? "✓" : "✗ أقل من Ik") : "") + "\n" +
+    "طريقة التمديد: " + install.label + " (×" + fmt(install.factor,2) + ")\n" +
     "الكابل: " + cableLabel + " " + matAr + "/" + insAr + "، طول " + fmt(len,0) + " م\n" +
     "سعة الكابل بعد التخفيض Iz = " + fmt(Iz,1) + " A (تنسيق: Ib ≤ In ≤ Iz)\n" +
     "هبوط الجهد = " + fmt(vdV,1) + " V (" + fmt(vdPctF,2) + "%)\n" +
@@ -1984,20 +2068,25 @@ function calcT3(){
   var kva = field("t3kva", {gt:0, gtMsg:"قدرة المحول لازم تكون أكبر من صفر"});
   var z = field("t3z", {gt:0, lt:100, gtMsg:"معاوقة المحول لازم تكون أكبر من صفر", ltMsg:"المعاوقة كنسبة مئوية لازم تكون أقل من 100"});
   var V = field("t3v", {gt:0, gtMsg:"الجهد لازم يكون أكبر من صفر"});
-  var len = NaN;
-  if(t3CableOn) len = field("t3len", {gt:0, gtMsg:"طول الكابل لازم يكون أكبر من صفر"});
-  else clearField("t3len");
-  if([kva,z,V].some(isNaN) || (t3CableOn && isNaN(len))){ invalidResult(el, "t3"); return; }
+  var len = NaN, busMohm = 0;
+  if(t3CableOn){
+    len = field("t3len", {gt:0, gtMsg:"طول الكابل لازم يكون أكبر من صفر"});
+    busMohm = field("t3bus", {gte:0, gteMsg:"معاوقة الباس واي ما ينفعش تكون سالبة"});
+  } else { clearField("t3len"); clearField("t3bus"); }
+  if([kva,z,V].some(isNaN) || (t3CableOn && (isNaN(len) || isNaN(busMohm)))){ invalidResult(el, "t3"); return; }
 
   var zPu = z/100;
   var ikNoKt = kva*1000/(Math.sqrt(3)*V*zPu)/1000; /* kA */
   var xT = 0.995*zPu;
   var KT = 0.95*1.05/(1 + 0.6*xT);
-  var ik = ikNoKt / KT;
+  /* IEC 60909: Ik = cmax*Un/(sqrt3*KT*ZT) — cmax multiplies the numerator too */
+  var ik = ikNoKt * 1.05 / KT;
+  var ikMin = ikNoKt * 0.95 / KT; /* cmin approx, protection sensitivity */
   var iRated = kva*1000/(Math.sqrt(3)*V);
 
-  /* source impedance per phase from corrected Ik; X/R split approx */
-  var vPh = V/Math.sqrt(3);
+  /* source impedance per phase from corrected Ik; X/R split approx.
+     Driving voltage is cmax*Vph so end-of-cable Ik stays consistent. */
+  var vPh = 1.05 * V/Math.sqrt(3);
   var zSrc = vPh/(ik*1000);
   var xSrc = 0.995*zSrc, rSrc = Math.sqrt(Math.max(0, zSrc*zSrc - xSrc*xSrc));
   function kappa(r, x){ return 1.02 + 0.98*Math.exp(-3*r/x); }
@@ -2009,13 +2098,13 @@ function calcT3(){
 
   var plain = "Eduneers Tools — الشورت سيركت\n" +
     "محول " + fmt(kva,0) + " kVA، Z=" + fmt(z,2) + "%، جهد " + fmt(V,0) + " V\n" +
-    "Ik3 عند أطراف المحول = " + fmt(ik,2) + " kA (KT=" + fmt(KT,3) + "، وبدون تصحيح " + fmt(ikNoKt,2) + " kA)\n" +
+    "Ik3 عند أطراف المحول = " + fmt(ik,2) + " kA (cmax=1.05، KT=" + fmt(KT,3) + "، وبدون تصحيح " + fmt(ikNoKt,2) + " kA، Ik أدنى cmin≈" + fmt(ikMin,2) + " kA)\n" +
     "تيار الذروة ip = " + fmt(ipTerm,1) + " kA\n";
 
   if(t3CableOn){
     var size = Number($("t3size").value);
     var rCab = resistance(size, mat, ins)*len/1000;
-    var xCab = X_OHM_KM*len/1000;
+    var xCab = X_OHM_KM*len/1000 + busMohm/1000;
     var rTot = rSrc + rCab, xTot = xSrc + xCab;
     var zTot = Math.sqrt(rTot*rTot + xTot*xTot);
     var ikEnd = vPh/zTot/1000;
@@ -2025,6 +2114,7 @@ function calcT3(){
         stat("Ik3 عند نهاية الكابل", fmt(ikEnd,2) + ' <small>kA</small>', "بعد " + fmt(len,0) + " م كابل " + fmt(size,1) + " mm²") +
         stat("تيار الذروة ip عند النهاية", fmt(ipEnd,1) + ' <small>kA</small>') +
         stat("Ik3 بدون تصحيح KT", fmt(ikNoKt,2) + ' <small>kA</small>', "للمقارنة فقط") +
+        stat("Ik أدنى cmin=0.95", fmt(ikMin,2) + ' <small>kA</small>', "لفحص حساسية الحماية تقريبيًا") +
         stat("تيار الذروة ip عند المحول", fmt(ipTerm,1) + ' <small>kA</small>') +
         stat("التيار المقنن للمحول", fmt(iRated,0) + ' <small>A</small>') +
         stat("معاوقة المصدر/فازة", fmt(zSrc*1000,2) + ' <small>mΩ</small>') +
@@ -2041,6 +2131,7 @@ function calcT3(){
     html +=
       '<div class="stat-grid">' +
         stat("Ik3 بدون تصحيح KT", fmt(ikNoKt,2) + ' <small>kA</small>', "للمقارنة فقط") +
+        stat("Ik أدنى cmin=0.95", fmt(ikMin,2) + ' <small>kA</small>', "لفحص حساسية الحماية تقريبيًا") +
         stat("تيار الذروة ip", fmt(ipTerm,1) + ' <small>kA</small>') +
         stat("التيار المقنن للمحول", fmt(iRated,0) + ' <small>A</small>') +
         stat("معاوقة المصدر/فازة", fmt(zSrc*1000,2) + ' <small>mΩ</small>') +
@@ -2068,7 +2159,7 @@ function makeRow(container, dia, qty){
 }
 function readRows(containerId){
   var rows = $(containerId).querySelectorAll(".cable-row");
-  var totalArea = 0, totalCount = 0, valid = true, list = [];
+  var totalArea = 0, totalCount = 0, valid = true, list = [], sumDia = 0, maxDia = 0;
   rows.forEach(function(row){
     var diaIn = row.querySelector(".row-dia"), qtyIn = row.querySelector(".row-qty");
     var dia = parseNum(diaIn.value), qty = parseNum(qtyIn.value);
@@ -2081,6 +2172,8 @@ function readRows(containerId){
     if(diaOk && qtyOk){
       totalArea += Math.PI*dia*dia/4*qty;
       totalCount += qty;
+      sumDia += dia*qty;
+      if(dia > maxDia) maxDia = dia;
       list.push({dia:dia, qty:qty});
     } else valid = false;
   });
@@ -2088,7 +2181,7 @@ function readRows(containerId){
   rows.forEach(function(row){
     row.querySelector(".remove-btn").disabled = rows.length <= 1;
   });
-  return {area:totalArea, count:totalCount, valid:valid && rows.length > 0, list:list};
+  return {area:totalArea, count:totalCount, valid:valid && rows.length > 0, list:list, sumDia:sumDia, maxDia:maxDia};
 }
 function rowsPlain(list){
   return list.map(function(c){ return c.qty + "× ⌀" + fmt(c.dia,1) + "mm"; }).join(" + ");
@@ -2098,57 +2191,76 @@ function rowsPlain(list){
 function calcT4(){
   var el = $("t4result");
   var data = readRows("t4rows");
-  if(!data.valid){ invalidResult(el, "t4"); return; }
+  var spacing = field("t4spacing", {gt:0, lte:5,
+    gtMsg:"معامل التباعد لازم يكون أكبر من صفر",
+    lteMsg:"معامل التباعد كبير جداً — راجع القيمة"});
+  if(!data.valid || isNaN(spacing)){ invalidResult(el, "t4"); return; }
   var width = Number($("t4width").value), depth = Number($("t4depth").value);
   var trayArea = width*depth;
   var fill = data.area/trayArea*100;
-  var pass = fill <= 40;
-  var reqArea = data.area/0.40;
+  /* two criteria: 40% area fill AND single-layer width with spacing.
+     Area alone undersizes large cables (it permits stacking). */
+  var widthByArea = (data.area/0.40)/depth;
+  var widthBySpacing = data.sumDia * spacing;
+  var reqWidth = Math.max(widthByArea, widthBySpacing);
+  var govSpacing = widthBySpacing > widthByArea;
+  var pass = fill <= 40 && width >= widthBySpacing;
   var recWidth = null;
   for(var i=0;i<TRAY_WIDTHS.length;i++){
-    if(data.area/(TRAY_WIDTHS[i]*depth)*100 <= 40){ recWidth = TRAY_WIDTHS[i]; break; }
+    if(TRAY_WIDTHS[i] >= reqWidth){ recWidth = TRAY_WIDTHS[i]; break; }
   }
+  var singleLayerNote = data.maxDia >= 25
+    ? " الكابلات الكبيرة (قطر " + fmt(data.maxDia,0) + " mm) بتتمد طبقة واحدة بتباعد عشان تبديد الحرارة، فمعيار العرض هو اللي بيحكم غالبًا."
+    : "";
   el.innerHTML =
     '<div class="hero-result"><div class="cap">نسبة ملء التراي</div><div class="big">' + fmt(fill,1) + ' %</div>' +
     '<div class="sub">تراي <span class="num">' + width + '×' + depth + ' mm</span> &nbsp; ' +
-    '<span class="pill ' + (pass ? "pass" : "fail") + '">' + (pass ? "✓ ضمن حد 40%" : "✗ تجاوز حد 40%") + '</span></div></div>' +
+    '<span class="pill ' + (pass ? "pass" : "fail") + '">' + (pass ? "✓ مناسب بالمعيارين" : "✗ غير مناسب") + '</span></div></div>' +
     bar(fill, 40, "الحد 40%") +
-    (pass
-      ? govBadge("ok", "التراي مناسب",
-          "نسبة الملء <span class='num'>" + fmt(fill,1) + "%</span> ضمن حد <span class='num'>40%</span>، وفيه مساحة لتمديدات مستقبلية. " +
-          (recWidth && recWidth < width
-            ? "أصغر عرض قياسي يكفي عند نفس العمق هو <span class='num'>" + recWidth + " mm</span> لو عايز توفر."
-            : "وده أصغر عرض قياسي مناسب عند العمق ده."))
-      : govBadge("bad", "التراي ضيّق على الكابلات دي",
-          "نسبة الملء <span class='num'>" + fmt(fill,1) + "%</span> فوق حد <span class='num'>40%</span>، وده بيصعّب السحب والصيانة وبيأثر على تبديد الحرارة. " +
-          (recWidth
-            ? "استخدم تراي عرض <span class='num'>" + recWidth + " mm</span> على الأقل عند عمق <span class='num'>" + depth + " mm</span>."
-            : "حتى عرض <span class='num'>900 mm</span> مش كفاية عند العمق ده — زوّد العمق أو قسّم الكابلات على أكثر من تراي."))) +
+    govBadge(pass ? "ok" : "bad",
+      pass ? "التراي مناسب — المعيار الحاكم: " + (govSpacing ? "عرض الطبقة الواحدة" : "مساحة الملء 40%")
+           : "التراي ضيّق — المعيار الحاكم: " + (govSpacing ? "عرض الطبقة الواحدة" : "مساحة الملء 40%"),
+      "معيار المساحة بيطلب عرض ≥ <span class='num'>" + fmt(widthByArea,0) + " mm</span>، " +
+      "ومعيار الطبقة الواحدة (مجموع الأقطار <span class='num'>" + fmt(data.sumDia,0) + " mm</span> × " +
+      fmt(spacing,2) + ") بيطلب ≥ <span class='num'>" + fmt(widthBySpacing,0) + " mm</span>، " +
+      "فالعرض المطلوب هو الأكبر: <span class='num'>" + fmt(reqWidth,0) + " mm</span>." + singleLayerNote +
+      (recWidth ? " أصغر عرض قياسي مناسب <span class='num'>" + recWidth + " mm</span> عند عمق <span class='num'>" + depth + " mm</span>."
+                : " حتى عرض <span class='num'>900 mm</span> مش كفاية — قسّم الكابلات على أكثر من تراي.")) +
     '<div class="stat-grid">' +
       stat("مساحة الكابلات", fmt(data.area,0) + ' <small>mm²</small>', data.count + " كابل") +
+      stat("مجموع الأقطار", fmt(data.sumDia,0) + ' <small>mm</small>', "أكبر قطر " + fmt(data.maxDia,0) + " mm") +
+      stat("العرض بمعيار المساحة", fmt(widthByArea,0) + ' <small>mm</small>', "ملء 40% عند عمق " + depth + " mm") +
+      stat("العرض بمعيار التباعد", fmt(widthBySpacing,0) + ' <small>mm</small>', "مجموع الأقطار × " + fmt(spacing,2)) +
+      stat("العرض المقترح", recWidth ? recWidth + ' <small>mm</small>' : "أكبر من 900", "الأكبر من المعيارين") +
       stat("مساحة مقطع التراي", fmt(trayArea,0) + ' <small>mm²</small>') +
-      stat("العرض المقترح", recWidth ? recWidth + ' <small>mm</small>' : "أكبر من 900", "عند عمق " + depth + " mm وحد 40%") +
-      stat("أقل مساحة تراي مطلوبة", fmt(reqArea,0) + ' <small>mm²</small>') +
     '</div>';
   var plain = "Eduneers Tools — ملء تراي الكابلات\n" +
     "الكابلات: " + rowsPlain(data.list) + "\n" +
     "تراي " + width + "×" + depth + " mm — نسبة الملء " + fmt(fill,1) + "% (الحد 40%) — " + (pass ? "مناسب" : "غير مناسب") + "\n" +
-    "العرض المقترح عند نفس العمق: " + (recWidth ? recWidth + " mm" : "أكبر من 900 mm / أكثر من تراي");
+    "عرض مطلوب بالمساحة " + fmt(widthByArea,0) + " mm، بالتباعد (مجموع أقطار " + fmt(data.sumDia,0) +
+    " × " + fmt(spacing,2) + ") " + fmt(widthBySpacing,0) + " mm — الحاكم: " +
+    (govSpacing ? "التباعد/طبقة واحدة" : "المساحة") + "\n" +
+    "العرض المقترح: " + (recWidth ? recWidth + " mm" : "أكبر من 900 mm / أكثر من تراي");
   setSummary("t4",
-    "ملء التراي <span class='num'>" + fmt(fill,1) + "%</span> — " + (pass ? "ضمن الحد ✓" : "تجاوز الحد ✗") +
+    "ملء التراي <span class='num'>" + fmt(fill,1) + "%</span> — " + (pass ? "مناسب ✓" : "غير مناسب ✗") +
     (recWidth ? " · المقترح <span class='num'>" + recWidth + " mm</span>" : ""),
     plain);
 }
 
 /* ================= tool 5: conduit ================= */
+function conduitLimit(count){
+  /* NEC-style fill limits by wire count: 1 -> 53%, 2 -> 31%, 3+ -> 40% */
+  return count <= 1 ? 53 : (count === 2 ? 31 : 40);
+}
 function calcT5(){
   var el = $("t5result");
   var data = readRows("t5rows");
   if(!data.valid){ invalidResult(el, "t5"); return; }
+  var limit = conduitLimit(data.count);
   var rec = null;
   for(var i=0;i<CONDUITS.length;i++){
     var a = Math.PI*CONDUITS[i].id*CONDUITS[i].id/4;
-    if(data.area/a*100 <= 40){ rec = CONDUITS[i]; break; }
+    if(data.area/a*100 <= limit){ rec = CONDUITS[i]; break; }
   }
   var selVal = $("t5conduit").value;
   var plain = "Eduneers Tools — ملء المواسير\nالكابلات: " + rowsPlain(data.list) + "\n";
@@ -2161,12 +2273,12 @@ function calcT5(){
       (rec
         ? '<div class="hero-result"><div class="cap">الماسورة المقترحة</div><div class="big">⌀ ' + rec.nom + ' mm</div>' +
           '<div class="sub">قطر داخلي تقريبي <span class="num">' + rec.id + ' mm</span> — نسبة الملء <span class="num">' + fmt(recFill,1) + '%</span></div></div>' +
-          bar(recFill, 40, "الحد 40%")
+          bar(recFill, limit, "الحد " + limit + "%")
         : govBadge("bad", "الكابلات أكبر من أكبر ماسورة في القائمة",
-            "حتى ماسورة <span class='num'>110 mm</span> نسبة ملئها هتتجاوز <span class='num'>40%</span>. قسّم الكابلات على أكثر من ماسورة.")) +
+            "حتى ماسورة <span class='num'>110 mm</span> نسبة ملئها هتتجاوز حد <span class='num'>" + limit + "%</span>. قسّم الكابلات على أكثر من ماسورة.")) +
       '<div class="stat-grid">' +
         stat("مساحة الكابلات", fmt(data.area,0) + ' <small>mm²</small>', data.count + " سلك/كابل") +
-        stat("أقل مساحة داخلية مطلوبة", fmt(data.area/0.4,0) + ' <small>mm²</small>', "عند حد ملء 40%") +
+        stat("أقل مساحة داخلية مطلوبة", fmt(data.area/(limit/100),0) + ' <small>mm²</small>', "عند حد ملء " + limit + "%") +
       '</div>';
     plain += rec
       ? "الماسورة المقترحة: ⌀" + rec.nom + " mm (ملء " + fmt(recFill,1) + "%)"
@@ -2185,26 +2297,26 @@ function calcT5(){
   el.innerHTML =
     '<div class="hero-result"><div class="cap">نسبة ملء الماسورة ⌀ ' + conduit.nom + ' mm</div><div class="big">' + fmt(fill,1) + ' %</div>' +
     '<div class="sub">قطر داخلي تقريبي <span class="num">' + conduit.id + ' mm</span> &nbsp; ' +
-    '<span class="pill ' + (pass ? "pass" : "fail") + '">' + (pass ? "✓ ضمن حد 40%" : "✗ تجاوز حد 40%") + '</span></div></div>' +
-    bar(fill, 40, "الحد 40%") +
+    '<span class="pill ' + (pass ? "pass" : "fail") + '">' + (pass ? "✓ ضمن حد " + limit + "%" : "✗ تجاوز حد " + limit + "%") + '</span></div></div>' +
+    bar(fill, limit, "الحد " + limit + "%") +
     (pass
       ? govBadge("ok", "الماسورة مناسبة",
-          "نسبة الملء <span class='num'>" + fmt(fill,1) + "%</span> ضمن حد <span class='num'>40%</span>، والسحب هيكون مريح. " +
+          "نسبة الملء <span class='num'>" + fmt(fill,1) + "%</span> ضمن حد <span class='num'>" + limit + "%</span> (لعدد " + data.count + " سلك/كابل)، والسحب هيكون مريح. " +
           (rec && rec.nom < conduit.nom
             ? "أصغر مقاس قياسي يكفي هو <span class='num'>⌀ " + rec.nom + " mm</span> لو عايز توفر."
             : "وده أصغر مقاس قياسي مناسب."))
       : govBadge("bad", "الماسورة ضيّقة",
-          "نسبة الملء <span class='num'>" + fmt(fill,1) + "%</span> فوق حد <span class='num'>40%</span>، والسحب هيكون صعب وممكن يضر عزل الأسلاك. " +
+          "نسبة الملء <span class='num'>" + fmt(fill,1) + "%</span> فوق حد <span class='num'>" + limit + "%</span> (لعدد " + data.count + " سلك/كابل)، والسحب هيكون صعب وممكن يضر عزل الأسلاك. " +
           (rec
             ? "استخدم ماسورة <span class='num'>⌀ " + rec.nom + " mm</span> على الأقل."
             : "حتى <span class='num'>110 mm</span> مش كفاية — قسّم الكابلات على أكثر من ماسورة."))) +
     '<div class="stat-grid">' +
       stat("مساحة الكابلات", fmt(data.area,0) + ' <small>mm²</small>', data.count + " سلك/كابل") +
       stat("المساحة الداخلية للماسورة", fmt(innerArea,0) + ' <small>mm²</small>') +
-      stat("المقاس المقترح", rec ? "⌀ " + rec.nom + ' <small>mm</small>' : "أكبر من 110", "عند حد ملء 40%") +
-      stat("أقل مساحة داخلية مطلوبة", fmt(data.area/0.4,0) + ' <small>mm²</small>') +
+      stat("المقاس المقترح", rec ? "⌀ " + rec.nom + ' <small>mm</small>' : "أكبر من 110", "عند حد ملء " + limit + "%") +
+      stat("أقل مساحة داخلية مطلوبة", fmt(data.area/(limit/100),0) + ' <small>mm²</small>') +
     '</div>';
-  plain += "ماسورة ⌀" + conduit.nom + " mm — نسبة الملء " + fmt(fill,1) + "% (الحد 40%) — " + (pass ? "مناسبة" : "غير مناسبة") +
+  plain += "ماسورة ⌀" + conduit.nom + " mm — نسبة الملء " + fmt(fill,1) + "% (الحد " + limit + "%) — " + (pass ? "مناسبة" : "غير مناسبة") +
     "\nالمقاس المقترح: " + (rec ? "⌀" + rec.nom + " mm" : "أكبر من 110 mm / أكثر من ماسورة");
   setSummary("t5",
     "ملء الماسورة <span class='num'>⌀ " + conduit.nom + "</span>: <span class='num'>" + fmt(fill,1) + "%</span> — " + (pass ? "ضمن الحد ✓" : "تجاوز الحد ✗"),
@@ -2286,17 +2398,18 @@ var GOV_AR = {amp:"تحمل التيار", vd:"الفولتج دروب", sc:"ا�
 var t6FaultOn = false;
 var lsLast = [];
 var LS_SAMPLES = [
-  {name:"إضاءة الدور الأرضي", kw:6,  phases:1, pf:0.95, demand:0.9, len:35, mat:"cu", ins:"pvc",  bedding:"none", sheath:"pvc",  armour:"none", fire:"normal", install:"conduit_wall",  derate:0.9, vdMax:3},
-  {name:"برايز المكاتب",      kw:12, phases:3, pf:0.85, demand:0.8, len:45, mat:"cu", ins:"xlpe", bedding:"ls0h", sheath:"pvc",  armour:"none", fire:"ls0h",   install:"tray",          derate:0.9, vdMax:5},
-  {name:"تكييف مركزي",        kw:25, phases:3, pf:0.85, demand:1,   len:60, mat:"cu", ins:"xlpe", bedding:"none", sheath:"lszh", armour:"swa",  fire:"normal", install:"ladder",        derate:0.9, vdMax:5},
-  {name:"طلمبة مياه",         kw:7.5,phases:3, pf:0.8,  demand:1,   len:80, mat:"cu", ins:"xlpe", bedding:"none", sheath:"pvc",  armour:"sta",  fire:"normal", install:"buried_direct", derate:0.9, vdMax:5},
-  {name:"احتياطي (Spare)",    kw:10, phases:3, pf:0.85, demand:1,   len:50, mat:"cu", ins:"xlpe", bedding:"none", sheath:"pvc",  armour:"none", fire:"normal", install:"tray",          derate:1,   vdMax:5}
+  {name:"إضاءة الدور الأرضي", kw:6,  phases:1, phase:"auto", pf:0.95, demand:0.9, len:35, mat:"cu", ins:"pvc",  bedding:"none", sheath:"pvc",  armour:"none", fire:"normal", install:"conduit_wall",  derate:0.9, vdMax:3},
+  {name:"برايز المكاتب",      kw:12, phases:3, phase:"auto", pf:0.85, demand:0.8, len:45, mat:"cu", ins:"xlpe", bedding:"ls0h", sheath:"pvc",  armour:"none", fire:"ls0h",   install:"tray",          derate:0.9, vdMax:5},
+  {name:"تكييف مركزي",        kw:25, phases:3, phase:"auto", pf:0.85, demand:1,   len:60, mat:"cu", ins:"xlpe", bedding:"none", sheath:"lszh", armour:"swa",  fire:"normal", install:"ladder",        derate:0.9, vdMax:5},
+  {name:"طلمبة مياه",         kw:7.5,phases:3, phase:"auto", pf:0.8,  demand:1,   len:80, mat:"cu", ins:"xlpe", bedding:"none", sheath:"pvc",  armour:"sta",  fire:"normal", install:"buried_direct", derate:0.9, vdMax:5},
+  {name:"احتياطي (Spare)",    kw:10, phases:3, phase:"auto", pf:0.85, demand:1,   len:50, mat:"cu", ins:"xlpe", bedding:"none", sheath:"pvc",  armour:"none", fire:"normal", install:"tray",          derate:1,   vdMax:5}
 ];
 function lsOptions(pairs, selected){
   return pairs.map(function(p){
     return '<option value="' + p[0] + '"' + (String(p[0]) === String(selected) ? " selected" : "") + '>' + p[1] + '</option>';
   }).join("");
 }
+var lsPhaseSeq = 0;
 function makeLoadRow(d, afterRow){
   var tr = document.createElement("tr");
   tr.className = "ls-row";
@@ -2306,6 +2419,9 @@ function makeLoadRow(d, afterRow){
     '<td><input type="text" class="ls-num ls-kw" inputmode="decimal" value="' + d.kw + '" aria-label="الحمل بالكيلووات" autocomplete="off"></td>' +
     '<td><select class="ls-sel ls-phases" aria-label="النظام">' +
       lsOptions([[3,"ثلاثي 380V"],[1,"أحادي 220V"]], d.phases) + '</select></td>' +
+    '<td><select class="ls-sel ls-phase" id="ls-phase-' + (++lsPhaseSeq) + '" aria-label="الفازة R Y B" title="للحمل الأحادي: اختر الفازة أو سيبها توزيع تلقائي للاتزان. الثلاثي متقسم بالتساوي">' +
+      lsOptions([["auto","تلقائي"],["R","R"],["Y","Y"],["B","B"]], d.phase || "auto") + '</select>' +
+      '<span class="ls-factor ls-phase-used"></span></td>' +
     '<td><input type="text" class="ls-num ls-pf" inputmode="decimal" value="' + d.pf + '" aria-label="معامل القدرة" autocomplete="off"></td>' +
     '<td><input type="text" class="ls-num ls-demand" inputmode="decimal" value="' + d.demand + '" aria-label="معامل الطلب" autocomplete="off"></td>' +
     '<td><input type="text" class="ls-num ls-len" inputmode="decimal" value="' + d.len + '" aria-label="طول الكابل بالمتر" autocomplete="off"></td>' +
@@ -2353,6 +2469,7 @@ function readLoadRow(tr){
     kw: num("ls-kw"), pf: num("ls-pf"), demand: num("ls-demand"),
     len: num("ls-len"), derate: num("ls-derate"), vdMax: num("ls-vdmax"),
     phases: Number(tr.querySelector(".ls-phases").value),
+    phase: tr.querySelector(".ls-phase").value,
     mat: tr.querySelector(".ls-mat").value,
     ins: tr.querySelector(".ls-ins").value,
     bedding: tr.querySelector(".ls-bedding").value,
@@ -2390,7 +2507,11 @@ function calcT6(){
 
   var rows = Array.prototype.slice.call($("t6rows").querySelectorAll(".ls-row"));
   syncRowToolbar("t6");
+  var panelDf = field("t6df", {gt:0, lte:1,
+    gtMsg:"معامل طلب اللوحة لازم يكون أكبر من صفر",
+    lteMsg:"معامل طلب اللوحة ما ينفعش يزيد عن 1"});
   var totKw = 0, totIb = 0, okCount = 0, badCount = 0;
+  var phaseKva = {R:0, Y:0, B:0}, autoRows = [];
   lsLast = [];
 
   rows.forEach(function(tr, idx){
@@ -2399,6 +2520,21 @@ function calcT6(){
     var d = readLoadRow(tr);
     var errors = validateLoadRow(tr, d);
     if(d.kw > 0 && d.demand > 0 && d.demand <= 1) totKw += d.kw * d.demand;
+    /* phase loading in kVA after row demand; 3-phase splits equally,
+       manual single-phase goes to its phase, auto assigned after the loop */
+    var rowKva = (d.kw > 0 && d.pf > 0 && d.pf <= 1 && d.demand > 0 && d.demand <= 1)
+      ? d.kw * d.demand / d.pf : 0;
+    d._kva = rowKva;
+    if(d.phases === 3){
+      phaseKva.R += rowKva/3; phaseKva.Y += rowKva/3; phaseKva.B += rowKva/3;
+      d._phaseUsed = "3φ";
+    } else if(d.phase === "R" || d.phase === "Y" || d.phase === "B"){
+      phaseKva[d.phase] += rowKva;
+      d._phaseUsed = d.phase;
+    } else {
+      d._phaseUsed = "auto";
+      autoRows.push(d);
+    }
 
     var install = INSTALL_METHODS[d.install] || INSTALL_METHODS.tray;
     tr.querySelector(".ls-factor").textContent = "معامل التمديد " + fmt(install.factor,2);
@@ -2445,12 +2581,46 @@ function calcT6(){
     lsLast.push({d:d, r:r, status:statusText, fault:fault});
   });
 
+  /* auto-balance: largest single-phase load first onto the lightest phase */
+  autoRows.sort(function(a, b){ return b._kva - a._kva; });
+  autoRows.forEach(function(d){
+    var lightest = ["R","Y","B"].sort(function(x, y){ return phaseKva[x] - phaseKva[y]; })[0];
+    phaseKva[lightest] += d._kva;
+    d._phaseUsed = lightest + " (تلقائي)";
+  });
+  rows.forEach(function(tr, idx){
+    var used = lsLast[idx] && lsLast[idx].d._phaseUsed;
+    tr.querySelector(".ls-phase-used").textContent = used ? "← " + used : "";
+  });
+  var phMax = Math.max(phaseKva.R, phaseKva.Y, phaseKva.B);
+  var phMin = Math.min(phaseKva.R, phaseKva.Y, phaseKva.B);
+  var imbalance = phMax > 0 ? (phMax - phMin) / phMax * 100 : 0;
+  var demandKva = phMax > 0 || totKw > 0
+    ? (phaseKva.R + phaseKva.Y + phaseKva.B) * (isNaN(panelDf) ? 1 : panelDf) : 0;
+  var demandKw = totKw * (isNaN(panelDf) ? 1 : panelDf);
+  var mainI = demandKva * 1000 / (Math.sqrt(3) * 380);
+  var mainBreaker = null;
+  for(var bi = 0; bi < BREAKERS.length; bi++){
+    if(BREAKERS[bi] >= mainI){ mainBreaker = BREAKERS[bi]; break; }
+  }
+
   $("t6totCount").innerHTML = rows.length + ' <small>حمل</small>';
   $("t6totKw").innerHTML = fmt(totKw,1) + ' <small>kW</small>';
   $("t6totIb").innerHTML = fmt(totIb,1) + ' <small>A</small>';
   $("t6totStatus").innerHTML =
     '<span style="color:var(--green)">' + okCount + ' ✓</span> / ' +
     '<span style="color:' + (badCount ? "var(--red)" : "var(--muted)") + '">' + badCount + ' ✗</span>';
+  $("t6totPhases").innerHTML =
+    '<span class="num">' + fmt(phaseKva.R,1) + ' / ' + fmt(phaseKva.Y,1) + ' / ' + fmt(phaseKva.B,1) + '</span> <small>kVA</small>';
+  $("t6totImbalance").innerHTML =
+    '<span style="color:' + (imbalance > 10 ? "var(--red)" : "var(--green)") + '">' + fmt(imbalance,1) + ' %</span>' +
+    (imbalance > 10 ? ' <small>⚠ فوق 10% — أعد توزيع الأحادي</small>' : ' <small>✓ ضمن 10%</small>');
+  $("t6totDemand").innerHTML = fmt(demandKva,1) + ' <small>kVA</small>';
+  $("t6totDemandSub").textContent = fmt(demandKw,1) + " kW بعد DF اللوحة " +
+    (isNaN(panelDf) ? "—" : fmt(panelDf,2)) + " — تيار " + fmt(mainI,0) + " A عند 380V";
+  $("t6totMain").innerHTML = mainBreaker
+    ? (mainBreaker <= 125 ? "MCB " : "MCCB ") + mainBreaker + ' <small>A</small>'
+    : "أكبر من 1600 A";
 
   var plain = "Eduneers Tools — جدول الأحمال\n" +
     lsLast.map(function(x, i){
@@ -2464,7 +2634,11 @@ function calcT6(){
             (r.warning ? " — " + r.warning : "")
           : " — " + x.status);
     }).join("\n") +
-    "\nالإجمالي بعد الطلب: " + fmt(totKw,1) + " kW — سليمة " + okCount + " / فيها مشكلة " + badCount;
+    "\nالإجمالي بعد الطلب: " + fmt(totKw,1) + " kW — سليمة " + okCount + " / فيها مشكلة " + badCount +
+    "\nالفازات R/Y/B: " + fmt(phaseKva.R,1) + " / " + fmt(phaseKva.Y,1) + " / " + fmt(phaseKva.B,1) +
+    " kVA — عدم اتزان " + fmt(imbalance,1) + "%" +
+    "\nطلب اللوحة بعد DF (" + (isNaN(panelDf) ? "—" : fmt(panelDf,2)) + "): " + fmt(demandKva,1) +
+    " kVA (" + fmt(demandKw,1) + " kW)، قاطع رئيسي مقترح " + (mainBreaker ? mainBreaker + " A" : "أكبر من 1600 A");
   setSummary("t6",
     "جدول الأحمال: <span class='num'>" + rows.length + "</span> حمل · الإجمالي <span class='num'>" + fmt(totKw,1) + " kW</span> · " +
     (badCount ? "<span class='num'>" + badCount + "</span> فيها مشكلة ✗" : "كلها سليمة ✓"),
@@ -2479,7 +2653,7 @@ $("t6faultToggle").addEventListener("click", function(){
   calcT6();
 });
 $("t6add").addEventListener("click", function(){
-  var tr = makeLoadRow({name:"حمل جديد", kw:10, phases:3, pf:0.85, demand:1, len:30,
+  var tr = makeLoadRow({name:"حمل جديد", kw:10, phases:3, phase:"auto", pf:0.85, demand:1, len:30,
     mat:"cu", ins:"xlpe", bedding:"none", sheath:"pvc", armour:"none", fire:"normal", install:"tray", derate:0.9, vdMax:5});
   selectRow("t6", tr);
   calcT6();
@@ -2521,7 +2695,7 @@ $("t6csv").addEventListener("click", function(){
     var s = v == null ? "" : String(v);
     return '"' + s.replace(/"/g, '""') + '"';
   }
-  var head = ["#","اسم الحمل","الحمل (kW)","النظام","معامل القدرة pf","معامل الطلب","طول الكابل (م)",
+  var head = ["#","اسم الحمل","الحمل (kW)","النظام","الفازة","معامل القدرة pf","معامل الطلب","طول الكابل (م)",
     "مادة الموصل","العزل الداخلي","الطبقة الوسطى","الغلاف الخارجي","التسليح","الحماية من الحريق","طريقة التمديد","معامل التمديد",
     "معامل التخفيض (حرارة/تجميع)","أقصى فولتج دروب (%)","فحص الشورت سيركت","تيار العطل (kA)","زمن الفصل (ث)",
     "تيار التصميم Ib (A)","القاطع","مقاس الكابل (mm²)","وصف الكابل","سعة الكابل Iz (A)",
@@ -2531,7 +2705,7 @@ $("t6csv").addEventListener("click", function(){
     var d = x.d, r = x.r, f = x.fault;
     var install = INSTALL_METHODS[d.install] || INSTALL_METHODS.tray;
     lines.push([
-      i+1, d.name, d.kw, d.phases === 3 ? "ثلاثي 380V" : "أحادي 220V", d.pf, d.demand, d.len,
+      i+1, d.name, d.kw, d.phases === 3 ? "ثلاثي 380V" : "أحادي 220V", d._phaseUsed || d.phase || "auto", d.pf, d.demand, d.len,
       d.mat === "cu" ? "نحاس Cu" : "ألومنيوم Al", d.ins.toUpperCase(),
       BEDDING_AR[d.bedding] || "بدون",
       (d.sheath || "pvc").toUpperCase(), ARMOUR_AR[d.armour] || "بدون تسليح",
@@ -2683,8 +2857,20 @@ function mpcbFor(flc){
   var pick = withHeadroom.length ? withHeadroom[0] : covering[0];
   return {kind:"mpcb", lo:pick[0], hi:pick[1], setting:flc};
 }
+function mcpFor(flc, startMult){
+  /* Fire pump (NEC 695 philosophy): magnetic-only MCP, NO overload trip —
+     the pump must keep running. Frame > 125% FLC, instantaneous setting
+     above locked-rotor current, fed ahead of the main switch. */
+  var frame = null;
+  for(var i = 0; i < BREAKERS.length; i++)
+    if(BREAKERS[i] > 1.25 * flc){ frame = BREAKERS[i]; break; }
+  return {kind:"mcp", frame:frame, setting:flc, lra:flc * startMult};
+}
 function mpcbLabel(m){
   if(!m) return "—";
+  if(m.kind === "mcp")
+    return "MCP مغناطيسي فقط " + (m.frame ? m.frame + " A" : "أكبر من 1600 A") +
+      " (إطار > 125% FLC، Im > LRA " + fmt(m.lra,0) + " A) — بدون أوفرلود";
   if(m.kind === "mccb-ol")
     return (m.In ? "MCCB " + m.In + " A" : "MCCB أكبر من 1600 A") +
       " + أوفرلود ريلاي (ضبط " + fmt(m.setting,1) + " A)";
@@ -2736,21 +2922,26 @@ function sizeCableCore(o, fault){
    unit including stand-by (exclusion is demand-only). */
 function computeMotorBranch(d, flc, voltage, fault){
   var designI = 1.25 * flc;
-  var mpcb = mpcbFor(flc);
+  var mpcb = d.critical ? mcpFor(flc, d.startMult) : mpcbFor(flc);
   var cable = fault && fault.invalid ? null : sizeCableCore({
     ampReq:designI, vdI:flc, pf:d.pf, voltage:voltage, len:d.len,
     mat:d.mat, ins:d.ins, install:d.install, derate:d.derate, vdMax:d.vdMax
   }, fault);
   var vdStartPct = cable && cable.ok ? cable.vdPct * d.startMult : null;
   var warnings = [];
-  if(vdStartPct != null && vdStartPct > 15)
+  if(d.critical){
+    warnings.push("طلمبة حريق: MCP مغناطيسي فقط بدون فصل حمل زائد، تغذية قبل المفتاح الرئيسي (قبل الـ Main)، وهبوط جهد البدء ≤ 10%");
+    if(vdStartPct != null && vdStartPct > 10)
+      warnings.push("هبوط بدء طلمبة الحريق " + fmt(vdStartPct,1) + "% فوق حد 10% — كبّر الكابل أو راجع طريقة البدء");
+  } else if(vdStartPct != null && vdStartPct > 15)
     warnings.push("هبوط بدء عالي (" + fmt(vdStartPct,1) + "%) — راجع طريقة البدء/مقاس الكابل");
   if(d.install === "buried_direct")
     warnings.push("للدفن المباشر يُنصح بكابل مسلح STA/SWA");
   if(mpcb.kind === "below")
     warnings.push("تيار المحرك أصغر من أصغر مدى MPCB قياسي — راجع حماية المحرك مع المصنّع");
+  var warnCount = warnings.filter(function(w){ return w.indexOf("طلمبة حريق: MCP") !== 0; }).length;
   var status = !cable ? "invalid" : !cable.ok ? "fail"
-    : warnings.length ? "warn" : "ok";
+    : warnCount ? "warn" : "ok";
   return {flc:flc, designI:designI, mpcb:mpcb, cable:cable,
     vdStartPct:vdStartPct, warnings:warnings, status:status};
 }
@@ -2887,6 +3078,8 @@ function branchStatusText(b){
   if(b.status === "invalid") return "راجع إعدادات فحص الشورت سيركت فوق الجدول";
   if(b.status === "fail") return "مشكلة: " + b.cable.reason;
   if(b.status === "warn") return "سليم مع تنبيه: " + b.warnings.join("؛ ");
+  if(b.mpcb && b.mpcb.kind === "mcp")
+    return "سليم — MCP مغناطيسي فقط (بدون أوفرلود)، تغذية قبل الرئيسي، Iz ≥ 1.25×FLC";
   return "سليم — Iz ≥ 1.25×FLC والفولتج دروب ضمن الحد";
 }
 function calcT7(){
@@ -2991,7 +3184,9 @@ function calcT7(){
       '<span class="sub">' + fmt(d.startMult,1) + '× FLC</span>');
     var b = branchByRow[i];
     cell("dyn-r-mpcb", '<span class="num">' + esc(mpcbLabel(b.mpcb)) + '</span>' +
-      '<span class="sub">' + (b.mpcb.kind === "mccb-ol"
+      '<span class="sub">' + (b.mpcb.kind === "mcp"
+        ? "طلمبة حريق: بدون فصل حمل زائد — تغذية قبل المفتاح الرئيسي، Im فوق تيار البدء/القفل"
+        : b.mpcb.kind === "mccb-ol"
         ? "FLC فوق 100 A — أوفرلود ريلاي مضبوط على FLC"
         : "حماية حمل زائد + شورت سيركت للمحرك") + '</span>');
     if(b.cable && b.cable.ok){
@@ -3008,7 +3203,8 @@ function calcT7(){
         fmt(d.len,0) + ' m</span></span>');
       cell("dyn-r-vdstart", '<span class="num">' + fmt(b.vdStartPct,1) + ' %</span>' +
         '<span class="sub">تقريبي: تشغيل × <span class="num">' + fmt(d.startMult,1) + '</span></span>' +
-        (b.vdStartPct > 15 ? '<span class="sub" style="color:var(--red)">هبوط بدء عالي — راجع طريقة البدء/مقاس الكابل</span>' : ''));
+        (d.critical && b.vdStartPct > 10 ? '<span class="sub" style="color:var(--red)">فوق حد 10% لطلمبة الحريق — كبّر الكابل</span>'
+         : !d.critical && b.vdStartPct > 15 ? '<span class="sub" style="color:var(--red)">هبوط بدء عالي — راجع طريقة البدء/مقاس الكابل</span>' : ''));
     } else {
       cell("dyn-r-cable", "—"); cell("dyn-r-gov", "—");
       cell("dyn-r-vdrun", "—"); cell("dyn-r-vdstart", "—");
@@ -3016,6 +3212,7 @@ function calcT7(){
     cell("dyn-r-branchstatus",
       b.status === "ok" ? '<span class="pill pass">✓ فرع سليم</span><span class="sub">Iz ≥ 1.25×FLC والفولتج دروب ضمن الحد</span>'
       : b.status === "warn" ? '<span class="pill warn">⚠ سليم مع تنبيه</span><span class="sub">' + esc(b.warnings.join("؛ ")) + '</span>'
+      : b.status === "ok" && b.mpcb.kind === "mcp" ? '<span class="pill warn">حرج — MCP بدون أوفرلود</span><span class="sub">' + esc(branchStatusText(b)) + '</span>'
       : '<span class="pill fail">✗ مشكلة في الفرع</span><span class="sub">' + esc(branchStatusText(b)) + '</span>');
     var statusParts = [];
     if(d.critical) statusParts.push('<span class="pill warn">حرج — 100% بدون تباين</span>');
@@ -3462,7 +3659,8 @@ function calcT8(){
   html += '<div class="stat-grid">' +
     stat("مساحة مقطع الكابلات", fmt(r.cableArea,0) + ' <small>mm²</small>', r.count + " كابل") +
     stat("المساحة مع الاحتياطي", fmt(r.areaWithReserve,0) + ' <small>mm²</small>',
-      "احتياطي " + fmt(reserve,0) + "%") +
+      "احتياطي " + fmt(reserve,0) + "% — الامتلاء الابتدائي الفعلي ≤ " +
+      fmt(maxFill/(1+reserve/100),0) + "% (حد الامتلاء + الاحتياطي = تحفظ مزدوج للنمو)") +
     stat("أقل مساحة ترانك مطلوبة", fmt(r.required,0) + ' <small>mm²</small>',
       "عند امتلاء " + fmt(maxFill,0) + "%") +
     (r.chosen
@@ -3591,10 +3789,10 @@ document.addEventListener("toggle", function(e){
 }, true);
 
 var COL_GROUPS = {
-  t6:{table:"t6table", base:1100, inputCols:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],
-      resCols:[17,18,19,20,21,22,23],
-      groups:{spec:{cols:[7,8,9,10,11,12,13,14,15,16], extra:800},
-              detail:{cols:[4,6,17,21], extra:380}}},
+  t6:{table:"t6table", base:1180, inputCols:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],
+      resCols:[18,19,20,21,22,23,24],
+      groups:{spec:{cols:[8,9,10,11,12,13,14,15,16,17], extra:800},
+              detail:{cols:[4,7,18,22], extra:380}}},
   t7:{table:"t7table", base:1660,
       inputCols:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],
       resCols:[21,22,23,24,25,26,27,28,29,30,31,32,33,34,35],
@@ -4101,6 +4299,10 @@ $("t1faultToggle").addEventListener("click", function(){
   $("t1faultFields").hidden = !t1FaultOn;
   calcT1();
 });
+$("t3preset500").addEventListener("click", function(){
+  $("t3kva").value = "500"; $("t3z").value = "4"; $("t3v").value = "400";
+  $("t3bus").value = "0.5"; calcT3();
+});
 $("t3cableToggle").addEventListener("click", function(){
   t3CableOn = !t3CableOn;
   this.setAttribute("aria-pressed", t3CableOn ? "true" : "false");
@@ -4116,6 +4318,7 @@ document.querySelectorAll("[data-preset]").forEach(function(btn){
     setSeg("t1mat", "cu"); setSeg("t1ins", "xlpe");
     $("t1pf").value = "0.85"; $("t1demand").value = "1";
     $("t1derate").value = "0.9"; $("t1sets").value = "1"; $("t1vdmax").value = "5";
+    $("t1install").value = "tray"; $("t1cont").value = "0"; $("t1icu").value = "";
     if(p === "small"){ $("t1load").value = "10"; $("t1len").value = "30"; setFault(false); }
     if(p === "feeder"){ $("t1load").value = "75"; $("t1len").value = "60"; setFault(false); }
     if(p === "fault"){
@@ -4134,6 +4337,14 @@ function setFault(on){
   $("t1faultToggle").setAttribute("aria-pressed", on ? "true" : "false");
   $("t1faultFields").hidden = !on;
 }
+
+document.querySelectorAll("[data-vdpreset]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var parts = btn.getAttribute("data-vdpreset").split(":");
+    $(parts[0]).value = parts[1];
+    CALC[activeTab]();
+  });
+});
 
 /* live recalculation on any input/select change */
 document.querySelectorAll("input, select").forEach(function(elm){
@@ -4204,7 +4415,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-17.4"></script>
+<script src="config.js?v=2026-12-17.5"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -4723,7 +4934,7 @@ function tokenize(src) {
     if (c === "√") { out.push({ t: "func", v: "sqrt" }); i++; continue; }
     if (c === "(") { out.push({ t: "lp" }); i++; continue; }
     if (c === ")") { out.push({ t: "rp" }); i++; continue; }
-    if (c === "%" || c === "!" || c === "²") { out.push({ t: "post", v: c }); i++; continue; }
+    if (c === "%" || c === "!" || c === "²" || c === "³") { out.push({ t: "post", v: c }); i++; continue; }
     if (c === "+" ) { out.push({ t: "op", v: "+" }); i++; continue; }
     if (c === "-" || c === "−" || c === "–") { out.push({ t: "op", v: "-" }); i++; continue; }
     if (c === "×" || c === "*" || c === "·") { out.push({ t: "op", v: "*" }); i++; continue; }
@@ -4732,6 +4943,9 @@ function tokenize(src) {
     if (/[A-Za-z]/.test(c)) {
       var rest = s.slice(i);
       if (/^Ans/i.test(rest)) { out.push({ t: "ans" }); i += 3; continue; }
+      if (rest.indexOf("nCr") === 0) { out.push({ t: "op", v: "nCr" }); i += 3; continue; }
+      if (rest.indexOf("nPr") === 0) { out.push({ t: "op", v: "nPr" }); i += 3; continue; }
+      if (/^mod(?![A-Za-z])/.test(rest)) { out.push({ t: "op", v: "mod" }); i += 3; continue; }
       name = null;
       for (j = 0; j < FUNC_NAMES.length; j++) {
         if (rest.indexOf(FUNC_NAMES[j]) === 0) { name = FUNC_NAMES[j]; break; }
@@ -4778,6 +4992,22 @@ function factorial(x) {
   return gamma(x + 1);
 }
 
+function nCr(n, r) {
+  if (Math.floor(n) !== n || Math.floor(r) !== r || n < 0 || r < 0 || r > n)
+    throw calcError("nCr: لازم أعداد صحيحة و 0 ≤ r ≤ n");
+  r = Math.min(r, n - r);
+  var v = 1;
+  for (var i = 1; i <= r; i++) v = v * (n - r + i) / i;
+  return v;
+}
+function nPr(n, r) {
+  if (Math.floor(n) !== n || Math.floor(r) !== r || n < 0 || r < 0 || r > n)
+    throw calcError("nPr: لازم أعداد صحيحة و 0 ≤ r ≤ n");
+  var v = 1;
+  for (var i = 0; i < r; i++) v *= (n - i);
+  return v;
+}
+
 function Parser(tokens, opts) {
   this.toks = tokens; this.pos = 0;
   this.deg = !opts || opts.angle !== "RAD";
@@ -4810,12 +5040,18 @@ Parser.prototype.parseTerm = function () {
   var v = this.parseUnary(), t;
   for (;;) {
     t = this.peek();
-    if (t && t.t === "op" && (t.v === "*" || t.v === "/")) {
+    if (t && t.t === "op" && (t.v === "*" || t.v === "/" ||
+        t.v === "nCr" || t.v === "nPr" || t.v === "mod")) {
       this.next();
       var r = this.parseUnary();
       if (t.v === "/") {
         if (r === 0) throw calcError("قسمة على صفر");
         v = v / r;
+      } else if (t.v === "nCr") v = nCr(v, r);
+      else if (t.v === "nPr") v = nPr(v, r);
+      else if (t.v === "mod") {
+        if (r === 0) throw calcError("mod على صفر");
+        v = v - r * Math.floor(v / r);
       } else v = v * r;
     } else if (startsPrimary(t)) {
       v = v * this.parseUnary(); /* implicit multiplication: 2π, 2(3), )( */
@@ -4850,6 +5086,7 @@ Parser.prototype.parsePostfix = function () {
     this.next();
     if (t.v === "%") v = v / 100;
     else if (t.v === "²") v = v * v;
+    else if (t.v === "³") v = v * v * v;
     else v = factorial(v);
   }
   return v;
@@ -4913,7 +5150,16 @@ Parser.prototype.parsePrimary = function () {
     var p = this.peek(), arg;
     if (p && p.t === "lp") { this.next(); arg = this.parseParenBody(); }
     else if (!p) throw calcError("دالة غير مكتملة", true);
-    else arg = this.parseUnary(); /* bare argument: √9, sin30 */
+    else {
+      /* bare argument binds to ONE postfix operand only:
+         sin30^2 = (sin30)^2 = 0.25, sin30+5 = 5.5, √9^2 = 9.
+         Use parentheses for compound arguments: sin(2π). */
+      var sign = 1, sgn = this.peek();
+      if (sgn && sgn.t === "op" && (sgn.v === "-" || sgn.v === "+")) {
+        this.next(); sign = sgn.v === "-" ? -1 : 1;
+      }
+      arg = sign * this.parsePostfix();
+    }
     return this.applyFunc(t.v, arg);
   }
   throw calcError("تعبير غير صالح");
@@ -5388,7 +5634,9 @@ root.MCalc = {
     ["2+3×4", 14], ["2(3+4)", 14], ["(2+3)(4)", 20], ["2π", 2 * Math.PI],
     ["sin(30)", 0.5], ["sin⁻¹(0.5)", 30], ["√(9)+5!", 123], ["50%", 0.5],
     ["2^3^2", 512], ["-2^2", -4], ["2^-2", 0.25], ["log(1000)", 3],
-    ["ln(e)", 1], ["3²+1", 10], ["10÷4", 2.5]
+    ["ln(e)", 1], ["3²+1", 10], ["10÷4", 2.5],
+    ["sin30^2", 0.25], ["sin30+5", 5.5], ["5nCr2", 10], ["5nPr2", 20],
+    ["17mod5", 2], ["abs(-3)", 3], ["2³", 8], ["√9^2", 9]
   ], bad = 0;
   cases.forEach(function (c) {
     try {
@@ -5457,6 +5705,11 @@ var KEYS = [
    ["%", "pct", "mc-sci", "نسبة مئوية"],
    ["±", "neg", "mc-sci", "تغيير الإشارة"],
    ["EXP", "exp", "mc-sci", "ضرب في عشرة أس"]],
+  [["nCr", "ncr", "mc-sci", "توافيق"],
+   ["nPr", "npr", "mc-sci", "تباديل"],
+   ["mod", "mod", "mc-sci", "باقي القسمة"],
+   ["|x|", "abs", "mc-sci", "القيمة المطلقة"],
+   ["x³", "cube", "mc-sci", "تكعيب"]],
   [["7", "7", "mc-digit"], ["8", "8", "mc-digit"], ["9", "9", "mc-digit"],
    ["DEL", "del", "mc-ctrl", "حذف آخر رمز"],
    ["AC", "ac", "mc-ctrl mc-ac", "مسح الكل"]],
@@ -5485,7 +5738,7 @@ KEYS.forEach(function (row) {
 
 /* ---- expression editing helpers ---- */
 function endsValueLike() {
-  return /(?:[0-9.)πe%!²]|Ans)$/.test(state.expr);
+  return /(?:[0-9.)πe%!²³]|Ans)$/.test(state.expr);
 }
 function appendWithTimes(text) {
   if (endsValueLike()) state.expr += "×";
@@ -5556,8 +5809,8 @@ function reciprocal() {
 }
 function deleteLast() {
   state.evaluated = false;
-  var patterns = [/×10\^\($/, /(?:sin⁻¹|cos⁻¹|tan⁻¹|sin|cos|tan|ln|log|√)\($/,
-                  /10\^\($/, /e\^\($/, /Ans$/, /1\/\($/, /−\($/];
+  var patterns = [/×10\^\($/, /(?:sin⁻¹|cos⁻¹|tan⁻¹|sin|cos|tan|ln|log|abs|√)\($/,
+                  /10\^\($/, /e\^\($/, /Ans$/, /nCr$/, /nPr$/, /mod$/, /1\/\($/, /−\($/];
   for (var i = 0; i < patterns.length; i++) {
     if (patterns[i].test(state.expr)) {
       state.expr = state.expr.replace(patterns[i], "");
@@ -5592,7 +5845,7 @@ function handleKey(act) {
   buzz();
   if (/^[0-9]$/.test(act)) {
     freshIfEvaluated();
-    if (/(?:[)πe%!²]|Ans)$/.test(state.expr)) state.expr += "×";
+    if (/(?:[)πe%!²³]|Ans)$/.test(state.expr)) state.expr += "×";
     state.expr += act;
   } else switch (act) {
     case "dot": {
@@ -5631,6 +5884,13 @@ function handleKey(act) {
       break;
     case "sqrt": insertFunc("√"); break;
     case "sq": insertPostfix("²"); break;
+    case "cube": insertPostfix("³"); break;
+    case "abs": insertFunc("abs"); break;
+    case "ncr": case "npr": case "mod": {
+      if (state.evaluated) { state.expr = "Ans"; state.evaluated = false; }
+      if (endsValueLike()) state.expr += act === "ncr" ? "nCr" : act === "npr" ? "nPr" : "mod";
+      break;
+    }
     case "fact": insertPostfix("!"); break;
     case "pct": insertPostfix("%"); break;
     case "recip": reciprocal(); break;
@@ -6471,7 +6731,7 @@ render();
 })();
 </script>
 
-<script src="photos-data.js?v=2026-12-17.4"></script>
+<script src="photos-data.js?v=2026-12-17.5"></script>
 <!-- eduneers-learn-book-layer -->
 <style id="eduneers-learn-css">
 #mLearn[hidden],#mLearn [hidden]{display:none!important}
@@ -6552,13 +6812,12 @@ window.MLearn={show:function(){document.getElementById("mLearn").hidden=false},h
 })();
 </script>
 
-<!-- eduneers-estimate-layer v1 (1.4.0): Load Estimation (Overall /
-     Exact / Breakdown) + Cost Estimation. Injected by make_assets.py
-     before mobile-layer, so the two tools appear as home cards t9/t10.
-     Density & cost defaults are INDICATIVE Egyptian-practice values,
-     labelled as such in the UI and always manually editable; they are
-     NOT presented as official distribution-company / New Capital
-     figures. -->
+<!-- eduneers-estimate-layer v2 (1.6.0): Load Estimation (Overall /
+     Exact by Area / Breakdown by equipment / Systems) + Cost
+     Estimation, rebuilt to The BOOK Flash definitions (calc audit
+     2026-12-17). "العاصمة الإدارية" densities are the actual ACUD
+     table (book p.52); other sources are INDICATIVE editable values,
+     labelled as such — never presented as official figures. -->
 <style id="eduneers-estimate-css">
   .est-note{font-size:.82rem;color:var(--muted);line-height:1.7}
   .est-warn{font-size:.82rem;color:var(--amber2);line-height:1.7}
@@ -6582,64 +6841,157 @@ window.MLearn={show:function(){document.getElementById("mLearn").hidden=false},h
 <script id="eduneers-estimate-js">
 (function(){
 "use strict";
-/* ---------- indicative defaults (editable, labelled in UI) ----------
-   VA/m2 load density by building type. Sources apply a small preset
-   factor; official approval values must be confirmed with the
-   distribution company / New Capital authority. */
+/* ---------- densities VA/m2 ----------
+   ACUD = actual New Capital table (The BOOK Flash p.52).
+   BASE = indicative Egyptian-practice values for the other sources
+   (editable, labelled indicative; NO invented source multipliers). */
 var TYPES={res:"سكني",office:"إداري / مكاتب",commercial:"تجاري / مول",hotel:"فندق",
-  hospital:"مستشفى",school:"مدرسة / تعليمي",factory:"مصنع / ورشة",mixed:"مختلط"};
-var DENSITY={res:60,office:100,commercial:130,hotel:90,hospital:130,school:55,factory:150,mixed:90};
-var SOURCES={capital:{n:"العاصمة الإدارية",f:1.10},electric:{n:"شركة الكهرباء",f:1.00},
-  north:{n:"شمال القاهرة",f:1.00},south:{n:"جنوب القاهرة",f:0.95},manual:{n:"يدوي",f:1.00}};
-var SYSTEMS=[["light","إضاءة",12],["sockets","برايز قوى",15],["ac","تكييف",45],
-  ["power","قوى ومحركات",20],["lifts","مصاعد",6],["pumps","مضخات",6],["low","تيار خفيف",4]];
-var COSTS=[["elec","كهرباء (قوى وإضاءة ولوحات)",1800,1],["low","تيار خفيف وداتا وكاميرات",600,1],
-  ["fire","إنذار وإطفاء حريق (كهرباء)",250,1],["knx","KNX / BMS",500,0],
-  ["gen","مولد ومحول وATS (موزعة)",400,1]];
-var TRAFO=[50,63,80,100,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500];
+  hospital:"مستشفى",school:"مدرسة / تعليمي",factory:"مصنع / ورشة",mosque:"مسجد / كنيسة",
+  clinic:"عيادة / مركز طبي",bank:"بنك",university:"جامعة",basement:"بدروم / جراج",
+  sports:"رياضي / نادي",public:"خدمات عامة",gardens:"حدائق",mixed:"مختلط"};
+var ACUD={res:80,office:100,commercial:120,hotel:180,hospital:200,school:140,
+  factory:300,mosque:80,clinic:175,bank:160,university:150,basement:30,
+  sports:120,public:50,gardens:5,mixed:100};
+var BASE={res:60,office:100,commercial:130,hotel:90,hospital:130,school:55,
+  factory:150,mosque:60,clinic:130,bank:120,university:110,basement:25,
+  sports:90,public:40,gardens:5,mixed:90};
+var SOURCES={capital:{n:"العاصمة الإدارية (ACUD)"},electric:{n:"شركة الكهرباء (استرشادي)"},
+  north:{n:"شمال القاهرة (استرشادي)"},south:{n:"جنوب القاهرة (استرشادي)"},manual:{n:"يدوي"}};
+/* demand-factor preset by activity: hospital/mall 1.0, others 0.8 */
+function demandPreset(type){return (type==="hospital"||type==="commercial")?1.0:0.8;}
+var SYSTEMS=[["light","إضاءة"],["sockets","برايز قوى"],["ac","تكييف"],
+  ["power","قوى ومحركات"],["lifts","مصاعد"],["pumps","مضخات"],["low","تيار خفيف"]];
+/* indicative system densities VA/m2 by activity (editable) */
+var SYS_PRESETS={
+  office:[12,15,45,20,6,6,4],hospital:[15,20,60,35,8,10,8],
+  commercial:[18,20,55,15,8,6,6],res:[8,20,40,5,4,4,2],
+  hotel:[12,15,50,20,6,8,5],school:[12,10,35,8,2,4,4],
+  factory:[10,10,30,90,2,10,3],clinic:[15,18,55,25,6,8,8],
+  bank:[14,18,50,12,6,5,8],university:[12,14,40,15,4,6,6],
+  mosque:[10,8,45,5,2,4,3],basement:[4,4,8,6,2,4,2],
+  sports:[14,10,40,15,2,8,4],public:[10,12,35,10,4,5,4],
+  gardens:[2,1,0,2,0,3,1],mixed:[12,15,45,18,6,6,5]};
+/* cost: [key,name,EGP/m2,on,finishSensitive] — generator/transformer
+   line is NOT multiplied by finish quality */
+var COSTS=[["elec","كهرباء (قوى وإضاءة ولوحات)",1800,1,1],["low","تيار خفيف وداتا وكاميرات",600,1,1],
+  ["fire","إنذار وإطفاء حريق (كهرباء)",250,1,1],["knx","KNX / BMS",500,0,1],
+  ["gen","مولد ومحول وATS (موزعة)",400,1,0]];
+/* documented building-type cost coefficients (indicative, shown in UI) */
+var COST_COEF={res:0.90,office:1.00,commercial:1.10,hotel:1.20,hospital:1.35,
+  school:0.95,factory:0.85,mosque:0.90,clinic:1.25,bank:1.15,university:1.00,
+  basement:0.60,sports:1.00,public:0.90,gardens:0.30,mixed:1.05};
+var TRAFO=[50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500];
+var GEN_SIZES=[20,30,40,50,60,80,100,125,150,200,250,300,400,500,630,800,1000,1250,1500,2000];
 function num(v){var n=parseFloat(String(v==null?"":v).replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c);}).replace(",","."));return isFinite(n)?n:0;}
 function fmt(n,d){return n.toLocaleString("en-US",{maximumFractionDigits:d==null?1:d,minimumFractionDigits:0});}
-function densityFor(src,type){return Math.round(DENSITY[type]*(SOURCES[src]?SOURCES[src].f:1));}
-function overallCalc(rows,demand,pf,reserve){
+function densityFor(src,type){
+  if(src==="capital")return ACUD[type]!=null?ACUD[type]:100;
+  return BASE[type]!=null?BASE[type]:90;
+}
+/* transformer sizing: reserve %, unit count, optional N-1 redundancy.
+   Returns chosen unit size, loading % (all units / N-1), or null size
+   when even 2500 kVA units are not enough (add units). */
+function trafoSize(kva,reserve,units,nMinus1){
+  units=Math.max(1,Math.round(num(units))||1);
+  var effUnits=(nMinus1&&units>1)?units-1:units;
+  var needPerUnit=kva*(1+num(reserve)/100)/effUnits,trafo=null;
+  for(var i=0;i<TRAFO.length;i++){if(TRAFO[i]>=needPerUnit){trafo=TRAFO[i];break;}}
+  return {trafo:trafo,units:units,needPerUnit:needPerUnit,
+    loading:trafo?kva/(trafo*units)*100:null,
+    loadingN1:(trafo&&units>1)?kva/(trafo*(units-1))*100:null};
+}
+function overallCalc(rows,demand,pf,reserve,opts){
+  opts=opts||{};
   var conn=0,area=0;rows.forEach(function(r){conn+=num(r.area)*num(r.density)/1000;area+=num(r.area);});
-  var kva=conn*num(demand),kw=kva*num(pf);
-  var amps=kva*1000/(Math.sqrt(3)*380);
-  var need=kva*(1+num(reserve)/100),trafo=null;
-  for(var i=0;i<TRAFO.length;i++){if(TRAFO[i]>=need){trafo=TRAFO[i];break;}}
-  return {area:area,connectedKva:conn,kva:kva,kw:kw,amps:amps,trafo:trafo};
+  var kvaArea=conn*num(demand);
+  /* EV charging: Type I 11 kW per residential unit, Type II 22 kW for
+     10% of commercial/admin parking spaces; EV demand factor editable */
+  var evKw=num(opts.evUnits)*11+Math.ceil(num(opts.evParking)*0.10)*22;
+  var evKva=num(pf)>0?evKw*num(opts.evDemand==null?0.5:opts.evDemand)/num(pf):0;
+  var kva=kvaArea+evKva,kw=kva*num(pf);
+  var volts=num(opts.volts)||380;
+  var amps=kva*1000/(Math.sqrt(3)*volts);
+  var t=trafoSize(kva,reserve,opts.units,opts.nMinus1);
+  return {area:area,connectedKva:conn,kvaArea:kvaArea,evKw:evKw,evKva:evKva,
+    kva:kva,kw:kw,amps:amps,volts:volts,trafo:t.trafo,units:t.units,
+    loading:t.loading,loadingN1:t.loadingN1};
 }
-function exactCalc(rows,pf){
-  var conn=0,dem=0;rows.forEach(function(r){var w=num(r.qty)*num(r.watts)/1000;conn+=w;dem+=w*num(r.demand);});
-  var kva=num(pf)>0?dem/num(pf):0;
-  return {connectedKw:conn,kw:dem,kva:kva,amps:kva*1000/(Math.sqrt(3)*380)};
+/* Exact by Area (book ch.3): sum(space area x its density x DF) */
+function exactCalc(rows,pf,opts){
+  opts=opts||{};
+  var conn=0,dem=0,area=0;
+  rows.forEach(function(r){
+    var k=num(r.area)*num(r.density)/1000;
+    conn+=k;dem+=k*(r.demand==null?1:num(r.demand));area+=num(r.area);});
+  var volts=num(opts.volts)||380;
+  var t=trafoSize(dem,opts.reserve==null?25:opts.reserve,opts.units,opts.nMinus1);
+  return {area:area,connectedKva:conn,kva:dem,kw:dem*num(pf),
+    avgDensity:area>0?conn*1000/area:0,
+    amps:dem*1000/(Math.sqrt(3)*volts),volts:volts,
+    trafo:t.trafo,units:t.units,loading:t.loading,loadingN1:t.loadingN1};
 }
-function breakdownCalc(systems,area,floors){
-  /* systems: [{va,demand}], floors: [{area,factor}] or null for single area */
+/* Breakdown (book ch.3): equipment list, kVA nameplate OR kW+eff+PF,
+   each x DF; vector P/Q sum; transformer + generator output */
+function breakdownCalc(rows,opts){
+  opts=opts||{};
+  var connKva=0,P=0,Q=0;
+  rows.forEach(function(r){
+    var qty=num(r.qty),df=r.demand==null?1:num(r.demand),pf=num(r.pf)||0.85;
+    var unitKva,unitKw;
+    if(r.mode==="kva"){unitKva=num(r.value);unitKw=unitKva*pf;}
+    else{unitKw=num(r.value)/(num(r.eff)>0?num(r.eff):1);unitKva=pf>0?unitKw/pf:0;}
+    connKva+=qty*unitKva;
+    var p=qty*unitKw*df;
+    P+=p;Q+=p*Math.sqrt(Math.max(0,1-pf*pf))/pf;
+  });
+  var kva=Math.sqrt(P*P+Q*Q);
+  var volts=num(opts.volts)||380;
+  var t=trafoSize(kva,opts.reserve==null?25:opts.reserve,opts.units,opts.nMinus1);
+  var genNeed=kva*(1+(opts.genReserve==null?25:num(opts.genReserve))/100),gen=null;
+  for(var i=0;i<GEN_SIZES.length;i++){if(GEN_SIZES[i]>=genNeed){gen=GEN_SIZES[i];break;}}
+  return {connectedKva:connKva,kw:P,kvar:Q,kva:kva,pf:kva>0?P/kva:0,
+    amps:kva*1000/(Math.sqrt(3)*volts),volts:volts,
+    trafo:t.trafo,units:t.units,loading:t.loading,loadingN1:t.loadingN1,
+    gen:gen,genLoading:gen?kva/gen*100:null};
+}
+/* Systems method (extra): VA/m2 per system x DF */
+function systemsCalc(systems,area,floors,opts){
+  opts=opts||{};
   var perM2=0,demPerM2=0;
   systems.forEach(function(s){perM2+=num(s.va);demPerM2+=num(s.va)*num(s.demand);});
   var effArea=area;
   if(floors&&floors.length){effArea=0;floors.forEach(function(f){effArea+=num(f.area)*num(f.factor);});}
   var conn=perM2*effArea/1000,kva=demPerM2*effArea/1000;
+  var volts=num(opts.volts)||380;
+  var t=trafoSize(kva,opts.reserve==null?25:opts.reserve,opts.units,opts.nMinus1);
   return {perM2:perM2,demPerM2:demPerM2,effArea:effArea,connectedKva:conn,kva:kva,
-    amps:kva*1000/(Math.sqrt(3)*380)};
+    amps:kva*1000/(Math.sqrt(3)*volts),volts:volts,
+    trafo:t.trafo,units:t.units,loading:t.loading,loadingN1:t.loadingN1};
 }
-function costCalc(rows,area,quality,contingency,vatOn){
+function costCalc(rows,area,quality,contingency,vatOn,opts){
+  opts=opts||{};
+  var coef=num(opts.coef)||1;
   var lines=rows.filter(function(r){return r.on;}).map(function(r){
-    return {name:r.name,rate:num(r.rate),total:num(r.rate)*area*quality};});
+    var q=r.finish?quality:1; /* finish quality never inflates gen/trafo */
+    return {name:r.name,rate:num(r.rate),total:num(r.rate)*area*q*coef};});
   var sub=lines.reduce(function(a,l){return a+l.total;},0);
-  var cont=sub*num(contingency)/100,vat=vatOn?(sub+cont)*0.14:0;
-  return {lines:lines,sub:sub,cont:cont,vat:vat,total:sub+cont+vat,
-    perM2:area>0?(sub+cont+vat)/area:0};
+  var cont=sub*num(contingency)/100;
+  var epc=opts.epcOn?(sub+cont)*0.08:0;
+  var vat=vatOn?(sub+cont+epc)*0.14:0;
+  var total=sub+cont+epc+vat;
+  return {lines:lines,sub:sub,cont:cont,epc:epc,vat:vat,total:total,coef:coef,
+    perM2:area>0?total/area:0};
 }
 window.__estimateCalc={overall:overallCalc,exact:exactCalc,breakdown:breakdownCalc,
-  cost:costCalc,densityFor:densityFor,DENSITY:DENSITY,SOURCES:SOURCES};
+  systems:systemsCalc,cost:costCalc,densityFor:densityFor,demandPreset:demandPreset,
+  trafoSize:trafoSize,ACUD:ACUD,BASE:BASE,SOURCES:SOURCES,COST_COEF:COST_COEF};
 
 /* ---------- DOM helpers ---------- */
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
 function field(label,inner){return '<div class="field"><label class="lbl">'+label+'</label>'+inner+'</div>';}
 function inp(id,val,extra){return '<input type="text" inputmode="decimal" id="'+id+'" value="'+val+'" '+(extra||"")+'>';}
 function sel(id,opts,val){return '<select id="'+id+'">'+opts.map(function(o){
-  return '<option value="'+o[0]+'"'+(o[0]===val?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select>';}
+  return '<option value="'+o[0]+'"'+(String(o[0])===String(val)?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select>';}
 function typeOpts(){return Object.keys(TYPES).map(function(k){return [k,TYPES[k]];});}
 function srcOpts(){return Object.keys(SOURCES).map(function(k){return [k,SOURCES[k].n];});}
 function stat(label,id,unit){return '<div class="stat"><span>'+label+'</span><b><span id="'+id+'">—</span> <small>'+unit+'</small></b></div>';}
@@ -6653,6 +7005,16 @@ function downloadCsv(name,rows){
 function shareText(text){
   if(navigator.share){navigator.share({text:text}).catch(function(){});}
   else if(navigator.clipboard){navigator.clipboard.writeText(text);}
+}
+function trafoText(res){
+  if(!res.trafo)return "أكبر من 2500 — زوّد عدد المحولات";
+  return (res.units>1?res.units+" × ":"")+fmt(res.trafo,0);
+}
+function loadingText(res){
+  if(res.loading==null)return "—";
+  var s=fmt(res.loading,0)+"%";
+  if(res.loadingN1!=null)s+=" (N-1: "+fmt(res.loadingN1,0)+"%)";
+  return s;
 }
 
 function build(){
@@ -6671,35 +7033,47 @@ function build(){
   /* ================= t9 Load Estimation ================= */
   var p9=el('<section class="panel" id="panel-t9" role="tabpanel" aria-labelledby="tab-t9">'+
     '<div class="panel-head"><h2>تقدير الأحمال Load Estimation</h2>'+
-    '<p>ثلاث طرق: Overall بكثافة VA/m² للمساحة كلها، وExact بحصر كل حمل، وBreakdown بتقسيم الأنظمة. القيم الافتراضية استرشادية من ممارسة السوق المصري وقابلة للتعديل يدوياً، والاعتماد الرسمي من شركة التوزيع أو جهة العاصمة الإدارية.</p></div>'+
+    '<p>أربع طرق: Overall بكثافة VA/m² للمساحة كلها، وExact by Area بمساحة كل فراغ × كثافته، وBreakdown بحصر المعدات، وSystems بكثافة كل نظام. كثافات العاصمة الإدارية من جدول ACUD الفعلي، وباقي المصادر استرشادية قابلة للتعديل والاعتماد الرسمي من شركة التوزيع أو جهة العاصمة.</p></div>'+
     '<div class="est-methods" role="group" aria-label="طريقة التقدير">'+
-    '<button type="button" class="est-method on" data-m="overall"><b>Overall method</b><span>مساحة × كثافة حمل VA/m² — أسرع تقدير مبدئي لطلب القدرة والمحول.</span></button>'+
-    '<button type="button" class="est-method" data-m="exact"><b>Exact method</b><span>حصر كل حمل بعدده وقدرته ومعامل طلبه — الأدق لما الأحمال معروفة.</span></button>'+
-    '<button type="button" class="est-method" data-m="breakdown"><b>Breakdown method</b><span>كثافة VA/m² لكل نظام لوحده: إضاءة وبرايز وتكييف وقوى…</span></button></div>'+
-    '<div id="estOverall"></div><div id="estExact" hidden></div><div id="estBreakdown" hidden></div></section>');
+    '<button type="button" class="est-method on" data-m="overall"><b>Overall method</b><span>مساحة × كثافة حمل VA/m² + شواحن EV — أسرع تقدير مبدئي لطلب القدرة والمحول.</span></button>'+
+    '<button type="button" class="est-method" data-m="exact"><b>Exact by Area</b><span>كل فراغ وظيفي بمساحته وكثافته (طبي 200، دعم 50…) — أدق من Overall.</span></button>'+
+    '<button type="button" class="est-method" data-m="breakdown"><b>Breakdown — معدات</b><span>حصر كل معدة بـ kVA أو kW وكفاءة وPF ومعامل طلب — مع محول ومولد.</span></button>'+
+    '<button type="button" class="est-method" data-m="systems"><b>Systems — أنظمة</b><span>كثافة VA/m² لكل نظام لوحده: إضاءة وبرايز وتكييف وقوى…</span></button></div>'+
+    '<div id="estOverall"></div><div id="estExact" hidden></div>'+
+    '<div id="estBreakdown" hidden></div><div id="estSystems" hidden></div></section>');
   wrap.appendChild(p9);
 
   /* ---- Overall ---- */
   var ov=p9.querySelector("#estOverall");
   ov.innerHTML='<div class="card"><h3>Overall — كثافة الحمل VA/m²</h3>'+
     '<div class="grid2">'+
-    field("مصدر الكثافة",sel("ovSrc",srcOpts(),"electric"))+
+    field("مصدر الكثافة",sel("ovSrc",srcOpts(),"capital"))+
     field("طبيعة المبنى",sel("ovType",typeOpts(),"office"))+
     field("الأدوار",sel("ovMode",[["same","نفس النوع كل الأدوار"],["diff","أدوار مختلفة الأنواع"]],"same"))+
     field("معامل الطلب Demand",inp("ovDemand","0.8"))+
-    field("معامل القدرة PF",inp("ovPf","0.85"))+
-    field("احتياطي المحول %",inp("ovReserve","25"))+'</div>'+
+    field("معامل القدرة PF",inp("ovPf","0.90"))+
+    field("احتياطي المحول %",inp("ovReserve","25"))+
+    field("جهد LV",sel("ovVolts",[["380","380V"],["400","400V"]],"380"))+
+    field("عدد المحولات",inp("ovUnits","1"))+'</div>'+
+    '<label class="est-check"><input type="checkbox" id="ovN1"> تحجيم N-1 (محول يخرج والباقي يشيل الحمل)</label>'+
     '<div id="ovSame"><div class="grid2">'+
     field("مساحة الدور m²",inp("ovArea","500"))+
     field("عدد الأدوار",inp("ovFloors","5"))+
-    field("الكثافة VA/m² (قابلة للتعديل)",inp("ovDensity",densityFor("electric","office")))+'</div></div>'+
+    field("الكثافة VA/m² (قابلة للتعديل)",inp("ovDensity",densityFor("capital","office")))+'</div></div>'+
     '<div id="ovDiff" hidden><div id="ovRows"></div>'+
     '<button type="button" class="btn-soft" id="ovAdd">+ إضافة دور</button></div>'+
-    '<p class="est-warn">القيم استرشادية — تُعتمد من شركة التوزيع / العاصمة الإدارية قبل التقديم الرسمي، وتقدر تعدلها يدوياً.</p></div>'+
+    '<details style="margin-top:12px"><summary>إظهار شواحن السيارات EV</summary><div class="grid2" style="margin-top:12px">'+
+    field("وحدات سكنية (Type I ‏11kW/وحدة)",inp("ovEvUnits","0"))+
+    field("مواقف تجاري/إداري (Type II ‏22kW لـ10%)",inp("ovEvParking","0"))+
+    field("معامل طلب EV",inp("ovEvDemand","0.5"))+'</div>'+
+    '<p class="est-note">Type I: ‏11 kW لكل وحدة سكنية، Type II: ‏22 kW لـ 10% من المواقف. معامل طلب EV افتراضي قابل للتعديل — راجع اشتراطات الجهة.</p></details>'+
+    '<p class="est-warn" id="ovWarn"></p></div>'+
     '<div class="card"><h3>النتيجة</h3><div class="est-res">'+
     stat("إجمالي المساحة","ovRArea","m²")+stat("الحمل المتصل","ovRConn","kVA")+
+    stat("طلب المبنى","ovRKvaArea","kVA")+stat("طلب شواحن EV","ovREv","kVA")+
     stat("الطلب الأقصى","ovRKva","kVA")+stat("القدرة الفعالة","ovRKw","kW")+
-    stat("التيار عند 380V","ovRAmps","A")+stat("المحول المقترح","ovRTrafo","kVA")+
+    stat("التيار","ovRAmps","A")+stat("المحول المقترح","ovRTrafo","kVA")+
+    stat("تحميل المحول","ovRLoad","")+
     '</div><div class="est-actions"><button type="button" class="btn-soft" id="ovCsv">تنزيل CSV</button>'+
     '<button type="button" class="btn-soft" id="ovShare">مشاركة النتيجة</button></div></div>';
   function ovRow(name,type,area){
@@ -6730,14 +7104,29 @@ function build(){
           area:num(r.querySelector(".ov-area").value),density:num(r.querySelector(".ov-den").value)};});
     }
     var res=overallCalc(rows,ov.querySelector("#ovDemand").value,
-      ov.querySelector("#ovPf").value,ov.querySelector("#ovReserve").value);
+      ov.querySelector("#ovPf").value,ov.querySelector("#ovReserve").value,{
+        volts:ov.querySelector("#ovVolts").value,units:ov.querySelector("#ovUnits").value,
+        nMinus1:ov.querySelector("#ovN1").checked,
+        evUnits:ov.querySelector("#ovEvUnits").value,
+        evParking:ov.querySelector("#ovEvParking").value,
+        evDemand:ov.querySelector("#ovEvDemand").value});
     ovLast={rows:rows,res:res};
+    var src=ov.querySelector("#ovSrc").value,dem=num(ov.querySelector("#ovDemand").value);
+    ov.querySelector("#ovWarn").textContent=
+      src==="capital"
+        ? (dem<1
+          ? "تنبيه: كثافة ACUD ممكن تكون قدرة مطلوبة أصلًا، فمعامل طلب أقل من 1 فوقها ممكن يعمل تخفيض مزدوج — للمستشفى والمول المعامل 1.0. القيم من جدول ACUD وتُعتمد من جهة العاصمة."
+          : "كثافات ACUD الفعلية (سكني 80، إداري 100، مول 120، فندق 180، مستشفى 200، مدرسة 140، مصنع 300 VA/m²…) — الاعتماد الرسمي من جهة العاصمة.")
+        : "قيم استرشادية من ممارسة السوق وقابلة للتعديل — تُعتمد من شركة التوزيع قبل التقديم الرسمي.";
     ov.querySelector("#ovRArea").textContent=fmt(res.area,0);
     ov.querySelector("#ovRConn").textContent=fmt(res.connectedKva);
+    ov.querySelector("#ovRKvaArea").textContent=fmt(res.kvaArea);
+    ov.querySelector("#ovREv").textContent=fmt(res.evKva);
     ov.querySelector("#ovRKva").textContent=fmt(res.kva);
     ov.querySelector("#ovRKw").textContent=fmt(res.kw);
-    ov.querySelector("#ovRAmps").textContent=fmt(res.amps,0);
-    ov.querySelector("#ovRTrafo").textContent=res.trafo?fmt(res.trafo,0):"أكبر من 2500";
+    ov.querySelector("#ovRAmps").textContent=fmt(res.amps,0)+" @"+res.volts+"V";
+    ov.querySelector("#ovRTrafo").textContent=trafoText(res);
+    ov.querySelector("#ovRLoad").textContent=loadingText(res);
   }
   function ovDensityRefresh(){
     ov.querySelector("#ovDensity").value=densityFor(
@@ -6748,7 +7137,10 @@ function build(){
     calcOv();
   }
   ov.querySelector("#ovSrc").addEventListener("change",ovDensityRefresh);
-  ov.querySelector("#ovType").addEventListener("change",ovDensityRefresh);
+  ov.querySelector("#ovType").addEventListener("change",function(){
+    ov.querySelector("#ovDemand").value=demandPreset(ov.querySelector("#ovType").value);
+    ovDensityRefresh();
+  });
   ov.querySelector("#ovAdd").addEventListener("click",function(){ovRow("دور جديد","office",500);calcOv();});
   ov.addEventListener("input",calcOv);ov.addEventListener("change",calcOv);
   ov.querySelector("#ovCsv").addEventListener("click",function(){
@@ -6756,143 +7148,256 @@ function build(){
     var rows=[["Load Estimation - Overall"],["المصدر",SOURCES[ov.querySelector("#ovSrc").value].n],
       ["الدور/النوع","المساحة m2","الكثافة VA/m2"]];
     ovLast.rows.forEach(function(r){rows.push([r.name||TYPES[ov.querySelector("#ovType").value],r.area,r.density]);});
-    rows.push(["الطلب الأقصى kVA",ovLast.res.kva.toFixed(1)],["kW",ovLast.res.kw.toFixed(1)],
-      ["التيار A",ovLast.res.amps.toFixed(0)],["المحول المقترح kVA",ovLast.res.trafo||""]);
+    rows.push(["طلب EV kVA",ovLast.res.evKva.toFixed(1)],
+      ["الطلب الأقصى kVA",ovLast.res.kva.toFixed(1)],["kW",ovLast.res.kw.toFixed(1)],
+      ["التيار A",ovLast.res.amps.toFixed(0)],["المحول المقترح kVA",trafoText(ovLast.res)],
+      ["تحميل المحول",loadingText(ovLast.res)]);
     downloadCsv("load-estimation-overall.csv",rows);});
   ov.querySelector("#ovShare").addEventListener("click",function(){
     if(ovLast)shareText("تقدير أحمال Overall: طلب أقصى "+fmt(ovLast.res.kva)+" kVA ("+
       fmt(ovLast.res.kw)+" kW)، تيار "+fmt(ovLast.res.amps,0)+" A، محول مقترح "+
-      (ovLast.res.trafo||"—")+" kVA — Eduneers Tools");});
+      trafoText(ovLast.res)+" kVA بتحميل "+loadingText(ovLast.res)+" — Eduneers Tools");});
   calcOv();
 
-  /* ---- Exact ---- */
+  /* ---- Exact by Area ---- */
+  var SPACE_PRESETS=[["medical","فراغ طبي",200],["support","دعم/ممرات/حمامات",50],
+    ["res","سكني",80],["office","إداري",100],["commercial","تجاري/مول",120],
+    ["hotel","فندقي",180],["hospital","مستشفى (ACUD)",200],["clinic","عيادة",175],
+    ["school","تعليمي",140],["bank","بنك",160],["university","جامعة",150],
+    ["factory","صناعي",300],["mosque","مسجد/كنيسة",80],["basement","بدروم/جراج",30],
+    ["sports","رياضي",120],["public","خدمات عامة",50],["gardens","حدائق",5],
+    ["manual","يدوي",100]];
   var ex=p9.querySelector("#estExact");
-  ex.innerHTML='<div class="card"><h3>Exact — حصر الأحمال</h3><div id="exRows"></div>'+
-    '<button type="button" class="btn-soft" id="exAdd">+ إضافة حمل</button>'+
-    '<div class="grid2" style="margin-top:12px">'+field("معامل القدرة PF",inp("exPf","0.85"))+'</div>'+
-    '<p class="est-note">القدرة بالوات للوحدة الواحدة، ومعامل الطلب لكل حمل حسب تشغيله الفعلي.</p></div>'+
+  ex.innerHTML='<div class="card"><h3>Exact by Area — مساحة كل فراغ × كثافته</h3><div id="exactRows"></div>'+
+    '<button type="button" class="btn-soft" id="exactAdd">+ إضافة فراغ</button>'+
+    '<div class="grid2" style="margin-top:12px">'+
+    field("معامل القدرة PF",inp("exPf","0.90"))+
+    field("احتياطي المحول %",inp("exReserve","25"))+
+    field("جهد LV",sel("exVolts",[["380","380V"],["400","400V"]],"380"))+
+    field("عدد المحولات",inp("exUnits","1"))+'</div>'+
+    '<label class="est-check"><input type="checkbox" id="exN1"> تحجيم N-1</label>'+
+    '<p class="est-note">مثال الكتاب: دور مستشفى 1096 m² — طبي 623.5×200 + دعم 472.5×50 = 148.3 kVA بدل Overall ‏219.2 kVA عند 200 VA/m². تنبيه: اعتماد ACUD للمستشفى ممكن يفرض Overall رغم دقة Exact — راجع جهة الاعتماد.</p></div>'+
     '<div class="card"><h3>النتيجة</h3><div class="est-res">'+
-    stat("المتصل","exRConn","kW")+stat("الطلب الأقصى","exRKw","kW")+
-    stat("القدرة الظاهرية","exRKva","kVA")+stat("التيار عند 380V","exRAmps","A")+
+    stat("إجمالي المساحة","exRArea","m²")+stat("متوسط الكثافة","exRAvg","VA/m²")+
+    stat("المتصل","exRConn","kVA")+stat("الطلب الأقصى","exRKva","kVA")+
+    stat("القدرة الفعالة","exRKw","kW")+stat("التيار","exRAmps","A")+
+    stat("المحول المقترح","exRTrafo","kVA")+stat("تحميل المحول","exRLoad","")+
     '</div><div class="est-actions"><button type="button" class="btn-soft" id="exCsv">تنزيل CSV</button>'+
     '<button type="button" class="btn-soft" id="exShare">مشاركة النتيجة</button></div></div>';
-  function exRow(name,qty,watts,demand){
+  function exRow(name,preset,area,density,demand){
     var r=el('<div class="est-row"><div class="grid2">'+
-      field("الحمل",'<input type="text" class="ex-name" value="'+name+'">')+
-      field("العدد",'<input type="text" inputmode="decimal" class="ex-qty" value="'+qty+'">')+
-      field("قدرة الوحدة W",'<input type="text" inputmode="decimal" class="ex-w" value="'+watts+'">')+
+      field("الفراغ",'<input type="text" class="ex-name" value="'+name+'">')+
+      field("نوعه",sel("",SPACE_PRESETS.map(function(s){return [s[0],s[1]+" "+s[2]];}),preset).replace('id=""','class="ex-preset"'))+
+      field("المساحة m²",'<input type="text" inputmode="decimal" class="ex-area" value="'+area+'">')+
+      field("الكثافة VA/m²",'<input type="text" inputmode="decimal" class="ex-den" value="'+density+'">')+
       field("معامل الطلب",'<input type="text" inputmode="decimal" class="ex-d" value="'+demand+'">')+
       '</div><button type="button" class="btn-soft ex-del">حذف</button></div>');
+    r.querySelector(".ex-preset").addEventListener("change",function(e){
+      var s=SPACE_PRESETS.filter(function(x){return x[0]===e.target.value;})[0];
+      if(s&&s[0]!=="manual")r.querySelector(".ex-den").value=s[2];
+      calcEx();});
     r.querySelector(".ex-del").addEventListener("click",function(){r.remove();calcEx();});
     r.addEventListener("input",calcEx);
-    ex.querySelector("#exRows").appendChild(r);
+    ex.querySelector("#exactRows").appendChild(r);
   }
-  [["إضاءة",200,18,0.9],["برايز قوى",120,250,0.5],["تكييف",40,3500,0.85],
-   ["مصعد",2,11000,0.7],["مضخات مياه",3,5500,0.8],["سخانات",20,1500,0.6]
-  ].forEach(function(r){exRow(r[0],r[1],r[2],r[3]);});
+  exRow("فراغات طبية","medical",623.5,200,1);
+  exRow("دعم وممرات وحمامات","support",472.5,50,1);
   var exLast=null;
   function calcEx(){
-    var rows=Array.prototype.map.call(ex.querySelectorAll("#exRows .est-row"),function(r){
-      return {name:r.querySelector(".ex-name").value,qty:num(r.querySelector(".ex-qty").value),
-        watts:num(r.querySelector(".ex-w").value),demand:num(r.querySelector(".ex-d").value)};});
-    var res=exactCalc(rows,ex.querySelector("#exPf").value);
+    var rows=Array.prototype.map.call(ex.querySelectorAll("#exactRows .est-row"),function(r){
+      return {name:r.querySelector(".ex-name").value,area:num(r.querySelector(".ex-area").value),
+        density:num(r.querySelector(".ex-den").value),demand:num(r.querySelector(".ex-d").value)};});
+    var res=exactCalc(rows,ex.querySelector("#exPf").value,{
+      volts:ex.querySelector("#exVolts").value,reserve:ex.querySelector("#exReserve").value,
+      units:ex.querySelector("#exUnits").value,nMinus1:ex.querySelector("#exN1").checked});
     exLast={rows:rows,res:res};
-    ex.querySelector("#exRConn").textContent=fmt(res.connectedKw);
-    ex.querySelector("#exRKw").textContent=fmt(res.kw);
+    ex.querySelector("#exRArea").textContent=fmt(res.area,0);
+    ex.querySelector("#exRAvg").textContent=fmt(res.avgDensity,0);
+    ex.querySelector("#exRConn").textContent=fmt(res.connectedKva);
     ex.querySelector("#exRKva").textContent=fmt(res.kva);
-    ex.querySelector("#exRAmps").textContent=fmt(res.amps,0);
+    ex.querySelector("#exRKw").textContent=fmt(res.kw);
+    ex.querySelector("#exRAmps").textContent=fmt(res.amps,0)+" @"+res.volts+"V";
+    ex.querySelector("#exRTrafo").textContent=trafoText(res);
+    ex.querySelector("#exRLoad").textContent=loadingText(res);
   }
-  ex.querySelector("#exAdd").addEventListener("click",function(){exRow("حمل جديد",1,1000,0.8);calcEx();});
-  ex.addEventListener("input",calcEx);
+  ex.querySelector("#exactAdd").addEventListener("click",function(){exRow("فراغ جديد","office",100,100,1);calcEx();});
+  ex.addEventListener("input",calcEx);ex.addEventListener("change",calcEx);
   ex.querySelector("#exCsv").addEventListener("click",function(){
     if(!exLast)return;
-    var rows=[["Load Estimation - Exact"],["الحمل","العدد","W/وحدة","معامل الطلب"]];
-    exLast.rows.forEach(function(r){rows.push([r.name,r.qty,r.watts,r.demand]);});
-    rows.push(["الطلب الأقصى kW",exLast.res.kw.toFixed(1)],["kVA",exLast.res.kva.toFixed(1)]);
+    var rows=[["Load Estimation - Exact by Area"],["الفراغ","المساحة m2","الكثافة VA/m2","معامل الطلب"]];
+    exLast.rows.forEach(function(r){rows.push([r.name,r.area,r.density,r.demand]);});
+    rows.push(["الطلب الأقصى kVA",exLast.res.kva.toFixed(1)],["kW",exLast.res.kw.toFixed(1)],
+      ["المحول المقترح kVA",trafoText(exLast.res)]);
     downloadCsv("load-estimation-exact.csv",rows);});
   ex.querySelector("#exShare").addEventListener("click",function(){
-    if(exLast)shareText("تقدير أحمال Exact: طلب أقصى "+fmt(exLast.res.kw)+" kW ("+
-      fmt(exLast.res.kva)+" kVA)، تيار "+fmt(exLast.res.amps,0)+" A — Eduneers Tools");});
+    if(exLast)shareText("تقدير أحمال Exact by Area: طلب أقصى "+fmt(exLast.res.kva)+" kVA ("+
+      fmt(exLast.res.kw)+" kW)، محول "+trafoText(exLast.res)+" kVA — Eduneers Tools");});
   calcEx();
 
-  /* ---- Breakdown ---- */
-  var bd=p9.querySelector("#estBreakdown");
-  bd.innerHTML='<div class="card"><h3>Breakdown — كثافة كل نظام VA/m²</h3>'+
-    '<div class="grid2">'+
-    field("طبيعة المبنى",sel("bdType",typeOpts(),"office"))+
-    field("الأدوار",sel("bdMode",[["same","نفس النوع كل الأدوار"],["diff","أدوار مختلفة الأنواع"]],"same"))+
-    '</div><div id="bdSame"><div class="grid2">'+
-    field("مساحة الدور m²",inp("bdArea","500"))+field("عدد الأدوار",inp("bdFloors","5"))+'</div></div>'+
-    '<div id="bdDiff" hidden><div id="bdRows"></div>'+
-    '<button type="button" class="btn-soft" id="bdAdd">+ إضافة دور</button>'+
-    '<p class="est-note">كل دور بنوعه ومساحته، وكثافات الأنظمة تحت بتتوزن بمعامل نوع الدور.</p></div>'+
-    '<div id="bdSystems"></div>'+
-    '<p class="est-warn">كثافات الأنظمة استرشادية وقابلة للتعديل — الاعتماد الرسمي من شركة التوزيع / العاصمة.</p></div>'+
+  /* ---- Breakdown by equipment ---- */
+  var bk=p9.querySelector("#estBreakdown");
+  bk.innerHTML='<div class="card"><h3>Breakdown — حصر المعدات</h3><div id="bkRows"></div>'+
+    '<button type="button" class="btn-soft" id="bkAdd">+ إضافة معدة</button>'+
+    '<div class="grid2" style="margin-top:12px">'+
+    field("احتياطي المحول %",inp("bkReserve","25"))+
+    field("احتياطي المولد %",inp("bkGenReserve","25"))+
+    field("جهد LV",sel("bkVolts",[["380","380V"],["400","400V"]],"380"))+
+    field("عدد المحولات",inp("bkUnits","1"))+'</div>'+
+    '<label class="est-check"><input type="checkbox" id="bkN1"> تحجيم محول N-1</label>'+
+    '<p class="est-note">كل معدة: kVA من لوحة الاسم، أو kW (عمود) ÷ الكفاءة مع PF خاص بيها — والتجميع متجهي P/Q.</p></div>'+
     '<div class="card"><h3>النتيجة</h3><div class="est-res">'+
-    stat("إجمالي الكثافة","bdRPer","VA/m²")+stat("الحمل المتصل","bdRConn","kVA")+
-    stat("الطلب الأقصى","bdRKva","kVA")+stat("التيار عند 380V","bdRAmps","A")+
-    '</div><div class="est-actions"><button type="button" class="btn-soft" id="bdCsv">تنزيل CSV</button>'+
-    '<button type="button" class="btn-soft" id="bdShare">مشاركة النتيجة</button></div></div>';
-  var sysWrap=bd.querySelector("#bdSystems");
-  SYSTEMS.forEach(function(s){
+    stat("المتصل","bkRConn","kVA")+stat("الطلب P","bkRKw","kW")+
+    stat("الطلب Q","bkRKvar","kvar")+stat("الطلب الأقصى","bkRKva","kVA")+
+    stat("PF الكلي","bkRPf","")+stat("التيار","bkRAmps","A")+
+    stat("المحول المقترح","bkRTrafo","kVA")+stat("تحميل المحول","bkRLoad","")+
+    stat("المولد المقترح","bkRGen","kVA")+stat("تحميل المولد","bkRGenLoad","%")+
+    '</div><div class="est-actions"><button type="button" class="btn-soft" id="bkCsv">تنزيل CSV</button>'+
+    '<button type="button" class="btn-soft" id="bkShare">مشاركة النتيجة</button></div></div>';
+  function bkRow(name,qty,mode,value,eff,pf,demand){
+    var r=el('<div class="est-row"><div class="grid2">'+
+      field("المعدة",'<input type="text" class="bk-name" value="'+name+'">')+
+      field("العدد",'<input type="text" inputmode="decimal" class="bk-qty" value="'+qty+'">')+
+      field("القدرة مدخلة بـ",sel("",[["kw","kW"],["kva","kVA لوحة اسم"]],mode).replace('id=""','class="bk-mode"'))+
+      field("قدرة الوحدة",'<input type="text" inputmode="decimal" class="bk-val" value="'+value+'">')+
+      field("الكفاءة η (لـ kW)",'<input type="text" inputmode="decimal" class="bk-eff" value="'+eff+'">')+
+      field("PF",'<input type="text" inputmode="decimal" class="bk-pf" value="'+pf+'">')+
+      field("معامل الطلب DF",'<input type="text" inputmode="decimal" class="bk-d" value="'+demand+'">')+
+      '</div><button type="button" class="btn-soft bk-del">حذف</button></div>');
+    r.querySelector(".bk-del").addEventListener("click",function(){r.remove();calcBk();});
+    r.addEventListener("input",calcBk);r.addEventListener("change",calcBk);
+    bk.querySelector("#bkRows").appendChild(r);
+  }
+  [["إضاءة",200,"kw",0.018,1,0.95,0.9],["برايز قوى",120,"kw",0.25,1,0.85,0.5],
+   ["تكييف",40,"kva",4.2,1,0.85,0.85],["مصعد",2,"kw",11,0.9,0.85,0.7],
+   ["مضخات مياه",3,"kw",5.5,0.88,0.82,0.8],["سخانات",20,"kw",1.5,1,1,0.6]
+  ].forEach(function(r){bkRow(r[0],r[1],r[2],r[3],r[4],r[5],r[6]);});
+  var bkLast=null;
+  function calcBk(){
+    var rows=Array.prototype.map.call(bk.querySelectorAll("#bkRows .est-row"),function(r){
+      return {name:r.querySelector(".bk-name").value,qty:num(r.querySelector(".bk-qty").value),
+        mode:r.querySelector(".bk-mode").value,value:num(r.querySelector(".bk-val").value),
+        eff:num(r.querySelector(".bk-eff").value),pf:num(r.querySelector(".bk-pf").value),
+        demand:num(r.querySelector(".bk-d").value)};});
+    var res=breakdownCalc(rows,{volts:bk.querySelector("#bkVolts").value,
+      reserve:bk.querySelector("#bkReserve").value,genReserve:bk.querySelector("#bkGenReserve").value,
+      units:bk.querySelector("#bkUnits").value,nMinus1:bk.querySelector("#bkN1").checked});
+    bkLast={rows:rows,res:res};
+    bk.querySelector("#bkRConn").textContent=fmt(res.connectedKva);
+    bk.querySelector("#bkRKw").textContent=fmt(res.kw);
+    bk.querySelector("#bkRKvar").textContent=fmt(res.kvar);
+    bk.querySelector("#bkRKva").textContent=fmt(res.kva);
+    bk.querySelector("#bkRPf").textContent=fmt(res.pf,2);
+    bk.querySelector("#bkRAmps").textContent=fmt(res.amps,0)+" @"+res.volts+"V";
+    bk.querySelector("#bkRTrafo").textContent=trafoText(res);
+    bk.querySelector("#bkRLoad").textContent=loadingText(res);
+    bk.querySelector("#bkRGen").textContent=res.gen?fmt(res.gen,0):"أكبر من 2000";
+    bk.querySelector("#bkRGenLoad").textContent=res.genLoading!=null?fmt(res.genLoading,0):"—";
+  }
+  bk.querySelector("#bkAdd").addEventListener("click",function(){bkRow("معدة جديدة",1,"kw",10,0.9,0.85,0.8);calcBk();});
+  bk.addEventListener("input",calcBk);bk.addEventListener("change",calcBk);
+  bk.querySelector("#bkCsv").addEventListener("click",function(){
+    if(!bkLast)return;
+    var rows=[["Load Estimation - Breakdown"],["المعدة","العدد","الوحدة","القدرة","الكفاءة","PF","DF"]];
+    bkLast.rows.forEach(function(r){rows.push([r.name,r.qty,r.mode,r.value,r.eff,r.pf,r.demand]);});
+    rows.push(["الطلب الأقصى kVA",bkLast.res.kva.toFixed(1)],["kW",bkLast.res.kw.toFixed(1)],
+      ["المحول kVA",trafoText(bkLast.res)],["المولد kVA",bkLast.res.gen||""]);
+    downloadCsv("load-estimation-breakdown.csv",rows);});
+  bk.querySelector("#bkShare").addEventListener("click",function(){
+    if(bkLast)shareText("تقدير أحمال Breakdown: طلب أقصى "+fmt(bkLast.res.kva)+" kVA ("+
+      fmt(bkLast.res.kw)+" kW)، محول "+trafoText(bkLast.res)+" kVA، مولد "+
+      (bkLast.res.gen||"—")+" kVA — Eduneers Tools");});
+  calcBk();
+
+  /* ---- Systems ---- */
+  var sy=p9.querySelector("#estSystems");
+  sy.innerHTML='<div class="card"><h3>Systems — كثافة كل نظام VA/m²</h3>'+
+    '<div class="grid2">'+
+    field("طبيعة المبنى (Preset الأنظمة)",sel("syType",typeOpts(),"office"))+
+    field("الأدوار",sel("syMode",[["same","نفس النوع كل الأدوار"],["diff","أدوار مختلفة الأنواع"]],"same"))+
+    field("احتياطي المحول %",inp("syReserve","25"))+
+    field("جهد LV",sel("syVolts",[["380","380V"],["400","400V"]],"380"))+
+    '</div><div id="sySame"><div class="grid2">'+
+    field("مساحة الدور m²",inp("syArea","500"))+field("عدد الأدوار",inp("syFloors","5"))+'</div></div>'+
+    '<div id="syDiff" hidden><div id="syRows"></div>'+
+    '<button type="button" class="btn-soft" id="syAdd">+ إضافة دور</button>'+
+    '<p class="est-note">كل دور بنوعه ومساحته، وكثافات الأنظمة بتتوزن بنسبة كثافة ACUD لنوع الدور إلى نوع المبنى الأساسي.</p></div>'+
+    '<div id="sySystems"></div>'+
+    '<p class="est-warn">كثافات الأنظمة استرشادية حسب النشاط وقابلة للتعديل — الاعتماد الرسمي من شركة التوزيع / العاصمة.</p></div>'+
+    '<div class="card"><h3>النتيجة</h3><div class="est-res">'+
+    stat("إجمالي الكثافة","syRPer","VA/m²")+stat("الحمل المتصل","syRConn","kVA")+
+    stat("الطلب الأقصى","syRKva","kVA")+stat("التيار","syRAmps","A")+
+    stat("المحول المقترح","syRTrafo","kVA")+stat("تحميل المحول","syRLoad","")+
+    '</div><div class="est-actions"><button type="button" class="btn-soft" id="syCsv">تنزيل CSV</button>'+
+    '<button type="button" class="btn-soft" id="syShare">مشاركة النتيجة</button></div></div>';
+  var sysWrap=sy.querySelector("#sySystems");
+  SYSTEMS.forEach(function(s,i){
     sysWrap.appendChild(el('<div class="est-row"><div class="grid2">'+
-      field(s[1]+" VA/m²",'<input type="text" inputmode="decimal" class="bd-va" data-name="'+s[1]+'" value="'+s[2]+'">')+
-      field("معامل طلب "+s[1],'<input type="text" inputmode="decimal" class="bd-d" value="0.85">')+
+      field(s[1]+" VA/m²",'<input type="text" inputmode="decimal" class="sy-va" data-name="'+s[1]+'" value="'+SYS_PRESETS.office[i]+'">')+
+      field("معامل طلب "+s[1],'<input type="text" inputmode="decimal" class="sy-d" value="0.85">')+
       '</div></div>'));
   });
-  function bdRow(name,type,area){
+  function syRow(name,type,area){
     var r=el('<div class="est-row"><div class="grid2">'+
-      field("الدور",'<input type="text" class="bd-name" value="'+name+'">')+
-      field("نوعه",sel("",typeOpts(),type).replace('id=""','class="bd-type"'))+
-      field("المساحة m²",'<input type="text" inputmode="decimal" class="bd-area" value="'+area+'">')+
-      '</div><button type="button" class="btn-soft bd-del">حذف الدور</button></div>');
-    r.querySelector(".bd-del").addEventListener("click",function(){r.remove();calcBd();});
-    r.addEventListener("input",calcBd);r.addEventListener("change",calcBd);
-    bd.querySelector("#bdRows").appendChild(r);
+      field("الدور",'<input type="text" class="sy-name" value="'+name+'">')+
+      field("نوعه",sel("",typeOpts(),type).replace('id=""','class="sy-type"'))+
+      field("المساحة m²",'<input type="text" inputmode="decimal" class="sy-area" value="'+area+'">')+
+      '</div><button type="button" class="btn-soft sy-del">حذف الدور</button></div>');
+    r.querySelector(".sy-del").addEventListener("click",function(){r.remove();calcSy();});
+    r.addEventListener("input",calcSy);r.addEventListener("change",calcSy);
+    sy.querySelector("#syRows").appendChild(r);
   }
-  bdRow("أرضي تجاري","commercial",500);bdRow("أدوار إدارية","office",2000);
-  var bdLast=null;
-  function calcBd(){
-    var mode=bd.querySelector("#bdMode").value;
-    bd.querySelector("#bdSame").hidden=mode!=="same";
-    bd.querySelector("#bdDiff").hidden=mode!=="diff";
-    var systems=Array.prototype.map.call(bd.querySelectorAll("#bdSystems .est-row"),function(r){
-      return {name:r.querySelector(".bd-va").getAttribute("data-name"),
-        va:num(r.querySelector(".bd-va").value),demand:num(r.querySelector(".bd-d").value)};});
-    var area=num(bd.querySelector("#bdArea").value)*num(bd.querySelector("#bdFloors").value);
+  syRow("أرضي تجاري","commercial",500);syRow("أدوار إدارية","office",2000);
+  var syLast=null;
+  function calcSy(){
+    var mode=sy.querySelector("#syMode").value;
+    sy.querySelector("#sySame").hidden=mode!=="same";
+    sy.querySelector("#syDiff").hidden=mode!=="diff";
+    var systems=Array.prototype.map.call(sy.querySelectorAll("#sySystems .est-row"),function(r){
+      return {name:r.querySelector(".sy-va").getAttribute("data-name"),
+        va:num(r.querySelector(".sy-va").value),demand:num(r.querySelector(".sy-d").value)};});
+    var area=num(sy.querySelector("#syArea").value)*num(sy.querySelector("#syFloors").value);
     var floors=null;
     if(mode==="diff"){
-      var base=DENSITY[bd.querySelector("#bdType").value];
-      floors=Array.prototype.map.call(bd.querySelectorAll("#bdRows .est-row"),function(r){
-        return {name:r.querySelector(".bd-name").value,type:r.querySelector(".bd-type").value,
-          area:num(r.querySelector(".bd-area").value),
-          factor:DENSITY[r.querySelector(".bd-type").value]/base};});
+      var base=ACUD[sy.querySelector("#syType").value]||100;
+      floors=Array.prototype.map.call(sy.querySelectorAll("#syRows .est-row"),function(r){
+        return {name:r.querySelector(".sy-name").value,type:r.querySelector(".sy-type").value,
+          area:num(r.querySelector(".sy-area").value),
+          factor:(ACUD[r.querySelector(".sy-type").value]||100)/base};});
     }
-    var res=breakdownCalc(systems,area,floors);
-    bdLast={systems:systems,floors:floors,res:res};
-    bd.querySelector("#bdRPer").textContent=fmt(res.perM2,0);
-    bd.querySelector("#bdRConn").textContent=fmt(res.connectedKva);
-    bd.querySelector("#bdRKva").textContent=fmt(res.kva);
-    bd.querySelector("#bdRAmps").textContent=fmt(res.amps,0);
+    var res=systemsCalc(systems,area,floors,{volts:sy.querySelector("#syVolts").value,
+      reserve:sy.querySelector("#syReserve").value,units:1});
+    syLast={systems:systems,floors:floors,res:res};
+    sy.querySelector("#syRPer").textContent=fmt(res.perM2,0);
+    sy.querySelector("#syRConn").textContent=fmt(res.connectedKva);
+    sy.querySelector("#syRKva").textContent=fmt(res.kva);
+    sy.querySelector("#syRAmps").textContent=fmt(res.amps,0)+" @"+res.volts+"V";
+    sy.querySelector("#syRTrafo").textContent=trafoText(res);
+    sy.querySelector("#syRLoad").textContent=loadingText(res);
   }
-  bd.querySelector("#bdAdd").addEventListener("click",function(){bdRow("دور جديد","office",500);calcBd();});
-  bd.addEventListener("input",calcBd);bd.addEventListener("change",calcBd);
-  bd.querySelector("#bdCsv").addEventListener("click",function(){
-    if(!bdLast)return;
-    var rows=[["Load Estimation - Breakdown"],["النظام","VA/m2","معامل الطلب"]];
-    bdLast.systems.forEach(function(s){rows.push([s.name,s.va,s.demand]);});
-    rows.push(["الطلب الأقصى kVA",bdLast.res.kva.toFixed(1)],["التيار A",bdLast.res.amps.toFixed(0)]);
-    downloadCsv("load-estimation-breakdown.csv",rows);});
-  bd.querySelector("#bdShare").addEventListener("click",function(){
-    if(bdLast)shareText("تقدير أحمال Breakdown: كثافة "+fmt(bdLast.res.perM2,0)+
-      " VA/m²، طلب أقصى "+fmt(bdLast.res.kva)+" kVA، تيار "+fmt(bdLast.res.amps,0)+" A — Eduneers Tools");});
-  calcBd();
+  sy.querySelector("#syType").addEventListener("change",function(e){
+    var preset=SYS_PRESETS[e.target.value]||SYS_PRESETS.office;
+    sy.querySelectorAll("#sySystems .sy-va").forEach(function(input,i){input.value=preset[i];});
+    calcSy();
+  });
+  sy.querySelector("#syAdd").addEventListener("click",function(){syRow("دور جديد","office",500);calcSy();});
+  sy.addEventListener("input",calcSy);sy.addEventListener("change",calcSy);
+  sy.querySelector("#syCsv").addEventListener("click",function(){
+    if(!syLast)return;
+    var rows=[["Load Estimation - Systems"],["النظام","VA/m2","معامل الطلب"]];
+    syLast.systems.forEach(function(s){rows.push([s.name,s.va,s.demand]);});
+    rows.push(["الطلب الأقصى kVA",syLast.res.kva.toFixed(1)],["التيار A",syLast.res.amps.toFixed(0)]);
+    downloadCsv("load-estimation-systems.csv",rows);});
+  sy.querySelector("#syShare").addEventListener("click",function(){
+    if(syLast)shareText("تقدير أحمال Systems: كثافة "+fmt(syLast.res.perM2,0)+
+      " VA/m²، طلب أقصى "+fmt(syLast.res.kva)+" kVA، تيار "+fmt(syLast.res.amps,0)+" A — Eduneers Tools");});
+  calcSy();
 
   p9.querySelectorAll(".est-method").forEach(function(b){
     b.addEventListener("click",function(){
       p9.querySelectorAll(".est-method").forEach(function(x){x.classList.toggle("on",x===b);});
       var m=b.getAttribute("data-m");
-      ov.hidden=m!=="overall";ex.hidden=m!=="exact";bd.hidden=m!=="breakdown";
+      ov.hidden=m!=="overall";ex.hidden=m!=="exact";
+      bk.hidden=m!=="breakdown";sy.hidden=m!=="systems";
       window.scrollTo(0,0);
     });
   });
@@ -6900,16 +7405,18 @@ function build(){
   /* ================= t10 Cost Estimation ================= */
   var p10=el('<section class="panel" id="panel-t10" role="tabpanel" aria-labelledby="tab-t10">'+
     '<div class="panel-head"><h2>تقدير التكلفة Cost Estimation</h2>'+
-    '<p>تكلفة الأنظمة الكهربائية بالمتر المسطح EGP/m² حسب المساحة ونوع المبنى ومستوى التشطيب. الأسعار الافتراضية استرشادية لسوق مصر ديسمبر 2026 وقابلة للتعديل يدوياً بالكامل.</p></div>'+
+    '<p>تكلفة الأنظمة الكهربائية بالمتر المسطح EGP/m² حسب المساحة ونوع المبنى (بمعامل موثق تحت) ومستوى التشطيب. الأسعار الافتراضية استرشادية لسوق مصر ديسمبر 2026 وقابلة للتعديل يدوياً بالكامل.</p></div>'+
     '<div class="card"><h3>بيانات المبنى</h3><div class="grid2">'+
     field("طبيعة المبنى",sel("coType",typeOpts(),"office"))+
     field("مستوى التشطيب",sel("coQuality",[["1","اقتصادي"],["1.25","متوسط"],["1.6","فاخر"]],"1.25"))+
     field("مساحة الدور m²",inp("coArea","500"))+
     field("عدد الأدوار",inp("coFloors","5"))+
     field("احتياطي Contingency %",inp("coCont","10"))+'</div>'+
+    '<p class="est-note" id="coCoefNote"></p>'+
+    '<label class="est-check"><input type="checkbox" id="coEpc"> إضافة EPC ‏8% (هندسة وتوريد وإنشاء)</label>'+
     '<label class="est-check"><input type="checkbox" id="coVat" checked> إضافة ضريبة القيمة المضافة 14%</label></div>'+
     '<div class="card"><h3>الأنظمة — EGP/m²</h3><div id="coRows"></div>'+
-    '<p class="est-warn">أسعار استرشادية ديسمبر 2026 — عدّلها حسب عروض الأسعار الفعلية قبل أي تعاقد.</p></div>'+
+    '<p class="est-warn">أسعار استرشادية ديسمبر 2026 — عدّلها حسب عروض الأسعار الفعلية قبل أي تعاقد. مستوى التشطيب بيضرب أنظمة التشطيب بس، مش المولد والمحول.</p></div>'+
     '<div class="card"><h3>النتيجة</h3><table class="est-table" id="coTable"></table>'+
     '<div class="est-res" style="margin-top:14px">'+
     stat("الإجمالي","coTotal","EGP")+stat("تكلفة المتر","coPer","EGP/m²")+'</div>'+
@@ -6919,23 +7426,30 @@ function build(){
   var coWrap=p10.querySelector("#coRows");
   COSTS.forEach(function(c){
     coWrap.appendChild(el('<div class="est-row"><label class="est-check">'+
-      '<input type="checkbox" class="co-on" data-name="'+c[1]+'"'+(c[3]?" checked":"")+'> '+c[1]+'</label>'+
+      '<input type="checkbox" class="co-on" data-name="'+c[1]+'" data-finish="'+c[4]+'"'+(c[3]?" checked":"")+'> '+c[1]+'</label>'+
       field("السعر EGP/m²",'<input type="text" inputmode="decimal" class="co-rate" value="'+c[2]+'">')+'</div>'));
   });
   var coLast=null;
   function calcCo(){
     var area=num(p10.querySelector("#coArea").value)*num(p10.querySelector("#coFloors").value);
+    var type=p10.querySelector("#coType").value,coef=COST_COEF[type]||1;
+    p10.querySelector("#coCoefNote").textContent=
+      "معامل نوع المبنى ("+TYPES[type]+") = ×"+coef.toFixed(2)+
+      " — معاملات موثقة: سكني 0.90، إداري 1.00، مول 1.10، فندق 1.20، مستشفى 1.35، عيادة 1.25، بنك 1.15، مدرسة 0.95، مصنع 0.85، بدروم 0.60 (استرشادية).";
     var rows=Array.prototype.map.call(p10.querySelectorAll("#coRows .est-row"),function(r){
       return {name:r.querySelector(".co-on").getAttribute("data-name"),
+        finish:r.querySelector(".co-on").getAttribute("data-finish")==="1",
         on:r.querySelector(".co-on").checked,rate:num(r.querySelector(".co-rate").value)};});
     var res=costCalc(rows,area,num(p10.querySelector("#coQuality").value),
-      p10.querySelector("#coCont").value,p10.querySelector("#coVat").checked);
+      p10.querySelector("#coCont").value,p10.querySelector("#coVat").checked,
+      {coef:coef,epcOn:p10.querySelector("#coEpc").checked});
     coLast={area:area,res:res};
     var html=res.lines.map(function(l){
-      return "<tr><td>"+l.name+"<br><span class='est-note'>"+fmt(l.rate,0)+" EGP/m²</span></td><td>"+
+      return "<tr><td>"+l.name+"<br><span class='est-note'>"+fmt(l.rate,0)+" EGP/m² × معامل مبنى "+coef.toFixed(2)+"</span></td><td>"+
         fmt(l.total,0)+" EGP</td></tr>";}).join("");
     html+="<tr><td>المجموع قبل الاحتياطي والضريبة</td><td>"+fmt(res.sub,0)+" EGP</td></tr>"+
       "<tr><td>احتياطي</td><td>"+fmt(res.cont,0)+" EGP</td></tr>"+
+      (res.epc?"<tr><td>EPC ‏8%</td><td>"+fmt(res.epc,0)+" EGP</td></tr>":"")+
       (res.vat?"<tr><td>ضريبة قيمة مضافة 14%</td><td>"+fmt(res.vat,0)+" EGP</td></tr>":"");
     p10.querySelector("#coTable").innerHTML=html;
     p10.querySelector("#coTotal").textContent=fmt(res.total,0);
@@ -6944,9 +7458,11 @@ function build(){
   p10.addEventListener("input",calcCo);p10.addEventListener("change",calcCo);
   p10.querySelector("#coCsv").addEventListener("click",function(){
     if(!coLast)return;
-    var rows=[["Cost Estimation"],["المساحة الكلية m2",coLast.area],["النظام","EGP/m2","الإجمالي EGP"]];
+    var rows=[["Cost Estimation"],["المساحة الكلية m2",coLast.area],
+      ["معامل نوع المبنى",coLast.res.coef],["النظام","EGP/m2","الإجمالي EGP"]];
     coLast.res.lines.forEach(function(l){rows.push([l.name,l.rate,Math.round(l.total)]);});
-    rows.push(["احتياطي",Math.round(coLast.res.cont)],["ضريبة",Math.round(coLast.res.vat)],
+    rows.push(["احتياطي",Math.round(coLast.res.cont)],["EPC 8%",Math.round(coLast.res.epc)],
+      ["ضريبة",Math.round(coLast.res.vat)],
       ["الإجمالي EGP",Math.round(coLast.res.total)],["EGP/m2",Math.round(coLast.res.perM2)]);
     downloadCsv("cost-estimation.csv",rows);});
   p10.querySelector("#coShare").addEventListener("click",function(){
@@ -6959,7 +7475,7 @@ else build();
 })();
 </script>
 
-<!-- eduneers-rooms-rack-layer v1 (1.4.1): Room clearances
+<!-- eduneers-rooms-rack-layer v2 (1.6.0): Room clearances
      (Transformer / Generator / Electrical / UPS-Battery) + Low Current
      rack sizing in U and cm. Injected before mobile-layer as t11/t12.
      Clearance/ventilation defaults are INDICATIVE practice values,
@@ -6979,25 +7495,35 @@ function ceilDiv(a,b){return b>0?Math.ceil(a/b):0;}
 
 /* ---------- room presets (indicative equipment footprints) ---------- */
 var ROOM_TYPES={
-  trafoOil:{n:"غرفة محولات Transformer",front:1.2,back:0.8,side:1.0,top:1.0,between:1.5,doorW:2.0,doorH:2.6,heatPct:1.1},
-  trafoDry:{n:"غرفة محول جاف Dry",front:1.2,back:0.8,side:0.8,top:0.8,between:1.2,doorW:1.8,doorH:2.4,heatPct:1.4},
-  gen:{n:"غرفة مولدات Generator",front:1.5,back:1.0,side:1.2,top:1.2,between:1.5,doorW:2.2,doorH:2.8,heatPct:0},
+  /* trafoOil clearances per ACUD room drawing: 1.0 m three sides,
+     1.8 m on the MV cable-box side (front here) */
+  trafoOil:{n:"غرفة محولات Transformer",front:1.8,back:1.0,side:1.0,top:1.0,between:1.5,doorW:2.0,doorH:2.6,heatPct:1.1},
+  trafoDry:{n:"غرفة محول جاف Dry",front:1.5,back:0.8,side:0.8,top:0.8,between:1.2,doorW:1.8,doorH:2.4,heatPct:1.4},
+  /* generator: 1 m sides, 2 m above (book) */
+  gen:{n:"غرفة مولدات Generator",front:1.5,back:1.0,side:1.0,top:2.0,between:1.5,doorW:2.2,doorH:2.8,heatPct:0},
   elec:{n:"غرفة كهرباء / لوحات MDB",front:1.2,back:0.6,side:0.8,top:0.8,between:0.2,doorW:1.2,doorH:2.4,heatPct:0.4},
+  rmu:{n:"غرفة RMU / MVSG",front:1.5,back:0.2,side:0.8,top:0.8,between:0.1,doorW:1.2,doorH:2.4,heatPct:0.2},
   ups:{n:"غرفة UPS وبطاريات",front:1.2,back:0.8,side:0.8,top:0.8,between:0.6,doorW:1.2,doorH:2.4,heatPct:6}
 };
 function equipPreset(type,kva){
   kva=num(kva);
-  function interp(pts){ /* pts: [kva,L,W,H] */
-    if(kva<=pts[0][0])return pts[0].slice(1);
+  function interp(pts){ /* pts: [kva,L,W,H]; cube-root extrapolation
+       beyond the table instead of freezing at the largest point */
+    if(kva<=pts[0][0]){
+      var f0=Math.max(0.6,Math.cbrt(kva/pts[0][0]||1));
+      return pts[0].slice(1).map(function(v){return v*f0;});
+    }
     for(var i=1;i<pts.length;i++){if(kva<=pts[i][0]){
       var a=pts[i-1],b=pts[i],t=(kva-a[0])/(b[0]-a[0]);
       return [1,2,3].map(function(j){return a[j]+(b[j]-a[j])*t;});}}
-    return pts[pts.length-1].slice(1);
+    var last=pts[pts.length-1],f=Math.cbrt(kva/last[0]);
+    return last.slice(1).map(function(v){return v*f;});
   }
   if(type==="trafoOil")return interp([[250,1.6,1.0,1.6],[500,1.9,1.1,1.7],[1000,2.3,1.3,1.9],[1600,2.7,1.5,2.1],[2500,3.2,1.8,2.4]]);
   if(type==="trafoDry")return interp([[250,1.4,0.9,1.7],[500,1.7,1.0,1.9],[1000,2.0,1.2,2.1],[1600,2.4,1.4,2.3],[2500,2.9,1.6,2.5]]);
   if(type==="gen")return interp([[60,1.9,0.9,1.4],[100,2.2,1.0,1.5],[250,3.0,1.3,1.8],[500,3.8,1.5,2.0],[1000,5.2,1.9,2.3],[2000,7.0,2.5,2.8]]);
   if(type==="ups")return interp([[10,0.6,0.8,1.6],[40,0.9,0.9,1.9],[100,1.4,1.0,2.0],[200,2.0,1.0,2.0],[400,3.0,1.0,2.0]]);
+  if(type==="rmu")return interp([[630,1.8,0.9,1.8],[1250,2.4,0.9,1.8],[2500,3.2,1.0,1.9]]);
   return [3.2,0.6,2.2]; /* elec: lineup length editable */
 }
 function roomCalc(o){
@@ -7012,17 +7538,37 @@ function roomCalc(o){
   var dT=Math.max(3,num(o.dT)||10);
   var airflow=heatKw*3600/(1.2*1.005*dT); /* m3/h */
   var louver=airflow/(3600*2.5); /* m2 at 2.5 m/s face velocity */
+  /* oil pit: must cover the transformer footprint and contain the
+     oil volume of the largest unit (oilVolL editable, indicative) */
+  var oilVolL=num(o.oilVolL)>0?num(o.oilVolL):(200+0.65*num(o.kva));
+  var pitVol=o.oilPit?num(o.pitL)*num(o.pitW)*num(o.pitD):0;
+  var pitReqVol=oilVolL/1000;
+  var trenchVol=roomL*num(o.trenchW)*num(o.trenchD);
   var warnings=[];
   if(num(o.doorW)<W+0.2)warnings.push("عرض الباب أقل من عرض المعدة + 20 سم — دخول المعدة هيبقى صعب");
   if(num(o.doorH)<H+0.1)warnings.push("ارتفاع الباب أقل من ارتفاع المعدة");
   if(front<1.0)warnings.push("الخلوص الأمامي أقل من 1.0 م — راجع اشتراطات الصيانة والهروب");
   if(o.type==="trafoOil"&&!o.oilPit)warnings.push("محول زيتي من غير حفرة زيت Oil Pit — مطلوبة عادة لاحتواء تسرب الزيت");
-  if(o.type==="gen"&&num(o.doorW)<1.8)warnings.push("غرفة مولد: باب واسع أو بابين لدخول المولد وخزان الوقود");
+  if(o.type==="trafoOil"&&o.oilPit){
+    if(num(o.pitL)<L||num(o.pitW)<W)
+      warnings.push("حفرة الزيت أصغر من بصمة المحول ("+fmt(L,1)+"×"+fmt(W,1)+" م) — كبّرها لتغطي المعدة");
+    if(pitVol<pitReqVol)
+      warnings.push("حجم حفرة الزيت "+fmt(pitVol,2)+" م³ أقل من حجم زيت أكبر محول ≈"+fmt(pitReqVol,2)+" م³ ("+fmt(oilVolL,0)+" لتر) — زوّد العمق أو المساحة");
+  }
+  if(o.type==="gen"){
+    if(num(o.doorW)<1.8)warnings.push("غرفة مولد: باب واسع أو بابين لدخول المولد وخزان الوقود");
+    if(top<2.0)warnings.push("الخلوص العلوي فوق المولد أقل من 2 م — راجع اشتراطات التهوية والصيانة");
+    if(louver>4)warnings.push("فتحة تهوية كبيرة ("+fmt(louver,1)+" م² لكل جهة) — غالبًا الرادياتير محتاج قناة هواء (Duct) بدل لوفر حر، وحافظ على حرارة الغرفة أقل من 40°C");
+  }
+  if(o.type==="rmu")warnings.push("RMU: خلوص أمامي لتشغيل ومناورة المفاتيح، وراجع متطلبات شركة التوزيع لغرفة MVSG وبابها الخارجي");
+  if(num(o.trenchD)>0&&num(o.trenchD)<0.6)warnings.push("عمق خندق الكابلات أقل من 0.6 م — راجع نصف قطر انحناء الكابلات وعددها");
+  if(num(o.trenchW)>front)warnings.push("عرض خندق الكابلات أكبر من الخلوص الأمامي — مفيش ممر صيانة قدام المعدة");
   if(o.type==="ups")warnings.push("بطاريات: تهوية لإخراج الهيدروجين + حرارة ثابتة، وراجع نوع البطارية");
-  if(roomH<3&&o.type!=="elec")warnings.push("ارتفاع الغرفة أقل من 3 م — راجع التهوية ورفع المعدات");
+  if(roomH<3&&o.type!=="elec"&&o.type!=="rmu")warnings.push("ارتفاع الغرفة أقل من 3 م — راجع التهوية ورفع المعدات");
   return {qty:qty,roomL:roomL,roomW:roomW,roomH:roomH,area:roomL*roomW,volume:roomL*roomW*roomH,
-    heatKw:heatKw,airflow:airflow,louver:louver,warnings:warnings,
-    oilPitVol:o.oilPit?num(o.pitL)*num(o.pitW)*num(o.pitD):0};
+    heatKw:heatKw,airflow:airflow,louver:louver,louverEach:louver,louverTotal:2*louver,
+    warnings:warnings,oilPitVol:pitVol,oilVolL:oilVolL,pitReqVol:pitReqVol,
+    trenchVol:trenchVol};
 }
 
 /* ---------- low current rack ---------- */
@@ -7033,8 +7579,10 @@ function rackCalc(o){
   var panelPorts=Math.max(1,Math.round(num(o.panelPorts))||24);
   var items=[];
   function add(name,qty,uEach,watts){if(qty>0)items.push({name:name,qty:qty,uEach:uEach,u:qty*uEach,watts:(watts||0)*qty});}
-  var dataSw=ceilDiv(data,ports),camSw=o.sharedSwitch?0:ceilDiv(cam,ports);
-  if(o.sharedSwitch)dataSw=ceilDiv(data+cam,ports);
+  /* IP phones need switch ports too, not just patch-panel ports */
+  var phonePorts=o.ipPhone===false?0:phone;
+  var dataSw=ceilDiv(data+phonePorts,ports),camSw=o.sharedSwitch?0:ceilDiv(cam,ports);
+  if(o.sharedSwitch)dataSw=ceilDiv(data+phonePorts+cam,ports);
   add(o.poe?"سويتش داتا PoE":"سويتش داتا",dataSw,1,45);
   add("سويتش كاميرات PoE",camSw,1,60);
   var patch=ceilDiv(data+phone,panelPorts);
@@ -7051,8 +7599,24 @@ function rackCalc(o){
   add("رف Shelf",Math.round(num(o.shelves)),1,0);
   add("وحدة مراوح Fan Tray",Math.round(num(o.fans)),1,15);
   add("بلانك / فراغات تهوية",Math.round(num(o.blanks)),1,0);
+  /* ELV systems (book ch.15) */
+  add("لوحة إنذار حريق FACP",Math.round(num(o.facp)),2,40);
+  add("تحكم دخول ACS",Math.round(num(o.acs)),1,30);
+  add("إذاعة داخلية PA",Math.round(num(o.pa)),2,120);
+  add("استدعاء ممرضات Nurse Call",Math.round(num(o.nurse)),2,60);
+  add("ساعة رئيسية Master Clock",Math.round(num(o.clock)),1,20);
   var totalU=items.reduce(function(a,i){return a+i.u;},0);
-  var watts=items.reduce(function(a,i){return a+i.watts;},0)+cam*num(o.camWatts||12);
+  var equipWatts=items.reduce(function(a,i){return a+i.watts;},0);
+  /* camera/phone PoE power is dissipated at the device, NOT rack heat;
+     it still loads the UPS and the PoE budget */
+  var poeWatts=cam*num(o.camWatts||12)+(o.ipPhone===false?0:phone*num(o.phoneWatts==null?7:o.phoneWatts));
+  var watts=equipWatts+poeWatts;
+  var upsEff=num(o.upsEff)>0?num(o.upsEff):92;
+  var upsLoss=watts*(100-upsEff)/upsEff;
+  var rackHeatW=equipWatts+upsLoss;
+  var poeSwitches=o.poe?(dataSw+camSw):0;
+  var poeBudget=poeSwitches*(num(o.poeBudgetPerSwitch)||370);
+  var poeOk=!o.poe||poeWatts<=poeBudget;
   var sparePct=num(o.sparePct);
   var need=totalU*(1+sparePct/100),rackU=null;
   for(var i=0;i<RACK_SIZES.length;i++){if(RACK_SIZES[i]>=need){rackU=RACK_SIZES[i];break;}}
@@ -7062,7 +7626,10 @@ function rackCalc(o){
     spareActual:rackU>0?(rackU-totalU)/rackU*100:0,
     heightCm:rackU*4.45+frameCm,usableCm:rackU*4.45,
     widthCm:num(o.widthCm)||60,depthCm:num(o.depthCm)||60,
-    watts:watts,heatBtu:watts*3.412,dataSw:dataSw,camSw:camSw,patch:patch,nvr:nvr};
+    watts:watts,equipWatts:equipWatts,poeWatts:poeWatts,upsLoss:upsLoss,
+    rackHeatW:rackHeatW,heatBtu:rackHeatW*3.412,
+    poeBudget:poeBudget,poeOk:poeOk,poeSwitches:poeSwitches,
+    dataSw:dataSw,camSw:camSw,patch:patch,nvr:nvr};
 }
 window.__roomsRackCalc={roomCalc:roomCalc,rackCalc:rackCalc,equipPreset:equipPreset,
   ROOM_TYPES:ROOM_TYPES,RACK_SIZES:RACK_SIZES};
@@ -7110,21 +7677,24 @@ function build(){
     field("ارتفاع المعدة m",inp("rmH","1.9"))+'</div>'+
     '<button type="button" class="btn-soft" id="rmPreset">هات مقاس تقريبي من القدرة</button>'+
     '<details style="margin-top:12px"><summary>إظهار الخلوصات والباب والتهوية</summary><div class="grid2" style="margin-top:12px">'+
-    field("خلوص أمامي m",inp("rmFront","1.2"))+field("خلوص خلفي m",inp("rmBack","0.8"))+
+    field("خلوص أمامي m (جهة MV)",inp("rmFront","1.8"))+field("خلوص خلفي m",inp("rmBack","1.0"))+
     field("خلوص جانبي m",inp("rmSide","1.0"))+field("خلوص علوي m",inp("rmTop","1.0"))+
     field("بين المعدات m",inp("rmBetween","1.5"))+
     field("فرق حرارة التهوية ΔT °C",inp("rmDT","10"))+
     field("عرض الباب m",inp("rmDoorW","2.0"))+field("ارتفاع الباب m",inp("rmDoorH","2.6"))+
     field("عرض خندق الكابلات m",inp("rmTrenchW","0.6"))+field("عمق الخندق m",inp("rmTrenchD","0.8"))+
     '</div><label class="est-check"><input type="checkbox" id="rmOil" checked> حفرة زيت Oil Pit</label>'+
-    '<div class="grid2">'+field("طول الحفرة m",inp("rmPitL","2.6"))+field("عرض الحفرة m",inp("rmPitW","1.8"))+
-    field("عمق الحفرة m",inp("rmPitD","0.5"))+'</div></details>'+
+    '<div class="grid2">'+field("طول الحفرة m",inp("rmPitL","2.9"))+field("عرض الحفرة m",inp("rmPitW","1.9"))+
+    field("عمق الحفرة m",inp("rmPitD","0.5"))+
+    field("حجم زيت أكبر محول لتر",inp("rmOilVol","850"))+'</div></details>'+
     '<p class="est-warn">الأبعاد والخلوصات استرشادية — الاعتماد النهائي من شركة التوزيع / العاصمة الإدارية / المصنع قبل التنفيذ.</p></div>'+
     '<div class="card"><h3>أبعاد الغرفة المطلوبة</h3><div class="est-res">'+
     stat("الطول","rmRL","m")+stat("العرض","rmRW","m")+
     stat("الارتفاع","rmRH","m")+stat("المساحة","rmRArea","m²")+
-    stat("تدفق هواء التهوية","rmRAir","m³/h")+stat("فتحات التهوية Louver","rmRLouver","m²")+
+    stat("تدفق هواء التهوية","rmRAir","m³/h")+stat("لوفر دخول (واحد)","rmRLouver","m²")+
+    stat("لوفر خروج (واحد)","rmRLouverOut","m²")+stat("إجمالي اللوفر","rmRLouverTot","m²")+
     stat("حرارة مرفوضة","rmRHeat","kW")+stat("حجم حفرة الزيت","rmRPit","m³")+
+    stat("حجم خندق الكابلات","rmRTrench","m³")+
     '</div><div id="rmSvg" style="margin-top:14px"></div><div id="rmWarn"></div>'+
     '<div class="est-actions"><button type="button" class="btn-soft" id="rmCsv">تنزيل CSV</button>'+
     '<button type="button" class="btn-soft" id="rmShare">مشاركة النتيجة</button></div></div></section>');
@@ -7137,6 +7707,10 @@ function build(){
     q11("rmTop").value=t.top;q11("rmBetween").value=t.between;
     q11("rmDoorW").value=t.doorW;q11("rmDoorH").value=t.doorH;
     q11("rmOil").checked=type==="trafoOil";
+    /* oil pit follows the equipment footprint + margin; oil volume
+       indicative from rating — both editable */
+    q11("rmPitL").value=fmt(d[0]+0.6,2);q11("rmPitW").value=fmt(d[1]+0.6,2);
+    q11("rmOilVol").value=Math.round(200+0.65*num(q11("rmKva").value));
     calcRoom();
   }
   var rmLast=null;
@@ -7151,7 +7725,7 @@ function build(){
     /* cable trench along front */
     var trH=Math.max(8,num(o.trenchW)*s);
     parts.push('<rect x="'+x0+'" y="'+(y0+rh-trH)+'" width="'+rw+'" height="'+trH+'" fill="rgba(245,185,66,.18)" stroke="#f5b942" stroke-dasharray="5 4"/>');
-    parts.push('<text x="'+(x0+rw/2)+'" y="'+(y0+rh-4)+'" fill="#f5b942" font-size="13" text-anchor="middle">خندق كابلات</text>');
+    parts.push('<text x="'+(x0+rw/2)+'" y="'+(y0+rh-4)+'" fill="#f5b942" font-size="13" text-anchor="middle">خندق كابلات عمق '+fmt(num(o.trenchD),1)+' م</text>');
     for(var i=0;i<r.qty;i++){
       var x=ex+i*(eqL+num(o.between)*s);
       parts.push('<rect x="'+x+'" y="'+ey+'" width="'+eqL+'" height="'+eqW+'" rx="6" fill="#24344d" stroke="#7db4ff" stroke-width="2"/>');
@@ -7175,12 +7749,16 @@ function build(){
       top:q11("rmTop").value,between:q11("rmBetween").value,dT:q11("rmDT").value,
       doorW:q11("rmDoorW").value,doorH:q11("rmDoorH").value,
       trenchW:q11("rmTrenchW").value,trenchD:q11("rmTrenchD").value,
-      oilPit:q11("rmOil").checked,pitL:q11("rmPitL").value,pitW:q11("rmPitW").value,pitD:q11("rmPitD").value};
+      oilPit:q11("rmOil").checked,pitL:q11("rmPitL").value,pitW:q11("rmPitW").value,pitD:q11("rmPitD").value,
+      oilVolL:q11("rmOilVol").value};
     var r=roomCalc(o);rmLast={o:o,r:r};
     q11("rmRL").textContent=fmt(r.roomL,2);q11("rmRW").textContent=fmt(r.roomW,2);
     q11("rmRH").textContent=fmt(r.roomH,2);q11("rmRArea").textContent=fmt(r.area,1);
-    q11("rmRAir").textContent=fmt(r.airflow,0);q11("rmRLouver").textContent=fmt(r.louver,2);
+    q11("rmRAir").textContent=fmt(r.airflow,0);q11("rmRLouver").textContent=fmt(r.louverEach,2);
+    q11("rmRLouverOut").textContent=fmt(r.louverEach,2);
+    q11("rmRLouverTot").textContent=fmt(r.louverTotal,2);
     q11("rmRHeat").textContent=fmt(r.heatKw,1);q11("rmRPit").textContent=fmt(r.oilPitVol,2);
+    q11("rmRTrench").textContent=fmt(r.trenchVol,2);
     q11("rmSvg").innerHTML=roomSvg(o,r);
     q11("rmWarn").innerHTML=r.warnings.length?
       r.warnings.map(function(w){return '<p class="rr-warn">⚠ '+w+'</p>';}).join(""):
@@ -7195,7 +7773,9 @@ function build(){
       ["القدرة kVA",o.kva],["العدد",r.qty],["مقاس المعدة m",o.equipL+"x"+o.equipW+"x"+o.equipH],
       ["الغرفة LxWxH m",r.roomL.toFixed(2)+"x"+r.roomW.toFixed(2)+"x"+r.roomH.toFixed(2)],
       ["المساحة m2",r.area.toFixed(1)],["تهوية m3/h",Math.round(r.airflow)],
-      ["فتحات Louver m2",r.louver.toFixed(2)],["ملحوظة","قيم استرشادية - تعتمد من شركة التوزيع/العاصمة"]]);});
+      ["لوفر دخول m2",r.louverEach.toFixed(2)],["لوفر خروج m2",r.louverEach.toFixed(2)],
+      ["حجم حفرة الزيت m3",r.oilPitVol.toFixed(2)],["حجم الخندق m3",r.trenchVol.toFixed(2)],
+      ["ملحوظة","قيم استرشادية - تعتمد من شركة التوزيع/العاصمة"]]);});
   q11("rmShare").addEventListener("click",function(){
     if(rmLast)shareText(ROOM_TYPES[rmLast.o.type].n+": غرفة "+fmt(rmLast.r.roomL,2)+"×"+
       fmt(rmLast.r.roomW,2)+"×"+fmt(rmLast.r.roomH,2)+" م ("+fmt(rmLast.r.area,1)+
@@ -7207,6 +7787,7 @@ function build(){
     '<div class="panel-head"><h2>حساب راك التيار الخفيف Low Current Rack</h2>'+
     '<p>من عدد الكاميرات ونقط الداتا والتليفون: السويتشات والباتش بانل والمنظمات وNVR وUPS وكل مكونات الراك بالـ U، والمقاس المناسب والارتفاع بالسم (1U = 4.45 سم).</p></div>'+
     '<div class="card"><h3>النقط والأجهزة</h3><div class="grid2">'+
+    field("نوع الراك Preset",sel("rkPreset",[["idf","IDF عادي 60×60"],["idfHM","IDF مستشفى/مول 80×80"],["mdf","MDF ‏80×100"],["mdfDeep","MDF عميق 80×120"],["wall","حائطي 60×45"]],"idf"))+
     field("عدد الكاميرات",inp("rkCam","32"))+
     field("نقط الداتا",inp("rkData","48"))+
     field("نقط التليفون",inp("rkPhone","24"))+
@@ -7214,9 +7795,19 @@ function build(){
     field("بورتات الباتش بانل",sel("rkPanelPorts",[[24,"24 بورت"],[48,"48 بورت"]],24))+
     field("قنوات NVR الواحد",sel("rkNvrCh",[[16,"16 قناة"],[32,"32 قناة"],[64,"64 قناة"]],32))+
     field("كورات الفايبر",inp("rkFiber","12"))+
-    field("قدرة الكاميرا PoE W",inp("rkCamW","12"))+'</div>'+
+    field("قدرة الكاميرا PoE W",inp("rkCamW","12"))+
+    field("قدرة التليفون IP ‏W",inp("rkPhoneW","7"))+
+    field("ميزانية PoE للسويتش W",inp("rkPoeBudget","370"))+
+    field("كفاءة UPS %",inp("rkUpsEff","92"))+'</div>'+
     '<label class="est-check"><input type="checkbox" id="rkPoe" checked> سويتشات PoE</label>'+
     '<label class="est-check"><input type="checkbox" id="rkShared"> الكاميرات والداتا على نفس السويتشات</label>'+
+    '<label class="est-check"><input type="checkbox" id="rkIpPhone" checked> التليفونات IP (بتاخد بورتات سويتش وPoE)</label>'+
+    '<details style="margin-top:8px"><summary>إظهار أنظمة التيار الخفيف ELV</summary><div class="grid2" style="margin-top:12px">'+
+    field("لوحة إنذار حريق FACP (2U)",inp("rkFacp","1"))+
+    field("تحكم دخول ACS (1U)",inp("rkAcs","1"))+
+    field("إذاعة PA (2U)",inp("rkPa","0"))+
+    field("استدعاء ممرضات (2U)",inp("rkNurse","0"))+
+    field("ساعة رئيسية (1U)",inp("rkClock","0"))+'</div></details>'+
     '<details style="margin-top:8px"><summary>إظهار باقي مكونات الراك</summary><div class="grid2" style="margin-top:12px">'+
     field("منظم كابلات Organizer",sel("rkOrgMode",[["each","واحد لكل باتش/سويتش"],["manual","عدد يدوي"]],"each"))+
     field("عدد المنظمات اليدوي",inp("rkOrgs","4"))+
@@ -7228,7 +7819,7 @@ function build(){
     field("وحدات مراوح",inp("rkFans","1"))+
     field("بلانك تهوية",inp("rkBlanks","2"))+
     field("احتياطي مستقبلي %",inp("rkSpare","25"))+
-    field("عمق الراك cm",sel("rkDepth",[[45,"45 سم حائطي"],[60,"60 سم"],[80,"80 سم"],[100,"100 سم سيرفرات"]],60))+
+    field("عمق الراك cm",sel("rkDepth",[[45,"45 سم حائطي"],[60,"60 سم"],[80,"80 سم"],[100,"100 سم"],[120,"120 سم MDF"]],60))+
     field("عرض الراك cm",inp("rkWidth","60"))+
     field("إطار الراك فوق/تحت cm",inp("rkFrame","10"))+
     '</div><label class="est-check"><input type="checkbox" id="rkPduV"> PDU رأسي Zero-U (مش بياخد U)</label></details></div>'+
@@ -7236,10 +7827,11 @@ function build(){
     stat("المستخدم فعلياً","rkRUsed","U")+stat("الراك المناسب","rkRRack","U")+
     stat("ارتفاع الراك الكلي","rkRHeight","cm")+stat("ارتفاع التركيب الصافي","rkRUsable","cm")+
     stat("فراغ احتياطي","rkRSpare","U")+stat("نسبة الاحتياطي","rkRSparePct","%")+
-    stat("قدرة كهربائية تقريبية","rkRWatts","W")+stat("حرارة","rkRBtu","BTU/h")+
-    '</div><table class="est-table" id="rkTable" style="margin-top:14px"></table>'+
+    stat("قدرة كهربائية كلية","rkRWatts","W")+stat("حرارة الراك الفعلية","rkRHeat","W")+
+    stat("حرارة","rkRBtu","BTU/h")+stat("حمل PoE / الميزانية","rkRPoe","W")+
+    '</div><div id="rkWarn"></div><table class="est-table" id="rkTable" style="margin-top:14px"></table>'+
     '<div id="rkSvg" style="margin-top:14px"></div>'+
-    '<p class="est-note">الارتفاع الكلي = U × 4.45 سم + إطار الراك. سيب خلوص تهوية فوق الراك وقدامه، وراجع أوزان UPS والبطاريات على أرضية/حائط التركيب.</p>'+
+    '<p class="est-note">الارتفاع الكلي = U × 4.45 سم + إطار الراك. قدرة الكاميرات والتليفونات بتتبدد عند الجهاز مش في الراك، فحرارة الراك = الأجهزة + مفاقيد UPS بس. IDF المستشفى/المول عرضه 800 مم إلزاميًا، وعمق MDF ‏100–120 سم. سيب خلوص تهوية فوق الراك وقدامه.</p>'+
     '<div class="est-actions"><button type="button" class="btn-soft" id="rkCsv">تنزيل CSV</button>'+
     '<button type="button" class="btn-soft" id="rkShare">مشاركة النتيجة</button></div></div></section>');
   wrap.appendChild(p12);
@@ -7277,18 +7869,36 @@ function build(){
       routers:q12("rkRouters").value,servers:q12("rkServers").value,upsU:q12("rkUpsU").value,
       pduQty:q12("rkPdu").value,pduVertical:q12("rkPduV").checked,shelves:q12("rkShelves").value,
       fans:q12("rkFans").value,blanks:q12("rkBlanks").value,sparePct:q12("rkSpare").value,
-      depthCm:q12("rkDepth").value,widthCm:q12("rkWidth").value,frameCm:q12("rkFrame").value,nvrU:2};
+      depthCm:q12("rkDepth").value,widthCm:q12("rkWidth").value,frameCm:q12("rkFrame").value,nvrU:2,
+      phoneWatts:q12("rkPhoneW").value,poeBudgetPerSwitch:q12("rkPoeBudget").value,
+      upsEff:q12("rkUpsEff").value,ipPhone:q12("rkIpPhone").checked,
+      facp:q12("rkFacp").value,acs:q12("rkAcs").value,pa:q12("rkPa").value,
+      nurse:q12("rkNurse").value,clock:q12("rkClock").value};
     var r=rackCalc(o);rkLast={o:o,r:r};
     q12("rkRUsed").textContent=fmt(r.totalU,0);q12("rkRRack").textContent=fmt(r.rackU,0);
     q12("rkRHeight").textContent=fmt(r.heightCm,1);q12("rkRUsable").textContent=fmt(r.usableCm,1);
     q12("rkRSpare").textContent=fmt(r.spareU,0);q12("rkRSparePct").textContent=fmt(r.spareActual,0);
-    q12("rkRWatts").textContent=fmt(r.watts,0);q12("rkRBtu").textContent=fmt(r.heatBtu,0);
+    q12("rkRWatts").textContent=fmt(r.watts,0);
+    q12("rkRHeat").textContent=fmt(r.rackHeatW,0);
+    q12("rkRBtu").textContent=fmt(r.heatBtu,0);
+    q12("rkRPoe").textContent=fmt(r.poeWatts,0)+" / "+fmt(r.poeBudget,0);
+    var rw=[];
+    if(!r.poeOk)rw.push("ميزانية PoE مش كفاية: الحمل "+fmt(r.poeWatts,0)+" W فوق سعة السويتشات "+fmt(r.poeBudget,0)+" W — زوّد سويتش أو اختر ميزانية أعلى");
+    var preset=q12("rkPreset").value;
+    if(preset==="idfHM"&&r.widthCm<80)rw.push("IDF مستشفى/مول: العرض الإلزامي 800 مم — العرض الحالي "+r.widthCm+" سم");
+    if((preset==="mdf"||preset==="mdfDeep")&&r.depthCm<100)rw.push("MDF: العمق المطلوب 100–120 سم — العمق الحالي "+r.depthCm+" سم");
+    q12("rkWarn").innerHTML=rw.map(function(w){return '<p class="rr-warn">⚠ '+w+'</p>';}).join("");
     q12("rkTable").innerHTML="<tr><td><b>المكون</b></td><td><b>العدد × U</b></td></tr>"+
       r.items.map(function(i){return "<tr><td>"+i.name+"</td><td>"+i.qty+" × "+i.uEach+"U = "+i.u+"U</td></tr>";}).join("")+
       "<tr><td>الإجمالي المستخدم</td><td>"+r.totalU+"U</td></tr>"+
       "<tr><td>الراك المناسب "+r.widthCm+"×"+r.depthCm+" سم</td><td>"+r.rackU+"U</td></tr>";
     q12("rkSvg").innerHTML=rackSvg(r);
   }
+  q12("rkPreset").addEventListener("change",function(e){
+    var dims={idf:[60,60],idfHM:[80,80],mdf:[80,100],mdfDeep:[80,120],wall:[60,45]}[e.target.value];
+    if(dims){q12("rkWidth").value=dims[0];q12("rkDepth").value=String(dims[1]);}
+    calcRack();
+  });
   p12.addEventListener("input",calcRack);p12.addEventListener("change",calcRack);
   q12("rkCsv").addEventListener("click",function(){
     if(!rkLast)return;var r=rkLast.r;
@@ -7296,7 +7906,8 @@ function build(){
     r.items.forEach(function(i){rows.push([i.name,i.qty,i.uEach,i.u]);});
     rows.push(["المستخدم U",r.totalU],["الراك المناسب U",r.rackU],
       ["الارتفاع الكلي cm",r.heightCm.toFixed(1)],["العرض cm",r.widthCm],["العمق cm",r.depthCm],
-      ["قدرة W",Math.round(r.watts)]);
+      ["قدرة كلية W",Math.round(r.watts)],["حرارة الراك W",Math.round(r.rackHeatW)],
+      ["حمل PoE W",Math.round(r.poeWatts)],["ميزانية PoE W",Math.round(r.poeBudget)]);
     downloadCsv("low-current-rack.csv",rows);});
   q12("rkShare").addEventListener("click",function(){
     if(rkLast)shareText("راك تيار خفيف: مستخدم "+rkLast.r.totalU+"U، راك مناسب "+
@@ -7309,6 +7920,292 @@ else build();
 })();
 </script>
 
+<!-- eduneers-light-pf-layer v1 (1.6.0): Lighting Lumen method (t13)
+     + Power Factor / APFC capacitor bank (t14), the two calculator
+     chapters missing per calc audit 2026-12-17 (book ch.4 + ch.10).
+     Lux presets indicative (medical values from the book), editable. -->
+<style id="eduneers-light-pf-css">
+  .lp-layout{display:grid;gap:6px;justify-content:center;margin:14px 0}
+  .lp-dot{width:26px;height:26px;border-radius:50%;background:var(--amber-soft);
+    border:2px solid var(--amber);display:grid;place-items:center;
+    font-size:.62rem;color:var(--amber2);font-weight:800}
+</style>
+<script id="eduneers-light-pf-js">
+(function(){
+"use strict";
+function num(v){var n=parseFloat(String(v==null?"":v).replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c);}).replace(",","."));return isFinite(n)?n:0;}
+function fmt(n,d){return n.toLocaleString("en-US",{maximumFractionDigits:d==null?1:d,minimumFractionDigits:0});}
+
+/* ---------- Lighting: N = E*A / (Phi*UF*MF) ---------- */
+var LUX_PRESETS=[["corridor","ممرات",100],["stairs","سلالم",150],["warehouse","مخازن",200],
+  ["classroom","فصل دراسي",300],["ward","عنبر مستشفى",300],["office","مكاتب",500],
+  ["retail","تجاري / مول",500],["reception","استقبال مستشفى",500],
+  ["exam","غرفة كشف / تخدير",500],["operating","غرفة عمليات",1000],
+  ["dissection","طاولة تشريح",5000],["manual","يدوي",300]];
+function lightingCalc(o){
+  var L=num(o.length),W=num(o.width),area=L*W;
+  var E=num(o.lux),phi=num(o.lumens),watts=num(o.watts),uf=num(o.uf),mf=num(o.mf);
+  var nExact=(phi>0&&uf>0&&mf>0)?E*area/(phi*uf*mf):0;
+  var n=Math.max(1,Math.ceil(nExact));
+  /* rows x cols layout >= n, least excess, aspect closest to room */
+  var best=null;
+  for(var rows=1;rows<=n+4;rows++){
+    var cols=Math.ceil(n/rows),total=rows*cols;
+    if(total<n||total>n+6)continue;
+    var aspectErr=(L>0&&W>0)?Math.abs(Math.log((cols/rows)/(L/W))):0;
+    var score=(total-n)*2+aspectErr;
+    if(!best||score<best.score)best={rows:rows,cols:cols,total:total,score:score};
+  }
+  if(!best)best={rows:1,cols:n,total:n};
+  var count=best.total;
+  var actualLux=area>0?count*phi*uf*mf/area:0;
+  return {area:area,nExact:nExact,n:n,rows:best.rows,cols:best.cols,count:count,
+    actualLux:actualLux,totalWatts:count*watts,
+    wPerM2:area>0?count*watts/area:0,
+    efficacy:watts>0?phi/watts:0,
+    spacingX:best.cols>0?L/best.cols:0,spacingY:best.rows>0?W/best.rows:0};
+}
+
+/* ---------- APFC: Qc = P(tan phi1 - tan phi2) ---------- */
+var BREAKERS=[6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600];
+function nextBreaker(req,strict){
+  for(var i=0;i<BREAKERS.length;i++)
+    if(strict?BREAKERS[i]>req:BREAKERS[i]>=req)return BREAKERS[i];
+  return null;
+}
+function apfcCalc(o){
+  var pf1=num(o.pf1),pf2=num(o.pf2),volts=num(o.volts)||400;
+  var P=o.mode==="kva"?num(o.kva)*pf1:num(o.kw);
+  var tan1=pf1>0?Math.sqrt(Math.max(0,1-pf1*pf1))/pf1:0;
+  var tan2=pf2>0?Math.sqrt(Math.max(0,1-pf2*pf2))/pf2:0;
+  var qc=Math.max(0,P*(tan1-tan2));
+  var step=num(o.step)||25,factor=num(o.factor)||1.35;
+  /* bank = Qc x sizing factor (detuned-reactor voltage rise etc.),
+     rounded to the nearest standard step — book: 254.3 -> 350,
+     319.8 -> 425 at factor 1.35 */
+  var bank=Math.max(step,Math.round(qc*factor/step)*step);
+  var steps=Math.round(bank/step);
+  var qEff=factor>0?bank/factor:bank;
+  var qAfter=P*tan1-qEff;
+  var kvaBefore=pf1>0?P/pf1:0;
+  var kvaAfter=Math.sqrt(P*P+qAfter*qAfter);
+  var pfAfter=kvaAfter>0?P/kvaAfter:0;
+  var stepI=step*1000/(Math.sqrt(3)*volts);
+  var stepBreaker=nextBreaker(1.5*stepI);
+  var bankI=bank*1000/(Math.sqrt(3)*volts);
+  var mainReq=1.25*bankI,mainBreaker=nextBreaker(mainReq);
+  /* fixed step for transformer magnetising losses */
+  var trafoKva=num(o.trafoKva),magPct=num(o.magPct)||1.5;
+  var fixedRaw=trafoKva*magPct/100;
+  var fixedStep=fixedRaw>0?Math.ceil(fixedRaw/25)*25:0; /* 25 kVAr granularity */
+  return {P:P,qc:qc,bank:bank,steps:steps,step:step,factor:factor,qEff:qEff,
+    kvaBefore:kvaBefore,kvaAfter:kvaAfter,pfAfter:pfAfter,
+    released:kvaBefore-kvaAfter,
+    iBefore:kvaBefore*1000/(Math.sqrt(3)*volts),
+    iAfter:kvaAfter*1000/(Math.sqrt(3)*volts),
+    stepI:stepI,stepBreaker:stepBreaker,bankI:bankI,
+    mainReq:mainReq,mainBreaker:mainBreaker,
+    fixedRaw:fixedRaw,fixedStep:fixedStep,volts:volts};
+}
+window.__lightPfCalc={lighting:lightingCalc,apfc:apfcCalc,LUX_PRESETS:LUX_PRESETS};
+
+/* ---------- DOM ---------- */
+function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
+function field(label,inner){return '<div class="field"><label class="lbl">'+label+'</label>'+inner+'</div>';}
+function inp(id,val){return '<input type="text" inputmode="decimal" id="'+id+'" value="'+val+'">';}
+function sel(id,opts,val){return '<select id="'+id+'">'+opts.map(function(o){
+  return '<option value="'+o[0]+'"'+(String(o[0])===String(val)?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select>';}
+function stat(label,id,unit){return '<div class="stat"><span>'+label+'</span><b><span id="'+id+'">—</span> <small>'+unit+'</small></b></div>';}
+function downloadCsv(name,rows){
+  var csv="\ufeff"+rows.map(function(r){return r.map(function(c){
+    return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+function shareText(t){if(navigator.share)navigator.share({text:t}).catch(function(){});
+  else if(navigator.clipboard)navigator.clipboard.writeText(t);}
+
+function build(){
+  var tabs=document.querySelector(".tabs-grid"),wrap=document.querySelector(".wrap");
+  if(!tabs||!wrap||document.getElementById("panel-t13"))return;
+  var icons={
+    t13:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg>',
+    t14:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v18M16 3v18M3 12h5M16 12h5"/></svg>'};
+  [["t13","حساب الإضاءة"],["t14","تحسين معامل القدرة"]].forEach(function(t){
+    var b=el('<button class="tab" role="tab" id="tab-'+t[0]+'" aria-controls="panel-'+t[0]+'" aria-selected="false" data-tab="'+t[0]+'">'+icons[t[0]]+t[1]+'</button>');
+    b.addEventListener("click",function(){
+      document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
+      document.querySelectorAll("section.panel").forEach(function(p){p.classList.toggle("active",p.id==="panel-"+t[0]);});
+    });
+    tabs.appendChild(b);
+  });
+
+  /* ================= t13 Lighting ================= */
+  var p13=el('<section class="panel" id="panel-t13" role="tabpanel" aria-labelledby="tab-t13">'+
+    '<div class="panel-head"><h2>حساب الإضاءة Lumen Method</h2>'+
+    '<p>عدد الكشافات بطريقة الفيض الضوئي N = E×A ÷ (Φ×UF×MF) مع توزيع صفوف × أعمدة واللوكس الفعلي وكثافة القدرة W/m². قيم اللوكس استرشادية (الطبية من الكتاب) وقابلة للتعديل.</p></div>'+
+    '<div class="card"><h3>الفراغ والكشاف</h3><div class="grid2">'+
+    field("طول الفراغ m",inp("liLen","7.5"))+
+    field("عرض الفراغ m",inp("liWid","7"))+
+    field("الاستخدام (Preset لوكس)",sel("liPreset",LUX_PRESETS.map(function(s){return [s[0],s[1]+" "+s[2]+" lux"];}),"classroom"))+
+    field("اللوكس المطلوب E",inp("liLux","300"))+
+    field("فيض الكشاف Φ lm",inp("liLumens","3600"))+
+    field("قدرة الكشاف W",inp("liWatts","36"))+
+    field("معامل الاستغلال UF",inp("liUf","0.70"))+
+    field("معامل الصيانة MF",inp("liMf","0.80"))+
+    field("ارتفاع التركيب عن سطح العمل m",inp("liHeight","2.2"))+'</div>'+
+    '<p class="est-note">مثال الكتاب: فصل 52.5 m²، ‏300 lux، كشاف 3600 lm، ‏UF=0.70، ‏MF=0.80 ← 7.81 ← 8 كشافات (2×4). UF من جدول المصنّع حسب مؤشر الفراغ والانعكاسات، وMF حسب النظافة والعمر.</p></div>'+
+    '<div class="card"><h3>النتيجة</h3><div class="est-res">'+
+    stat("مساحة الفراغ","liRArea","m²")+stat("العدد الحسابي","liRNExact","")+
+    stat("عدد الكشافات","liRN","كشاف")+stat("التوزيع صفوف×أعمدة","liRLayout","")+
+    stat("اللوكس الفعلي","liRActual","lux")+stat("القدرة الكلية","liRWatts","W")+
+    stat("كثافة القدرة","liRWm2","W/m²")+stat("كفاءة الكشاف","liREff","lm/W")+
+    stat("تباعد طولي","liRSx","m")+stat("تباعد عرضي","liRSy","m")+
+    '</div><div id="liGrid"></div><div id="liWarn"></div>'+
+    '<div class="est-actions"><button type="button" class="btn-soft" id="liCsv">تنزيل CSV</button>'+
+    '<button type="button" class="btn-soft" id="liShare">مشاركة النتيجة</button></div></div></section>');
+  wrap.appendChild(p13);
+  function q13(id){return p13.querySelector("#"+id);}
+  var liLast=null;
+  function calcLi(){
+    var o={length:q13("liLen").value,width:q13("liWid").value,lux:q13("liLux").value,
+      lumens:q13("liLumens").value,watts:q13("liWatts").value,
+      uf:q13("liUf").value,mf:q13("liMf").value};
+    var r=lightingCalc(o);liLast={o:o,r:r};
+    q13("liRArea").textContent=fmt(r.area,1);
+    q13("liRNExact").textContent=fmt(r.nExact,2);
+    q13("liRN").textContent=fmt(r.count,0);
+    q13("liRLayout").textContent=r.rows+" × "+r.cols;
+    q13("liRActual").textContent=fmt(r.actualLux,0);
+    q13("liRWatts").textContent=fmt(r.totalWatts,0);
+    q13("liRWm2").textContent=fmt(r.wPerM2,1);
+    q13("liREff").textContent=fmt(r.efficacy,0);
+    q13("liRSx").textContent=fmt(r.spacingX,2);
+    q13("liRSy").textContent=fmt(r.spacingY,2);
+    var dots="";
+    for(var i=0;i<r.count;i++)dots+='<span class="lp-dot">✦</span>';
+    q13("liGrid").innerHTML=r.count<=60
+      ? '<div class="lp-layout" style="grid-template-columns:repeat('+r.cols+',26px)" aria-label="توزيع الكشافات">'+dots+'</div>'
+      : "";
+    var h=num(q13("liHeight").value),warn=[];
+    if(h>0&&Math.max(r.spacingX,r.spacingY)>1.5*h)
+      warn.push("التباعد أكبر من 1.5× ارتفاع التركيب — التوزيع ممكن يبقى غير منتظم، راجع SHR من كتالوج الكشاف");
+    if(r.actualLux<num(o.lux)*0.95)
+      warn.push("اللوكس الفعلي أقل من المطلوب — زوّد العدد أو الفيض");
+    q13("liWarn").innerHTML=warn.map(function(w){
+      return '<p class="est-warn">⚠ '+w+'</p>';}).join("");
+  }
+  q13("liPreset").addEventListener("change",function(e){
+    var s=LUX_PRESETS.filter(function(x){return x[0]===e.target.value;})[0];
+    if(s&&s[0]!=="manual")q13("liLux").value=s[2];
+    calcLi();
+  });
+  p13.addEventListener("input",calcLi);p13.addEventListener("change",calcLi);
+  q13("liCsv").addEventListener("click",function(){
+    if(!liLast)return;var r=liLast.r;
+    downloadCsv("lighting-lumen.csv",[["حساب الإضاءة Lumen"],
+      ["المساحة m2",r.area.toFixed(1)],["اللوكس المطلوب",liLast.o.lux],
+      ["فيض الكشاف lm",liLast.o.lumens],["UF",liLast.o.uf],["MF",liLast.o.mf],
+      ["العدد الحسابي",r.nExact.toFixed(2)],["عدد الكشافات",r.count],
+      ["التوزيع",r.rows+"x"+r.cols],["اللوكس الفعلي",Math.round(r.actualLux)],
+      ["القدرة الكلية W",Math.round(r.totalWatts)],["W/m2",r.wPerM2.toFixed(1)]]);});
+  q13("liShare").addEventListener("click",function(){
+    if(liLast)shareText("حساب إضاءة: "+liLast.r.count+" كشاف ("+liLast.r.rows+"×"+liLast.r.cols+
+      ") لمساحة "+fmt(liLast.r.area,1)+" m²، لوكس فعلي "+fmt(liLast.r.actualLux,0)+
+      "، قدرة "+fmt(liLast.r.totalWatts,0)+" W ("+fmt(liLast.r.wPerM2,1)+" W/m²) — Eduneers Tools");});
+  calcLi();
+
+  /* ================= t14 APFC ================= */
+  var p14=el('<section class="panel" id="panel-t14" role="tabpanel" aria-labelledby="tab-t14">'+
+    '<div class="panel-head"><h2>تحسين معامل القدرة PF / APFC</h2>'+
+    '<p>قدرة المكثفات Qc = P×(tanφ1 − tanφ2) وحجم البنك وخطواته وقواطع الخطوة والرئيسي وخطوة ثابتة لمفاقيد المحول. أمثلة الكتاب: مستشفى 754.62 kVA من 0.80 إلى 0.95 ← Qc ‏254.3 وبنك 350 kVAr، ومول Qc ‏319.8 وبنك 425.</p></div>'+
+    '<div class="card"><h3>الحمل ومعامل القدرة</h3>'+
+    '<div class="est-actions" style="margin:0 0 14px">'+
+    '<button type="button" class="btn-soft" id="pfPresetHosp">مثال مستشفى الكتاب</button>'+
+    '<button type="button" class="btn-soft" id="pfPresetMall">مثال مول الكتاب</button></div>'+
+    '<div class="grid2">'+
+    field("الحمل مدخل بـ",sel("pfMode",[["kva","kVA + PF حالي"],["kw","kW مباشرة"]],"kva"))+
+    field("الحمل kVA",inp("pfKva","754.62"))+
+    field("الحمل P ‏kW",inp("pfKw","603.7"))+
+    field("PF الحالي",inp("pf1","0.80"))+
+    field("PF المستهدف",inp("pf2","0.95"))+
+    field("جهد LV",sel("pfVolts",[["400","400V"],["380","380V"]],"400"))+
+    field("خطوة المكثف kVAr",sel("pfStep",[["25","25 kVAr"],["50","50 kVAr"]],"50"))+
+    field("معامل تحجيم البنك",inp("pfFactor","1.35"))+
+    field("قدرة المحول kVA (للخطوة الثابتة)",inp("pfTrafo","1000"))+
+    field("تيار المغنطة %",inp("pfMag","1.5"))+
+    field("تشوه التوافقيات THD %",inp("pfThd","3"))+'</div>'+
+    '<p class="est-note">معامل تحجيم البنك 1.35 بيغطي ارتفاع جهد المكثف مع مفاعل Detuning وبيقرّب البنك لأقرب خطوة قياسية زي أمثلة الكتاب — خلّيه 1.0 لو بنك بدون مفاعل وعايز Qc نفسها.</p></div>'+
+    '<div class="card"><h3>النتيجة</h3><div class="est-res">'+
+    stat("القدرة الفعالة P","pfRP","kW")+stat("المكثفات المطلوبة Qc","pfRQc","kVAr")+
+    stat("حجم البنك","pfRBank","kVAr")+stat("عدد الخطوات","pfRSteps","خطوة")+
+    stat("PF الفعلي بعد البنك","pfRAfter","")+stat("قدرة محررة","pfRReleased","kVA")+
+    stat("التيار قبل / بعد","pfRCurrent","A")+stat("قاطع الخطوة ×1.5","pfRStepBr","A")+
+    stat("القاطع الرئيسي ×1.25","pfRMainBr","A")+stat("خطوة ثابتة للمحول","pfRFixed","kVAr")+
+    '</div><div id="pfWarn"></div>'+
+    '<div class="est-actions"><button type="button" class="btn-soft" id="pfCsv">تنزيل CSV</button>'+
+    '<button type="button" class="btn-soft" id="pfShare">مشاركة النتيجة</button></div></div></section>');
+  wrap.appendChild(p14);
+  function q14(id){return p14.querySelector("#"+id);}
+  var pfLast=null;
+  function calcPf(){
+    var o={mode:q14("pfMode").value,kva:q14("pfKva").value,kw:q14("pfKw").value,
+      pf1:q14("pf1").value,pf2:q14("pf2").value,volts:q14("pfVolts").value,
+      step:q14("pfStep").value,factor:q14("pfFactor").value,
+      trafoKva:q14("pfTrafo").value,magPct:q14("pfMag").value};
+    var r=apfcCalc(o);pfLast={o:o,r:r};
+    q14("pfRP").textContent=fmt(r.P,1);
+    q14("pfRQc").textContent=fmt(r.qc,1);
+    q14("pfRBank").textContent=fmt(r.bank,0);
+    q14("pfRSteps").textContent=r.steps+" × "+r.step;
+    q14("pfRAfter").textContent=fmt(r.pfAfter,3);
+    q14("pfRReleased").textContent=fmt(r.released,1);
+    q14("pfRCurrent").textContent=fmt(r.iBefore,0)+" / "+fmt(r.iAfter,0);
+    q14("pfRStepBr").textContent=r.stepBreaker?fmt(r.stepBreaker,0):"—";
+    q14("pfRMainBr").textContent=r.mainBreaker?fmt(r.mainBreaker,0):"—";
+    q14("pfRFixed").textContent=r.fixedStep?fmt(r.fixedStep,0):"—";
+    var warn=[];
+    warn.push("قاطع كل خطوة على 1.5× تيارها ("+fmt(r.stepI,1)+" A) والقاطع الرئيسي على 1.25× تيار البنك ("+fmt(r.mainReq,1)+" A مطلوب) — راجع Icu والتنسيق");
+    if(r.fixedStep)warn.push("الخطوة الثابتة "+fmt(r.fixedStep,0)+" kVAr لمفاقيد مغنطة المحول (≈"+fmt(r.fixedRaw,1)+" kVAr) — بتتفصل مع المحول عشان ما تعملش PF متقدم عند اللاحمل");
+    if(num(q14("pfThd").value)>5)
+      warn.push("THD فوق 5%: استخدم مفاعلات Detuning بنسبة p=7% (ضبط 189 Hz) ومكثفات بجهد أعلى (440/480V) لتجنب الرنين وتضخيم التوافقيات");
+    if(num(o.pf2)<=num(o.pf1))warn.push("PF المستهدف لازم يكون أكبر من الحالي");
+    q14("pfWarn").innerHTML=warn.map(function(w){
+      return '<p class="est-warn">⚠ '+w+'</p>';}).join("");
+  }
+  q14("pfPresetHosp").addEventListener("click",function(){
+    q14("pfMode").value="kva";q14("pfKva").value="754.62";
+    q14("pf1").value="0.80";q14("pf2").value="0.95";
+    q14("pfVolts").value="400";q14("pfStep").value="50";q14("pfFactor").value="1.35";
+    calcPf();
+  });
+  q14("pfPresetMall").addEventListener("click",function(){
+    /* mall: P = 758.98 kW (corrected), pf 0.80 -> 0.95, Qc 319.8 */
+    q14("pfMode").value="kw";q14("pfKw").value="758.98";
+    q14("pf1").value="0.80";q14("pf2").value="0.95";
+    q14("pfVolts").value="400";q14("pfStep").value="25";q14("pfFactor").value="1.35";
+    calcPf();
+  });
+  p14.addEventListener("input",calcPf);p14.addEventListener("change",calcPf);
+  q14("pfCsv").addEventListener("click",function(){
+    if(!pfLast)return;var r=pfLast.r;
+    downloadCsv("apfc-capacitor-bank.csv",[["تحسين معامل القدرة APFC"],
+      ["P kW",r.P.toFixed(1)],["PF الحالي",pfLast.o.pf1],["PF المستهدف",pfLast.o.pf2],
+      ["Qc kVAr",r.qc.toFixed(1)],["البنك kVAr",r.bank],
+      ["الخطوات",r.steps+"x"+r.step],["قاطع الخطوة A",r.stepBreaker||""],
+      ["القاطع الرئيسي A",r.mainBreaker||""],["خطوة ثابتة kVAr",r.fixedStep],
+      ["PF الفعلي",r.pfAfter.toFixed(3)]]);});
+  q14("pfShare").addEventListener("click",function(){
+    if(pfLast)shareText("تحسين PF: Qc="+fmt(pfLast.r.qc,1)+" kVAr، بنك "+fmt(pfLast.r.bank,0)+
+      " kVAr ("+pfLast.r.steps+"×"+pfLast.r.step+")، PF فعلي "+fmt(pfLast.r.pfAfter,3)+
+      " — Eduneers Tools");});
+  calcPf();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);
+else build();
+})();
+</script>
 <!-- eduneers-web-layer: desktop port of the phone APK improvements.
      Sidebar tabs + home (search/favourites/recent) + calculator/learn
      views + font size/type controls + short labels with collapsed
@@ -7435,6 +8332,7 @@ var DESC={
   t7:"الطلب الأقصى للمحركات + مخطط SLD",t8:"مقاس ترانك كابلات الداتا والفايبر",
   t9:"Overall وExact وBreakdown بالثلاث طرق",t10:"تكلفة الأنظمة الكهربائية بالمتر",
   t11:"أبعاد غرف المحولات والمولدات واللوحات",t12:"راك كاميرات وداتا وتليفون بالـ U والسم",
+  t13:"عدد الكشافات بطريقة Lumen وتوزيعها",t14:"مكثفات APFC وحجم البنك وخطواته",
   calc:"علمية ورسم ومصفوفات ومعادلات ومركبة وإحصاء وأساس",
   learn:"28 كارت مرجعي بالصور: قواطع وكابلات وإضاءة وKNX وحريق…"
 };
@@ -7442,7 +8340,7 @@ var SHORT={
   t1:"الكابل والقاطع",t2:"الهبوط في الجهد",t3:"تيار الشورت سيركت",
   t4:"تراي الكابلات",t5:"المواسير",t6:"جدول الأحمال",
   t7:"الأحمال الديناميكية",t8:"ترانك الداتا",t9:"تقدير الأحمال",t10:"تقدير التكلفة",
-  t11:"فراغات الغرف",t12:"راك التيار الخفيف",calc:"آلة حاسبة",learn:"تعلم وتذكر"
+  t11:"فراغات الغرف",t12:"راك التيار الخفيف",t13:"حساب الإضاءة",t14:"تحسين معامل القدرة",calc:"آلة حاسبة",learn:"تعلم وتذكر"
 };
 var ICONS={
   home:'<path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/>',
@@ -7546,7 +8444,7 @@ function init(){
     var s=document.getElementById(id);
     if(s&&wrap&&footer&&s.parentNode!==wrap)wrap.insertBefore(s,footer);
     if(s)s.hidden=true;});
-  ["panel-t9","panel-t10","panel-t11","panel-t12"].forEach(function(id){
+  ["panel-t9","panel-t10","panel-t11","panel-t12","panel-t13","panel-t14"].forEach(function(id){
     var p=document.getElementById(id);
     if(p&&wrap&&footer&&p.parentNode===wrap)wrap.insertBefore(p,footer);});
 
@@ -7707,8 +8605,9 @@ var ROW_CONTAINERS = {
   t7rows:{row:".dyn-row",   add:"t7add", del:".dyn-del"},
   t8rows:{row:".data-row",  add:"t8add", del:".data-del"},
   ovRows:{row:".est-row",   add:"ovAdd", del:".ov-del"},
-  exRows:{row:".est-row",   add:"exAdd", del:".ex-del"},
-  bdRows:{row:".est-row",   add:"bdAdd", del:".bd-del"}
+  exactRows:{row:".est-row", add:"exactAdd", del:".ex-del"},
+  bkRows:{row:".est-row",   add:"bkAdd", del:".bk-del"},
+  syRows:{row:".est-row",   add:"syAdd", del:".sy-del"}
 };
 var TABLE_TABS = [
   {tab:"جدول الأحمال",       container:"t6rows", row:".ls-row"},
@@ -7835,7 +8734,7 @@ function applyState(state){
       var inRows = Object.keys(ROW_CONTAINERS).some(function(cid){
         var c = $(cid); return c && c.contains(el);
       });
-      var inEst = el.closest && el.closest("#panel-t9,#panel-t10,#panel-t11,#panel-t12");
+      var inEst = el.closest && el.closest("#panel-t9,#panel-t10,#panel-t11,#panel-t12,#panel-t13,#panel-t14");
       if(!inRows && !inEst) el.dispatchEvent(new Event("change", {bubbles:true}));
     });
   } finally { restoring = false; }
