@@ -637,7 +637,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-17.3";
+window.__EDUNEERS_BUILD__ = "2026-12-17.4";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -4204,7 +4204,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-17.3"></script>
+<script src="config.js?v=2026-12-17.4"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -6471,8 +6471,8 @@ render();
 })();
 </script>
 
-<script src="photos-data.js?v=2026-12-17.3"></script>
-<!-- eduneers-learn-book-layer: تعلم وتذكر من كتاب The BOOK Flash بترتيب الكتاب -->
+<script src="photos-data.js?v=2026-12-17.4"></script>
+<!-- eduneers-learn-book-layer -->
 <style id="eduneers-learn-css">
 #mLearn[hidden],#mLearn [hidden]{display:none!important}
 #mLearn{direction:rtl;text-align:start;color:var(--text,#e9eff5);padding:1rem 0 2rem;line-height:1.75}
@@ -6504,7 +6504,7 @@ render();
 #mLearn .lr-empty{text-align:center;color:var(--muted,#a9bccf);padding:2rem}
 </style>
 <section id="mLearn" hidden dir="rtl" aria-label="تعلم وتذكر">
-<h2>تعلم وتذكر</h2><p class="lr-sub">من كتاب The BOOK Flash — بترتيب الكتاب وبشرح خفيف</p>
+<h2>تعلم وتذكر</h2>
 <input class="lr-search" id="lrSearch" type="search" placeholder="ابحث عن موضوع…">
 <div class="lr-grid" id="lrGrid"></div><div class="lr-empty" id="lrEmpty" hidden>لا نتائج</div>
 <div id="lrDetail" hidden><div class="lr-detailbar"><button class="lr-back" id="lrBack" type="button">رجوع</button><div class="lr-detail-title" id="lrTitle"></div></div><article class="lr-page" id="lrPage"></article></div>
