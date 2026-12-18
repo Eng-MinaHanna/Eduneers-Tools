@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
+<title>مدير تفعيلات Eduneers Tools — Version Bootstrap</title>
+<style>
+:root{
+  --blue:#2456e6; --blue2:#1b3fa8; --blue3:#3b74ff; --ink:#16233f; --muted:#6b7a94;
+  --bg:#f4f7fc; --card:#ffffff; --line:#e3eaf5; --green:#12a150; --greenbg:#e5f6ec;
+  --amber:#b97a08; --amberbg:#fdf1da; --red:#d92d20; --redbg:#fdecea; --greybg:#eef2f8;
+  --radius:16px; --shadow:0 6px 24px rgba(27,63,168,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+.mono{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed;letter-spacing:.4px}
+[hidden]{display:none!important}
+
+/* ---------- lock screen ---------- */
+#lockScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:linear-gradient(135deg,#16307e 0%,#2456e6 55%,#3b74ff 100%)}
+.lockCard{background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(10,25,80,.35);
+  width:100%;max-width:460px;padding:34px 32px 28px}
+.lockLogo{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,var(--blue3),var(--blue2));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:14px}
+.lockCard h1{font-size:22px;margin-bottom:4px}
+.lockCard .sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;
+  padding:11px 13px;background:#fbfcfe;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue3);background:#fff}
+.field textarea{resize:vertical;min-height:74px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
+  padding:11px 20px;font-weight:700;font-size:15px;transition:filter .15s,background .15s}
+.btn:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btnPrimary{background:linear-gradient(135deg,var(--blue3),var(--blue));color:#fff;width:100%}
+.btnGhost{background:var(--greybg);color:var(--ink)}
+.btnDanger{background:var(--red);color:#fff}
+.btnGreen{background:var(--green);color:#fff}
+.btnSm{padding:7px 13px;font-size:13.5px;border-radius:10px}
+.lockNote{background:var(--amberbg);border:1px solid #f2d492;border-radius:12px;padding:12px 14px;
+  font-size:13.5px;color:#7a5205;margin:16px 0 4px}
+.lockNote b{color:#5f3f02}
+.lockErr{background:var(--redbg);border:1px solid #f5c6c2;color:#8f1d14;border-radius:12px;
+  padding:11px 14px;font-size:14px;margin-bottom:14px}
+.lockMsg{background:var(--greenbg);border:1px solid #b7e4c7;color:#0b5c2e;border-radius:12px;
+  padding:11px 14px;font-size:14px;margin-bottom:14px}
+details.help{margin-top:16px;font-size:13.5px;color:var(--muted)}
+details.help summary{cursor:pointer;font-weight:700;color:var(--blue)}
+details.help ul{margin:8px 18px 0}
+details.help li{margin-bottom:5px}
+
+/* ---------- app shell ---------- */
+#app{display:flex;min-height:100vh}
+#sidebar{width:248px;flex:0 0 248px;color:#dbe7ff;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#1d47c4 0%,#1b3fa8 60%,#17337f 100%);position:sticky;top:0;height:100vh}
+.sideBrand{padding:22px 20px 16px;display:flex;align-items:center;gap:12px}
+.sideBrand .mark{width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.16);
+  display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;flex:0 0 44px}
+.sideBrand h2{font-size:16.5px;color:#fff;line-height:1.3}
+.sideBrand p{font-size:12px;color:#a9c2f5}
+.sideNav{padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.sideNav button{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;
+  color:#c9dbff;font-size:15px;font-weight:600;text-align:right;width:100%;transition:background .15s}
+.sideNav button .ic{font-size:17px;width:22px;text-align:center}
+.sideNav button:hover{background:rgba(255,255,255,.10);color:#fff}
+.sideNav button.active{background:#fff;color:var(--blue2)}
+.sideFoot{margin-top:auto;padding:16px;border-top:1px solid rgba(255,255,255,.16);font-size:13px}
+.sideFoot .sess{color:#a9c2f5;margin-bottom:10px;line-height:1.7}
+.sideFoot .sess b{color:#fff}
+#lockBtn{width:100%;background:rgba(255,255,255,.14);color:#fff;border-radius:11px;padding:10px;font-weight:700}
+#lockBtn:hover{background:rgba(255,255,255,.24)}
+#main{flex:1;min-width:0;padding:22px 26px 44px}
+#topbar{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+#topbar h1{font-size:23px}
+#topbar .crumb{color:var(--muted);font-size:13.5px}
+.searchBox{margin-inline-start:auto;position:relative;min-width:250px;flex:0 1 360px}
+.searchBox input{width:100%;border:1.5px solid var(--line);border-radius:999px;background:#fff;
+  padding:11px 42px 11px 16px;outline:none;box-shadow:var(--shadow)}
+.searchBox input:focus{border-color:var(--blue3)}
+.searchBox .sic{position:absolute;inset-inline-start:15px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.iconBtn{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;
+  font-weight:700;box-shadow:var(--shadow)}
+.iconBtn:hover{border-color:var(--blue3);color:var(--blue)}
+
+.banner{border-radius:14px;padding:13px 16px;margin-bottom:16px;font-size:14.5px;display:flex;
+  align-items:center;gap:12px;flex-wrap:wrap}
+.banner.warn{background:var(--amberbg);border:1px solid #f2d492;color:#7a5205}
+.banner.err{background:var(--redbg);border:1px solid #f5c6c2;color:#8f1d14}
+.banner .grow{flex:1}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:18px}
+.kpi{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;
+  display:flex;align-items:center;gap:14px}
+.kpi .chip{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:23px;flex:0 0 50px}
+.kpi .num{font-size:26px;font-weight:800;line-height:1.15}
+.kpi .lbl{color:var(--muted);font-size:13.5px;font-weight:600}
+.chipBlue{background:#e3ecff}.chipGreen{background:var(--greenbg)}.chipAmber{background:var(--amberbg)}
+.chipRed{background:var(--redbg)}.chipPurple{background:#efe7ff}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.card h3{font-size:16.5px;margin-bottom:4px}
+.card .hint{color:var(--muted);font-size:13px;margin-bottom:14px}
+.barRow{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.barRow .bl{width:92px;font-weight:700;font-size:14px}
+.barTrack{flex:1;height:13px;background:var(--greybg);border-radius:999px;overflow:hidden}
+.barFill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blue3),var(--blue));min-width:0;transition:width .4s}
+.barRow .bv{width:44px;text-align:left;font-weight:800}
+.months{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:8px}
+.monthCol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.monthBar{width:70%;max-width:46px;border-radius:9px 9px 4px 4px;
+  background:linear-gradient(180deg,var(--blue3),var(--blue));min-height:3px;transition:height .4s}
+.monthCol .mv{font-weight:800;font-size:14px}
+.monthCol .ml{color:var(--muted);font-size:12.5px;font-weight:600}
+.miniList{display:flex;flex-direction:column}
+.miniRow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.miniRow:last-child{border-bottom:none}
+.miniRow:hover{background:#f7faff}
+.avatar{width:40px;height:40px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;
+  justify-content:center;flex:0 0 40px;font-size:15px}
+.miniRow .who{flex:1;min-width:0}
+.miniRow .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.miniRow .who span{color:var(--muted);font-size:12.5px}
+.empty{color:var(--muted);text-align:center;padding:22px 10px;font-size:14.5px}
+
+/* tabs + record cards */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{padding:8px 17px;border-radius:999px;background:#fff;border:1.5px solid var(--line);
+  font-weight:700;color:var(--muted);font-size:14px}
+.tabs button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs button .cnt{font-size:12px;opacity:.85}
+.selBar{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;
+  color:var(--blue2);font-size:14px}
+.recordsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,320px));
+  gap:16px;justify-content:start;align-items:stretch}
+.recCard{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px;cursor:pointer;display:flex;flex-direction:column;
+  gap:11px;min-width:0;transition:border-color .15s,box-shadow .15s}
+.recCard:hover{border-color:#b9cdf5}
+.recCard:focus-visible{outline:2.5px solid var(--blue3);outline-offset:2px}
+.recCard.selected{border-color:var(--blue3);box-shadow:0 0 0 2px #c4d7ff}
+.recHead{display:flex;align-items:center;gap:11px;min-width:0}
+.recHead .who{flex:1;min-width:0}
+.recHead .who b{display:block;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recHead .who span{display:block;color:var(--muted);font-size:12.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recCheck{width:20px;height:20px;accent-color:var(--blue);flex:0 0 20px;cursor:pointer}
+.recMeta{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13.5px}
+.recMeta .k{color:var(--muted);font-weight:700;white-space:nowrap}
+.recMeta .v{min-width:0;overflow-wrap:anywhere}
+.recPills{display:flex;gap:7px;flex-wrap:wrap}
+.recActions{display:flex;gap:7px;margin-top:auto;padding-top:3px}
+.recActions .rowBtn{margin-inline-start:0;flex:1;padding:8px 10px}
+.recordsEmpty{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow)}
+.resultsSummary{color:var(--muted);font-weight:700;font-size:13.5px;margin-bottom:12px}
+.resultsSummary b{color:var(--blue2)}
+/* grouped users: one card per person, devices expand inside */
+.userCard.expanded{grid-column:1/-1;border-color:#b9cdf5}
+.countBadge{background:#e3ecff;color:var(--blue2);border-radius:999px;padding:2px 11px;
+  font-size:12.5px;font-weight:800;white-space:nowrap}
+.platIcons{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.platIcons .pi{background:var(--greybg);border-radius:999px;padding:3px 10px;
+  font-size:12.5px;font-weight:800;color:#3d4c66}
+.chev{width:32px;height:32px;border-radius:50%;background:var(--greybg);flex:0 0 32px;
+  font-size:15px;font-weight:800;color:var(--blue2);transition:transform .2s;
+  display:flex;align-items:center;justify-content:center}
+.userCard.expanded .chev{transform:rotate(180deg)}
+.userHint{color:var(--muted);font-size:12.5px;font-weight:600;margin-top:auto}
+.devGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;
+  border-top:1.5px dashed var(--line);padding-top:14px}
+.devCard{background:#f7faff;border:1.5px solid var(--line);border-radius:14px;padding:14px;
+  cursor:pointer;display:flex;flex-direction:column;gap:10px;min-width:0;
+  transition:border-color .15s,box-shadow .15s}
+.devCard:hover{border-color:#b9cdf5}
+.devCard:focus-visible{outline:2.5px solid var(--blue3);outline-offset:2px}
+.devCard.selected{border-color:var(--blue3);box-shadow:0 0 0 2px #c4d7ff}
+.devHead{display:flex;align-items:center;gap:9px;min-width:0}
+.devHead .plat{font-weight:800;font-size:15px;flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){
+  .recordsGrid{grid-template-columns:1fr}
+}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:800}
+.pillActive{background:var(--greenbg);color:var(--green)}
+.pillSoon{background:var(--amberbg);color:var(--amber)}
+.pillExpired{background:var(--redbg);color:var(--red)}
+.pillCancelled{background:var(--greybg);color:#5b6b84}
+.pillPaid{background:var(--greenbg);color:var(--green)}
+.pillPartial{background:var(--amberbg);color:var(--amber)}
+.pillUnpaid{background:var(--redbg);color:var(--red)}
+.rowBtn{background:var(--greybg);border-radius:9px;padding:6px 12px;font-weight:700;font-size:13px;margin-inline-start:6px}
+.rowBtn:hover{background:#e3ecff;color:var(--blue2)}
+
+/* drawer */
+#drawerWrap{position:fixed;inset:0;z-index:40}
+#drawerBg{position:absolute;inset:0;background:rgba(15,28,64,.45)}
+#drawer{position:absolute;top:0;bottom:0;inset-inline-end:0;width:min(430px,94vw);background:#fff;
+  box-shadow:0 0 50px rgba(10,25,80,.3);padding:24px;overflow-y:auto;
+  transform:translateX(-105%);transition:transform .25s}
+#drawerWrap.open #drawer{transform:translateX(0)}
+#drawer h3{font-size:19px;margin-bottom:2px}
+#drawer .dsub{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+.dField{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.dField .k{color:var(--muted);font-weight:700;flex:0 0 auto}
+.dField .v{text-align:left;word-break:break-all}
+.codeBox{background:#0f1e42;color:#cfe2ff;border-radius:13px;padding:15px;margin:16px 0;
+  font-family:Consolas,"Courier New",monospace;direction:ltr;text-align:left;font-size:13.5px;
+  word-break:break-all;line-height:1.7}
+.dActions{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.dActions .btn{width:100%}
+.closeX{position:absolute;top:16px;inset-inline-end:16px;width:36px;height:36px;border-radius:50%;
+  background:var(--greybg);font-size:16px;font-weight:800}
+
+/* forms / generate */
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.formGrid .full{grid-column:1/-1}
+.warnBox{background:var(--redbg);border:1.5px solid #f0b3ae;border-radius:14px;padding:15px 17px;
+  color:#7c1a11;font-size:14.5px;margin-bottom:16px;line-height:1.75}
+.warnBox b{color:#5f120a}
+.infoBox{background:#e9f0ff;border:1px solid #c4d7ff;border-radius:14px;padding:14px 16px;
+  color:#1b3fa8;font-size:14.5px;margin-bottom:16px;line-height:1.75}
+.checkRow{display:flex;align-items:center;gap:9px;font-weight:700;padding:11px 0}
+.checkRow input{width:19px;height:19px;accent-color:var(--blue)}
+.resultBox{background:var(--greenbg);border:1.5px solid #a9dfc0;border-radius:14px;padding:17px;margin-top:16px}
+.resultBox h4{color:#0b5c2e;margin-bottom:8px}
+
+/* modal + toast */
+#modalWrap{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
+#modalBg{position:absolute;inset:0;background:rgba(15,28,64,.5)}
+#modal{position:relative;background:#fff;border-radius:18px;width:100%;max-width:440px;padding:24px;
+  box-shadow:0 24px 60px rgba(10,25,80,.35)}
+#modal h3{font-size:18px;margin-bottom:8px}
+#modal p{color:#3d4c66;font-size:14.5px;line-height:1.75;white-space:pre-line}
+.modalBtns{display:flex;gap:10px;margin-top:20px}
+.modalBtns .btn{flex:1}
+#toast{position:fixed;bottom:24px;inset-inline-start:50%;transform:translateX(50%);z-index:80;
+  background:#13264f;color:#fff;border-radius:13px;padding:13px 22px;font-weight:700;font-size:14.5px;
+  box-shadow:0 14px 40px rgba(10,25,80,.4);max-width:92vw;text-align:center}
+#busy{position:fixed;inset:0;z-index:70;background:rgba(244,247,252,.72);display:flex;
+  align-items:center;justify-content:center}
+#busy .box{background:#fff;border-radius:16px;padding:22px 30px;box-shadow:var(--shadow);
+  font-weight:800;color:var(--blue2);display:flex;gap:12px;align-items:center}
+.spinner{width:22px;height:22px;border:3px solid #c4d7ff;border-top-color:var(--blue);
+  border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.secList{margin:6px 18px 0;color:#3d4c66;font-size:14.5px;line-height:1.9}
+
+@media (max-width:900px){
+  #app{flex-direction:column}
+  #sidebar{width:100%;flex:none;height:auto;position:static}
+  .sideNav{flex-direction:row;flex-wrap:wrap}
+  .sideNav button{width:auto;flex:1;justify-content:center}
+  .sideFoot{display:flex;align-items:center;gap:12px}
+  .sideFoot .sess{margin:0;flex:1}
+  #lockBtn{width:auto;padding:10px 18px}
+  #main{padding:16px 14px 40px}
+  .grid2{grid-template-columns:1fr}
+  .formGrid{grid-template-columns:1fr}
+  .searchBox{order:3;flex:1 1 100%}
+}
+
+/* ===== Soft UI Dashboard (Bootstrap 5 style, implemented locally, no CDN) ===== */
+:root{--blue:#cb0c9f;--blue2:#7928ca;--blue3:#ff0080;--ink:#344767;--muted:#8392ab;--bg:#f8f9fa;--line:#e9ecef;--radius:1rem;--shadow:0 20px 27px 0 rgba(0,0,0,.05)}
+body{background:#f8f9fa;color:#344767}
+#lockScreen{background:linear-gradient(310deg,#7928ca,#ff0080)}
+.lockCard{border-radius:1rem;box-shadow:0 20px 27px 0 rgba(0,0,0,.08)}
+.lockLogo{background:linear-gradient(310deg,#7928ca,#ff0080);border-radius:.75rem;box-shadow:0 4px 6px -1px rgba(0,0,0,.12)}
+.btn{border-radius:.5rem;box-shadow:0 4px 6px -1px rgba(0,0,0,.11),0 2px 4px -1px rgba(0,0,0,.07);text-transform:none}
+.btnPrimary{background:linear-gradient(310deg,#7928ca,#ff0080)}
+.field input,.field select,.field textarea{border:1px solid #d2d6da;border-radius:.5rem}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#e293d3;box-shadow:0 0 0 2px #e9aede}
+#app{gap:0}
+#sidebar{background:#fff;color:#344767;margin:16px;border-radius:1rem;box-shadow:0 20px 27px 0 rgba(0,0,0,.05);height:calc(100vh - 32px);top:16px}
+.sideBrand .mark{background:linear-gradient(310deg,#7928ca,#ff0080);border-radius:.75rem}
+.sideBrand h2{color:#344767}.sideBrand p{color:#8392ab}
+.sideNav button{color:#67748e;border-radius:.5rem}
+.sideNav button:hover{background:#f8f9fa;color:#344767}
+.sideNav button.active{background:#fff;color:#344767;box-shadow:0 20px 27px 0 rgba(0,0,0,.05)}
+.sideNav button.active .ic{background:linear-gradient(310deg,#7928ca,#ff0080);color:#fff;border-radius:.5rem}
+.sideNav button .ic{background:#fff;box-shadow:0 4px 6px -1px rgba(0,0,0,.12);border-radius:.5rem;padding:4px 0}
+.sideFoot{border-top:1px solid #e9ecef}.sideFoot .sess{color:#8392ab}.sideFoot .sess b{color:#344767}
+#lockBtn{background:linear-gradient(310deg,#141727,#3a416f);color:#fff;border-radius:.5rem}
+.card,.kpi,.recCard,.userCard,.recordsEmpty{border:none!important;border-radius:1rem;box-shadow:0 20px 27px 0 rgba(0,0,0,.05)}
+.kpi .chip{border-radius:.75rem;color:#fff;box-shadow:0 4px 6px -1px rgba(0,0,0,.12)}
+.chipBlue{background:linear-gradient(310deg,#2152ff,#21d4fd)}.chipGreen{background:linear-gradient(310deg,#17ad37,#98ec2d)}
+.chipAmber{background:linear-gradient(310deg,#f53939,#fbcf33)}.chipRed{background:linear-gradient(310deg,#ea0606,#ff667c)}
+.chipPurple{background:linear-gradient(310deg,#7928ca,#ff0080)}
+.tabs button{border-radius:.5rem}
+.tabs button.active{background:linear-gradient(310deg,#7928ca,#ff0080);color:#fff}
+.searchBox input,.iconBtn{border:1px solid #e9ecef;box-shadow:0 20px 27px 0 rgba(0,0,0,.05)}
+.bootBadge{display:inline-block;background:linear-gradient(310deg,#7928ca,#ff0080);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;margin-top:4px}
+@media(max-width:900px){#sidebar{margin:10px;height:auto;top:0}}
+</style>
+</head>
+<body>
+<!-- ===================== شاشة القفل ===================== -->
+<div id="lockScreen">
+  <div class="lockCard">
+    <div class="lockLogo">⚡</div>
+    <h1>مدير تفعيلات Eduneers Tools</h1>
+    <p class="sub">نسخة الويب — البيانات بتتفك وتتعالج في متصفحك بس، ومفيش أي حاجة بتتخزن على الجهاز.</p>
+    <div id="lockMsg" class="lockMsg" hidden></div>
+    <div id="lockErr" class="lockErr" hidden></div>
+    <div class="field">
+      <label for="tokenIn">GitHub Token (Fine-grained)</label>
+      <input id="tokenIn" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+    </div>
+    <div class="field">
+      <label for="passIn">كلمة سر المزامنة</label>
+      <input id="passIn" type="password" autocomplete="off" spellcheck="false" placeholder="نفس كلمة سر اللاب والموبايل">
+    </div>
+    <div class="field">
+      <label for="deviceIn">اسم الجهاز (بيظهر في سجل المزامنة)</label>
+      <input id="deviceIn" type="text" autocomplete="off" value="Web Manager">
+    </div>
+    <button id="unlockBtn" class="btn btnPrimary">🔓 فتح المدير</button>
+    <div class="lockNote">
+      <b>تنبيه أمان:</b> التوكن وكلمة السر بيقعدوا في ذاكرة الصفحة للجلسة دي بس — مش بيتحفظوا
+      في المتصفح ولا بيتبعتوا لأي مكان غير <span class="mono">api.github.com</span>.
+      الصفحة بتقفل لوحدها بعد 10 دقايق من غير استخدام. متفتحش الصفحة دي على جهاز مش بتاعك.
+    </div>
+    <details class="help">
+      <summary>التوكن المطلوب شكله إيه؟</summary>
+      <ul>
+        <li>من GitHub: Settings ← Developer settings ← Fine-grained tokens ← Generate new token.</li>
+        <li>Repository access: اختار الريبوين دول بس:
+          <span class="mono">eduneers-activations-private</span> و<span class="mono">Eduneers-Tools</span>.</li>
+        <li>Permissions ← Repository permissions ← Contents: <b>Read and write</b>. ومفيش أي صلاحية تانية.</li>
+        <li>حط مدة انتهاء قصيرة (مثلاً 30 يوم) وجدّده لما يخلص.</li>
+        <li>لو التوكن على الريبو الخاص بس، المدير هيشتغل بس نشر قائمة الإلغاء هيفشل — عشان كده ضيف الريبو العام كمان.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<!-- ===================== التطبيق ===================== -->
+<div id="app" hidden>
+  <aside id="sidebar">
+    <div class="sideBrand">
+      <div class="mark">⚡</div>
+      <div>
+        <h2>Eduneers Tools</h2>
+        <p>مدير التفعيلات <span class="bootBadge">Version Bootstrap</span> — ويب</p>
+      </div>
+    </div>
+    <nav class="sideNav">
+      <button data-view="dash" class="active"><span class="ic">📊</span> لوحة التحكم</button>
+      <button data-view="records"><span class="ic">🗂️</span> السجلات</button>
+      <button data-view="gen"><span class="ic">🔑</span> توليد تفعيل</button>
+      <button data-view="sec"><span class="ic">🛡️</span> الأمان والجلسة</button>
+    </nav>
+    <div class="sideFoot">
+      <div class="sess">
+        <div id="syncInfo">—</div>
+        <div>القفل التلقائي بعد <b id="idleClock" class="mono">10:00</b></div>
+      </div>
+      <button id="lockBtn">🔒 قفل الجلسة</button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div id="topbar">
+      <div>
+        <h1 id="viewTitle">لوحة التحكم</h1>
+        <div class="crumb" id="viewCrumb">نظرة عامة على التفعيلات والمبيعات</div>
+      </div>
+      <div class="searchBox">
+        <span class="sic">🔍</span>
+        <input id="searchIn" type="search" autocomplete="off" placeholder="ابحث باسم العميل أو الموبايل أو Machine ID...">
+      </div>
+      <button id="refreshBtn" class="iconBtn">↻ تحديث</button>
+    </div>
+
+    <div id="dirtyBanner" class="banner warn" hidden>
+      <span class="grow" id="dirtyText"></span>
+      <button id="retrySaveBtn" class="btn btnPrimary btnSm" style="width:auto">حفظ الآن</button>
+    </div>
+    <div id="revBanner" class="banner err" hidden>
+      <span class="grow">التعديل اتحفظ في المزامنة، بس نشر قائمة الإلغاء على الموقع فشل — البرامج مش هتشوف آخر إلغاء/تفعيل لحد ما تنشرها.</span>
+      <button id="retryRevBtn" class="btn btnDanger btnSm">نشر قائمة الإلغاء</button>
+    </div>
+
+    <!-- لوحة التحكم -->
+    <section id="view-dash">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>التفعيلات حسب المنصة</h3>
+          <p class="hint">توزيع كل السجلات على الموقع واللاب والموبايل</p>
+          <div id="platformChart"></div>
+        </div>
+        <div class="card">
+          <h3>تفعيلات آخر 6 شهور</h3>
+          <p class="hint">عدد الأكواد الصادرة كل شهر</p>
+          <div class="months" id="monthChart"></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>⏰ ينتهي قريباً</h3>
+          <p class="hint">تفعيلات هتنتهي خلال 30 يوم — كلمهم للتجديد</p>
+          <div class="miniList" id="expiringList"></div>
+        </div>
+        <div class="card">
+          <h3>🆕 أحدث التفعيلات</h3>
+          <p class="hint">آخر أكواد صدرت</p>
+          <div class="miniList" id="recentList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- السجلات -->
+    <section id="view-records" hidden>
+      <div class="tabs" id="filterTabs"></div>
+      <div class="selBar" id="selBar" hidden>
+        <span id="selCount"></span>
+        <button class="rowBtn" id="selClearBtn" type="button">إلغاء التحديد</button>
+      </div>
+      <div class="resultsSummary" id="resultsSummary"></div>
+      <div class="recordsGrid" id="recordsGrid"></div>
+      <div class="empty recordsEmpty" id="recordsEmpty" hidden>مفيش سجلات مطابقة.</div>
+    </section>
+
+    <!-- توليد تفعيل -->
+    <section id="view-gen" hidden>
+      <div class="warnBox">
+        <b>⚠️ تحذير مهم قبل ما تولّد من الويب:</b> توليد كود التفعيل معناه إن المفتاح الخاص
+        هيبقى موجود في ذاكرة المتصفح طول الجلسة. لو الجهاز ده عليه برنامج خبيث أو إضافة متصفح
+        مش موثوقة أو حد بيشاركك الشاشة، المفتاح ممكن يتسرق — وسرقته معناها أي حد يقدر يولّد
+        أكواد تفعيل مجانية للأبد. <b>الأأمن دايماً تولّد من مدير اللاب.</b>
+        استخدم الويب بس على جهازك الشخصي، واقفل الجلسة أول ما تخلص.
+      </div>
+      <div id="keyStateBox"></div>
+      <div class="card">
+        <h3>🔑 تفعيل جديد</h3>
+        <p class="hint">الكود هيتولّد ويتسجل ويتزامن مع اللاب والموبايل على طول</p>
+        <div class="formGrid">
+          <div class="field"><label for="gCustomer">اسم العميل</label>
+            <input id="gCustomer" type="text" autocomplete="off"></div>
+          <div class="field"><label for="gPhone">رقم الموبايل / واتساب</label>
+            <input id="gPhone" type="tel" dir="ltr" autocomplete="off"></div>
+          <div class="field"><label for="gEmail">الإيميل (اختياري)</label>
+            <input id="gEmail" type="email" dir="ltr" autocomplete="off"></div>
+          <div class="field"><label for="gPlatform">المنصة</label>
+            <select id="gPlatform">
+              <option value="الموقع">🌐 الموقع</option>
+              <option value="exe">💻 exe (لاب)</option>
+              <option value="APK">📱 APK (موبايل)</option>
+            </select></div>
+          <div class="field full"><label for="gMachineId">Machine ID</label>
+            <input id="gMachineId" type="text" dir="ltr" autocomplete="off" spellcheck="false"
+              placeholder="XXXX-XXXX-XXXX-XXXX"></div>
+          <div class="field"><label for="gExpiry">تاريخ الانتهاء</label>
+            <input id="gExpiry" type="date"></div>
+          <div class="field">
+            <label class="checkRow"><input id="gPermanent" type="checkbox"> تفعيل دائم (من غير انتهاء)</label>
+          </div>
+          <div class="field"><label for="gEdition">الإصدار</label>
+            <input id="gEdition" type="text" dir="ltr" autocomplete="off" value="PRO"></div>
+          <div class="field"><label for="gPrice">السعر (ج.م)</label>
+            <input id="gPrice" type="number" min="0" step="any" dir="ltr" autocomplete="off"></div>
+          <div class="field"><label for="gPayment">حالة الدفع</label>
+            <select id="gPayment">
+              <option value="مدفوع">مدفوع</option>
+              <option value="جزئي">جزئي</option>
+              <option value="غير مدفوع">غير مدفوع</option>
+            </select></div>
+          <div class="field full"><label for="gNotes">ملحوظات (اختياري)</label>
+            <input id="gNotes" type="text" autocomplete="off"></div>
+        </div>
+        <button id="genBtn" class="btn btnPrimary">توليد الكود وحفظه</button>
+        <div id="genResult"></div>
+      </div>
+    </section>
+
+    <!-- الأمان -->
+    <section id="view-sec" hidden>
+      <div class="card">
+        <h3>🛡️ حالة الجلسة</h3>
+        <p class="hint">إيه اللي موجود في الذاكرة دلوقتي وإيه اللي مش موجود</p>
+        <div id="secState"></div>
+        <div class="dActions" style="max-width:340px">
+          <button id="publishRevBtn" class="btn btnGhost">نشر قائمة الإلغاء دلوقتي</button>
+          <button id="lockBtn2" class="btn btnDanger">🔒 قفل الجلسة ومسح كل حاجة من الذاكرة</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>إزاي النسخة دي محمية؟</h3>
+        <ul class="secList">
+          <li>الصفحة نفسها مفيهاش أي بيانات ولا أسرار — هي مجرد واجهة. البيانات مشفرة في الريبو الخاص ومفتاح فكها كلمة سر المزامنة بتاعتك.</li>
+          <li>التوكن وكلمة السر والمفتاح الخاص (لو موجود) عايشين في ذاكرة الصفحة بس: مش بيتحفظوا في المتصفح، وبيتمسحوا مع القفل أو بعد 10 دقايق خمول أو قفل الصفحة.</li>
+          <li>الصفحة ممنوعة تكلم أي موقع غير <span class="mono">api.github.com</span> (سياسة CSP صارمة)، ومفيهاش أي مكتبات أو خطوط خارجية.</li>
+          <li>التشفير نفسه بتاع اللاب والموبايل: AES-256-GCM ومفتاح مشتق من كلمة السر بـ PBKDF2 ‏600 ألف مرة.</li>
+          <li>أي تعديل بيتم بدمج مع أحدث نسخة على GitHub الأول، فمش هيضيع شغل اللاب أو الموبايل.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>⚠️ مخاطر باقية لازم تبقى عارفها</h3>
+        <ul class="secList">
+          <li><b>أي حد معاه التوكن + كلمة السر يقدر يفتح كل حاجة</b> — حافظ عليهم زي المفتاح الخاص بالظبط، ومتدخلهمش على جهاز مش بتاعك.</li>
+          <li>لو جهازك أو متصفحك مخترق (برنامج خبيث / إضافة خبيثة)، اللي في الذاكرة ممكن يتسرق أثناء الجلسة. مدير اللاب أأمن للتوليد.</li>
+          <li>الصفحة على رابط عام (مش مربوطة من الموقع وممنوعة من محركات البحث، بس الرابط نفسه مش سر) — الحماية الحقيقية هي التوكن وكلمة السر، مش إخفاء الرابط.</li>
+          <li>لو ملف المزامنة فيه المفتاح الخاص أصلاً (اختيار من اللاب)، فهو بيتنقل مشفر وبيتفك هنا في الذاكرة. لو عايز تلغي ده، اقفله من إعدادات مزامنة اللاب.</li>
+          <li>التوكن بصلاحية كتابة على الريبوين: لو اتسرب، اللي ياخده يقدر يعدل ملف المزامنة وقائمة الإلغاء — بس من غير كلمة السر مش هيعرف يقرا البيانات. اعمل توكن بمدة قصيرة وألغه فوراً لو شكيت.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- درج التفاصيل -->
+<div id="drawerWrap" hidden>
+  <div id="drawerBg"></div>
+  <div id="drawer"></div>
+</div>
+
+<!-- تأكيد -->
+<div id="modalWrap" hidden>
+  <div id="modalBg"></div>
+  <div id="modal">
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <div class="modalBtns">
+      <button id="modalCancel" class="btn btnGhost">رجوع</button>
+      <button id="modalOk" class="btn btnPrimary" style="width:auto">تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<div id="busy" hidden><div class="box"><div class="spinner"></div><span id="busyText">جاري...</span></div></div>
+<div id="toast" hidden></div>
+<script>
+/*CORE-BEGIN*/
+/* ===== Eduneers Activations Manager — core logic (no DOM) =====
+   Exact shared formats with the laptop (C#) and phone (Java) managers:
+   - sync.edbak: "EDBAK1" | iter int32 BE | salt16 | nonce12 | tag16 | cipher
+     AES-256-GCM, AAD="EDBAK1", key=PBKDF2-HMAC-SHA256(password, salt, iter)
+   - code: EDT1.{base32(payload) grouped 4}.{base32(sig) grouped 4}
+     payload EDUNEERS1|{MID}|{yyyy-MM-dd|PERMANENT}|{EDITION}
+     sig ECDSA P-256 + SHA-256, raw r||s (IEEE P1363)
+   - revocations.json: {"version":1,"updatedAt":ISO,"revoked":[sha256hex(
+     "EDUNEERS-REV1|"+MID), ...]} sorted
+   - merge: by Id, newer UpdatedAt wins, tie -> cancelled wins,
+     DeletedRecords tombstones, 180-day tombstone retention. */
+(function () {
+"use strict";
+const subtle = () => globalThis.crypto.subtle;
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+/* ---------- small helpers ---------- */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function bytesToB64(bytes) {
+  let bin = "";
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH)
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(bin);
+}
+function b64ToBytes(b64) {
+  const bin = atob(String(b64).replace(/\s+/g, ""));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function isoUtc(d) { return (d || new Date()).toISOString(); } // yyyy-MM-ddTHH:mm:ss.fffZ
+function isoUtcSec(d) { return isoUtc(d).replace(/\.\d{3}Z$/, "Z"); }
+function localStamp(d) { // "yyyy-MM-dd HH:mm" local, like the laptop issue Date
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+         " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function parseMs(s, isLocalStamp) {
+  if (!s || typeof s !== "string") return null;
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+  if (isLocalStamp && m)
+    return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)).getTime();
+  const t = Date.parse(s);
+  return Number.isNaN(t) ? null : t;
+}
+function effectiveUpdatedMs(r) {
+  const u = parseMs(r && r.UpdatedAt, false);
+  if (u != null) return u;
+  const d = parseMs(r && r.Date, true);
+  return d != null ? d : -Infinity;
+}
+function deletedMs(t) {
+  const v = parseMs(t && t.DeletedAt, false);
+  return v != null ? v : -Infinity;
+}
+
+/* ---------- machine id / base32 / code ---------- */
+function normalizeMachineId(input) {
+  if (!input) return null;
+  const hex = String(input).toUpperCase().replace(/[^0-9A-F]/g, "");
+  if (hex.length !== 16) return null;
+  return [0, 1, 2, 3].map(i => hex.substr(i * 4, 4)).join("-");
+}
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function base32Encode(data) {
+  let out = "", buffer = 0, bits = 0;
+  for (const b of data) {
+    buffer = (buffer << 8) | b; bits += 8;
+    while (bits >= 5) { bits -= 5; out += B32[(buffer >> bits) & 31]; }
+  }
+  if (bits > 0) out += B32[(buffer << (5 - bits)) & 31];
+  return out;
+}
+function base32Decode(s) {
+  const bytes = []; let buffer = 0, bits = 0;
+  for (const c of String(s).toUpperCase()) {
+    const v = B32.indexOf(c);
+    if (v < 0) throw new Error("base32");
+    buffer = (buffer << 5) | v; bits += 5;
+    if (bits >= 8) { bits -= 8; bytes.push((buffer >> bits) & 0xFF); }
+  }
+  return new Uint8Array(bytes);
+}
+function group4(s) {
+  const parts = [];
+  for (let i = 0; i < s.length; i += 4) parts.push(s.substr(i, 4));
+  return parts.join("-");
+}
+function buildLicensePayload(machineId, expiry, edition) {
+  return "EDUNEERS1|" + machineId + "|" + expiry + "|" + edition;
+}
+
+/* PEM (PKCS#8 or SEC1 EC) -> PKCS#8 DER for WebCrypto importKey.
+   SEC1 is wrapped: SEQ{ INT 0, SEQ{ OID ecPublicKey, OID P-256 },
+   OCTET STRING(sec1) }. A SEC1 [0] curve OID, when present, must be
+   P-256 — anything else is rejected instead of silently mis-signed. */
+function pemToPkcs8Der(pem) {
+  const b64 = String(pem || "")
+    .replace(/-----BEGIN [^-]+-----/g, "")
+    .replace(/-----END [^-]+-----/g, "")
+    .replace(/\s+/g, "");
+  if (!b64) throw new Error("no-pem");
+  let der;
+  try { der = b64ToBytes(b64); } catch (e) { throw new Error("bad-pem"); }
+  // Already PKCS#8? SEQ{ INT, SEQ{...}, OCTET } — try as-is first; the
+  // caller falls back to SEC1 wrapping if import fails. Detect SEC1:
+  // SEQ{ INT 1, OCTET STRING scalar, ... }
+  const readLen = (buf, pos) => {
+    let first = buf[pos++];
+    if (first < 0x80) return [first, pos];
+    const n = first & 0x7F; let len = 0;
+    for (let i = 0; i < n; i++) len = (len << 8) | buf[pos++];
+    return [len, pos];
+  };
+  try {
+    let pos = 0;
+    if (der[pos++] !== 0x30) throw new Error("x");
+    let r = readLen(der, pos); pos = r[1];
+    if (der[pos++] !== 0x02) throw new Error("x");
+    r = readLen(der, pos); pos = r[1] + r[0]; // skip version integer
+    const nextTag = der[pos];
+    if (nextTag === 0x30) return der;          // PKCS#8 AlgorithmIdentifier
+    if (nextTag !== 0x04) throw new Error("x"); // SEC1 octet string scalar
+    // SEC1: check optional [0] parameters OID == P-256 (1.2.840.10045.3.1.7)
+    pos++; r = readLen(der, pos); pos = r[1] + r[0];
+    if (pos < der.length && der[pos] === 0xA0) {
+      pos++; r = readLen(der, pos); pos = r[1];
+      if (der[pos] === 0x06) {
+        pos++; r = readLen(der, pos);
+        const oid = der.subarray(r[1], r[1] + r[0]);
+        const p256 = [0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03, 0x01, 0x07];
+        if (oid.length !== p256.length || !oid.every((v, i) => v === p256[i]))
+          throw new Error("not-p256");
+      }
+    }
+    const algId = new Uint8Array([0x30, 0x13,
+      0x06, 0x07, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02, 0x01,
+      0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03, 0x01, 0x07]);
+    const octet = derLenWrap(0x04, der);
+    const body = concatBytes([new Uint8Array([0x02, 0x01, 0x00]), algId, octet]);
+    return derLenWrap(0x30, body);
+  } catch (e) {
+    if (e && (e.message === "not-p256")) throw e;
+    throw new Error("bad-pem");
+  }
+}
+function derLenWrap(tag, content) {
+  const len = content.length;
+  let head;
+  if (len < 0x80) head = [tag, len];
+  else if (len < 0x100) head = [tag, 0x81, len];
+  else head = [tag, 0x82, (len >> 8) & 0xFF, len & 0xFF];
+  return concatBytes([new Uint8Array(head), content]);
+}
+function concatBytes(parts) {
+  const total = parts.reduce((a, p) => a + p.length, 0);
+  const out = new Uint8Array(total); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+async function importPrivateKey(pem) {
+  const der = pemToPkcs8Der(pem);
+  return subtle().importKey("pkcs8", der,
+    { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+}
+async function generateCode(privateKeyPem, machineId, expiry, edition) {
+  const key = await importPrivateKey(privateKeyPem);
+  const payload = enc.encode(buildLicensePayload(machineId, expiry, edition));
+  const sig = new Uint8Array(await subtle().sign(
+    { name: "ECDSA", hash: "SHA-256" }, key, payload)); // raw r||s
+  if (sig.length !== 64) throw new Error("bad-sig");
+  return "EDT1." + group4(base32Encode(payload)) + "." + group4(base32Encode(sig));
+}
+
+/* ---------- .edbak container ---------- */
+const MAGIC = enc.encode("EDBAK1");
+const ITERATIONS = 600000;
+async function deriveKey(password, salt, iterations) {
+  const base = await subtle().importKey("raw", enc.encode(password),
+    "PBKDF2", false, ["deriveKey"]);
+  return subtle().deriveKey(
+    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function edbakEncrypt(password, payloadObj) {
+  const plain = enc.encode(JSON.stringify(payloadObj));
+  const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const nonce = globalThis.crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(password, salt, ITERATIONS);
+  const sealed = new Uint8Array(await subtle().encrypt(
+    { name: "AES-GCM", iv: nonce, additionalData: MAGIC, tagLength: 128 },
+    key, plain)); // ciphertext || tag
+  const cipher = sealed.subarray(0, sealed.length - 16);
+  const tag = sealed.subarray(sealed.length - 16);
+  const head = new Uint8Array(6 + 4);
+  head.set(MAGIC, 0);
+  new DataView(head.buffer).setInt32(6, ITERATIONS, false); // big-endian
+  return concatBytes([head, salt, nonce, tag, cipher]);
+}
+async function edbakDecrypt(password, file) {
+  const header = 6 + 4 + 16 + 12 + 16;
+  if (!file || file.length < header ||
+      !MAGIC.every((v, i) => file[i] === v))
+    throw new Error("not-edbak");
+  const iterations = new DataView(file.buffer, file.byteOffset, file.byteLength)
+    .getInt32(6, false);
+  if (iterations < 100000 || iterations > 10000000)
+    throw new Error("bad-iterations");
+  let o = 10;
+  const salt = file.subarray(o, o + 16); o += 16;
+  const nonce = file.subarray(o, o + 12); o += 12;
+  const tag = file.subarray(o, o + 16); o += 16;
+  const cipher = file.subarray(o);
+  const key = await deriveKey(password, salt, iterations);
+  let plain;
+  try {
+    plain = await subtle().decrypt(
+      { name: "AES-GCM", iv: nonce, additionalData: MAGIC, tagLength: 128 },
+      key, concatBytes([cipher, tag])); // WebCrypto wants cipher||tag
+  } catch (e) { throw new Error("wrong-password"); }
+  return JSON.parse(dec.decode(plain));
+}
+
+/* ---------- records: tolerant normalize + canonical shape ---------- */
+const RECORD_FIELDS = ["Id", "Date", "Customer", "Phone", "Email", "Platform",
+  "MachineId", "Expiry", "Edition", "Price", "PaymentStatus", "Cancelled",
+  "Notes", "Code", "UpdatedAt"];
+function flexString(v) {
+  if (v == null) return "";
+  if (typeof v === "string") return v;
+  if (typeof v === "number") return String(v);
+  if (typeof v === "boolean") return v ? "true" : "false";
+  return "";
+}
+function flexBool(v) {
+  if (typeof v === "boolean") return v;
+  if (typeof v === "number") return v !== 0;
+  if (typeof v === "string") return /^(true|1)$/i.test(v.trim());
+  return false;
+}
+function normalizeRecord(r) {
+  const src = (r && typeof r === "object") ? r : {};
+  const out = {};
+  for (const k of Object.keys(src)) out[k] = src[k]; // keep unknown fields
+  for (const f of RECORD_FIELDS) {
+    if (f === "Cancelled") out[f] = flexBool(src[f]);
+    else out[f] = flexString(src[f]);
+  }
+  if (!out.Edition) out.Edition = "PRO";
+  if (!out.PaymentStatus) out.PaymentStatus = "مدفوع";
+  return out;
+}
+function canonicalRecord(r) { // field order matches the laptop serializer
+  const n = normalizeRecord(r);
+  const out = {};
+  for (const f of RECORD_FIELDS) out[f] = n[f];
+  for (const k of Object.keys(n))
+    if (!RECORD_FIELDS.includes(k)) out[k] = n[k];
+  return out;
+}
+function normalizeTombstone(t) {
+  const src = (t && typeof t === "object") ? t : {};
+  return {
+    Id: flexString(src.Id),
+    DeletedAt: flexString(src.DeletedAt),
+    MachineId: flexString(src.MachineId),
+    Cancelled: flexBool(src.Cancelled)
+  };
+}
+function normalizePayload(p) {
+  const src = (p && typeof p === "object") ? p : {};
+  const known = ["Version", "ExportedAt", "UpdatedAt", "DeviceName", "Records",
+    "PrivateKeyPem", "RevokedMachineIds", "DeletedRecords"];
+  const extras = {};
+  for (const k of Object.keys(src)) if (!known.includes(k)) extras[k] = src[k];
+  return {
+    Version: typeof src.Version === "number" ? src.Version : 2,
+    ExportedAt: flexString(src.ExportedAt),
+    UpdatedAt: flexString(src.UpdatedAt),
+    DeviceName: flexString(src.DeviceName),
+    Records: Array.isArray(src.Records) ? src.Records.map(normalizeRecord) : [],
+    PrivateKeyPem: (typeof src.PrivateKeyPem === "string" &&
+      src.PrivateKeyPem.trim()) ? src.PrivateKeyPem : null,
+    RevokedMachineIds: Array.isArray(src.RevokedMachineIds)
+      ? src.RevokedMachineIds.map(flexString).filter(Boolean) : [],
+    DeletedRecords: Array.isArray(src.DeletedRecords)
+      ? src.DeletedRecords.map(normalizeTombstone) : [],
+    _extras: extras
+  };
+}
+function buildSyncPayload(records, deleted, standaloneRevoked, privateKeyPem,
+                      deviceName, extras, now) {
+  const at = isoUtc(now || new Date());
+  const tombstones = mergeTombstones(deleted, null, now || new Date());
+  const payload = {
+    Version: 2,
+    ExportedAt: at,
+    UpdatedAt: at,
+    DeviceName: deviceName || "",
+    Records: records.map(canonicalRecord),
+    PrivateKeyPem: (privateKeyPem && String(privateKeyPem).trim())
+      ? privateKeyPem : null,
+    RevokedMachineIds: deriveRevokedMachineIds(records, tombstones,
+      standaloneRevoked),
+    DeletedRecords: tombstones
+  };
+  if (extras) for (const k of Object.keys(extras)) payload[k] = extras[k];
+  return payload;
+}
+
+/* ---------- merge (exact laptop/phone semantics) ---------- */
+const TOMBSTONE_RETENTION_MS = 180 * 24 * 3600 * 1000;
+function mergeTombstones(a, b, now) {
+  const byId = new Map();
+  for (const t of [].concat(a || [], b || [])) {
+    if (!t || !String(t.Id || "").trim()) continue;
+    const cur = byId.get(t.Id);
+    if (!cur || deletedMs(t) >= deletedMs(cur)) byId.set(t.Id, t);
+  }
+  const cutoff = (now || new Date()).getTime() - TOMBSTONE_RETENTION_MS;
+  return [...byId.values()]
+    .filter(t => deletedMs(t) === -Infinity || deletedMs(t) >= cutoff)
+    .sort((x, y) => deletedMs(x) - deletedMs(y));
+}
+function deriveRevokedMachineIds(records, deleted, standalone) {
+  const latestCancel = new Map();
+  const note = (mid, at) => {
+    const n = normalizeMachineId(mid);
+    if (!n) return;
+    if (!latestCancel.has(n) || at > latestCancel.get(n))
+      latestCancel.set(n, at);
+  };
+  for (const e of records) if (e.Cancelled) note(e.MachineId, effectiveUpdatedMs(e));
+  for (const t of deleted || []) if (t.Cancelled) note(t.MachineId, deletedMs(t));
+  for (const id of standalone || []) note(id, -Infinity);
+  const result = [];
+  for (const [mid, cancelAt] of latestCancel) {
+    const revived = records.some(e => !e.Cancelled &&
+      normalizeMachineId(e.MachineId) === mid &&
+      effectiveUpdatedMs(e) > cancelAt);
+    if (!revived) result.push(mid);
+  }
+  return result.sort();
+}
+/* Merge remote into local (mutates the local arrays passed in).
+   localDeleted is a {list} box so tombstone union/revival can replace it. */
+function mergeInto(local, remote, localDeletedBox, remoteDeleted, now, newId) {
+  const tombstones = mergeTombstones(localDeletedBox.list, remoteDeleted, now);
+  const tombById = new Map(tombstones.map(t => [t.Id, t]));
+  let added = 0, updated = 0, deletedCount = 0;
+  const byId = new Map();
+  local.forEach((e, i) => { if (String(e.Id || "").trim()) byId.set(e.Id, i); });
+
+  for (const r0 of remote) {
+    const r = normalizeRecord(r0);
+    if (!String(r.Id || "").trim()) {
+      if (local.some(e => e.MachineId === r.MachineId && e.Code === r.Code))
+        continue;
+      r.Id = newId();
+      byId.set(r.Id, local.length);
+      local.push(r); added++;
+      continue;
+    }
+    const tomb = tombById.get(r.Id);
+    if (tomb && deletedMs(tomb) >= effectiveUpdatedMs(r)) continue;
+    if (!byId.has(r.Id)) {
+      byId.set(r.Id, local.length);
+      local.push(r); added++;
+      continue;
+    }
+    const idx = byId.get(r.Id);
+    const l = local[idx];
+    const remoteAt = effectiveUpdatedMs(r), localAt = effectiveUpdatedMs(l);
+    if (remoteAt > localAt) { local[idx] = r; updated++; }
+    else if (remoteAt === localAt && r.Cancelled && !l.Cancelled) {
+      l.Cancelled = true; updated++;
+    }
+  }
+  for (let i = local.length - 1; i >= 0; i--) {
+    const e = local[i];
+    if (!String(e.Id || "").trim() || !tombById.has(e.Id)) continue;
+    if (deletedMs(tombById.get(e.Id)) >= effectiveUpdatedMs(e)) {
+      local.splice(i, 1); deletedCount++;
+    } else {
+      tombById.delete(e.Id); // edited after deletion: revived
+    }
+  }
+  localDeletedBox.list = tombstones.filter(t => tombById.has(t.Id));
+  return { added, updated, deleted: deletedCount };
+}
+function applyRevokedMachineIds(local, revokedMachineIds, payloadUpdatedAt) {
+  if (!revokedMachineIds || !revokedMachineIds.length) return 0;
+  const ids = new Set();
+  for (const id of revokedMachineIds) {
+    const n = normalizeMachineId(id);
+    if (n) ids.add(n);
+  }
+  if (!ids.size) return 0;
+  const payloadAt = parseMs(payloadUpdatedAt, false);
+  let changed = 0;
+  for (const e of local) {
+    if (e.Cancelled) continue;
+    const n = normalizeMachineId(e.MachineId);
+    if (!n || !ids.has(n)) continue;
+    if (payloadAt != null && effectiveUpdatedMs(e) >= payloadAt) continue;
+    e.Cancelled = true;
+    if (payloadAt != null) e.UpdatedAt = isoUtc(new Date(payloadAt));
+    changed++;
+  }
+  return changed;
+}
+
+/* ---------- status / stats / dashboard ---------- */
+function computeStatus(e, today) {
+  if (e.Cancelled) return "ملغي";
+  if (e.Expiry === "PERMANENT") return "مفعّل";
+  const m = String(e.Expiry || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) {
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const days = Math.round((d - t) / 86400000);
+    if (days < 0) return "منتهي";
+    if (days <= 30) return "ينتهي قريباً";
+    return "مفعّل";
+  }
+  return "مفعّل";
+}
+function priceValue(e) {
+  const v = parseFloat(String(e.Price || "").replace(/[^0-9.\-]/g, ""));
+  return Number.isNaN(v) ? 0 : v;
+}
+function computeStats(records, today) {
+  const st = records.map(e => computeStatus(e, today));
+  return {
+    total: records.length,
+    active: st.filter(s => s === "مفعّل" || s === "ينتهي قريباً").length,
+    expiringSoon: st.filter(s => s === "ينتهي قريباً").length,
+    expired: st.filter(s => s === "منتهي").length,
+    cancelled: records.filter(e => e.Cancelled).length,
+    collected: records.filter(e => e.PaymentStatus === "مدفوع")
+      .reduce((a, e) => a + priceValue(e), 0)
+  };
+}
+const PLATFORM_ICONS = { "الموقع": "🌐", "APK": "📱", "exe": "💻" };
+function byPlatform(records) {
+  const result = ["الموقع", "exe", "APK"].map(p => ({
+    platform: p, icon: PLATFORM_ICONS[p],
+    count: records.filter(e => e.Platform === p).length
+  }));
+  const others = new Map();
+  for (const e of records) {
+    if (["الموقع", "exe", "APK"].includes(e.Platform)) continue;
+    const name = String(e.Platform || "").trim() || "غير محددة";
+    others.set(name, (others.get(name) || 0) + 1);
+  }
+  for (const [name, count] of [...others.entries()].sort((a, b) => b[1] - a[1]))
+    result.push({ platform: name, icon: "⚡", count });
+  return result;
+}
+const ARABIC_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+function parseIssueDate(s) {
+  const t = parseMs(s, true);
+  return t == null ? null : new Date(t);
+}
+function perMonth(records, today, months) {
+  months = months || 6;
+  const result = [];
+  const first = new Date(today.getFullYear(), today.getMonth() - (months - 1), 1);
+  for (let i = 0; i < months; i++) {
+    const m = new Date(first.getFullYear(), first.getMonth() + i, 1);
+    const count = records.filter(e => {
+      const d = parseIssueDate(e.Date);
+      return d && d.getFullYear() === m.getFullYear() &&
+             d.getMonth() === m.getMonth();
+    }).length;
+    result.push({ label: ARABIC_MONTHS[m.getMonth()],
+      year: m.getFullYear(), month: m.getMonth() + 1, count });
+  }
+  return result;
+}
+function expiringSoonList(records, today, days) {
+  days = days == null ? 30 : days;
+  const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return records.filter(e => {
+    if (e.Cancelled || e.Expiry === "PERMANENT") return false;
+    const m = String(e.Expiry || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return false;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    const diff = Math.round((d - t) / 86400000);
+    return diff >= 0 && diff <= days;
+  }).sort((a, b) => String(a.Expiry).localeCompare(String(b.Expiry)));
+}
+function recentList(records, take) {
+  return records.map((e, i) => ({ e, i, d: parseIssueDate(e.Date) }))
+    .sort((a, b) => ((b.d ? b.d.getTime() : -Infinity) -
+                     (a.d ? a.d.getTime() : -Infinity)) || (a.i - b.i))
+    .slice(0, take || 5).map(x => x.e);
+}
+/* ---------- grouping: one user, many devices ----------
+   Same person = same normalized name AND a shared phone or email.
+   Same name with different contacts stays separate people; records with
+   no contact at all group together by name only (and never bridge two
+   different-contact people). Union-find so a record carrying both phone
+   and email links a phone-only record to an email-only one. */
+function normalizeIdentityName(v) {
+  return String(v || "")
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")   /* diacritics + tatweel */
+    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim().replace(/\s+/g, " ").toLowerCase();
+}
+function normalizeIdentityPhone(v) {
+  let d = String(v || "")
+    .replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c))
+    .replace(/\D/g, "");
+  if (d.startsWith("0020")) d = "0" + d.slice(4);       /* 00201x -> 01x */
+  else if (d.startsWith("20") && d.length === 12) d = "0" + d.slice(2);
+  return d.length >= 7 ? d : "";
+}
+function normalizeIdentityEmail(v) {
+  const e = String(v || "").trim().toLowerCase();
+  return /^[^@\s]+@[^@\s]+$/.test(e) ? e : "";
+}
+function groupRecords(records) {
+  const list = records || [];
+  const parent = list.map((_, i) => i);
+  const find = i => parent[i] === i ? i : (parent[i] = find(parent[i]));
+  const union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };
+  const seen = new Map(); /* identity bucket -> first index */
+  list.forEach((e, i) => {
+    const name = normalizeIdentityName(e.Customer);
+    const phone = normalizeIdentityPhone(e.Phone);
+    const email = normalizeIdentityEmail(e.Email);
+    const buckets = [];
+    if (name && phone) buckets.push("np:" + name + "|" + phone);
+    if (name && email) buckets.push("ne:" + name + "|" + email);
+    if (name && !phone && !email) buckets.push("n:" + name);
+    if (!name && phone) buckets.push("p:" + phone);
+    if (!name && email) buckets.push("e:" + email);
+    /* no name and no contact: unique bucket, never merges with anyone */
+    if (!buckets.length) buckets.push("solo:" + (e.Id || i));
+    for (const b of buckets) {
+      if (seen.has(b)) union(i, seen.get(b));
+      else seen.set(b, i);
+    }
+  });
+  const byRoot = new Map();
+  list.forEach((e, i) => {
+    const r = find(i);
+    if (!byRoot.has(r)) byRoot.set(r, []);
+    byRoot.get(r).push(e);
+  });
+  const platOrder = p => {
+    const k = ["الموقع", "exe", "APK"].indexOf(p);
+    return k < 0 ? 3 : k;
+  };
+  const groups = [];
+  for (const devices of byRoot.values()) {
+    devices.sort((a, b) => platOrder(a.Platform) - platOrder(b.Platform));
+    const name = devices.map(e => String(e.Customer || "").trim())
+      .find(Boolean) || "بدون اسم";
+    const phones = [...new Set(devices
+      .map(e => normalizeIdentityPhone(e.Phone)).filter(Boolean))].sort();
+    const emails = [...new Set(devices
+      .map(e => normalizeIdentityEmail(e.Email)).filter(Boolean))].sort();
+    const contact = devices.map(e => String(e.Phone || "").trim())
+      .find(Boolean) || devices.map(e => String(e.Email || "").trim())
+      .find(Boolean) || "";
+    groups.push({
+      /* stable across re-renders while the identity itself is unchanged */
+      key: normalizeIdentityName(name) + "|" + phones.join(",") +
+        "|" + emails.join(",") +
+        (name === "بدون اسم" && !phones.length && !emails.length
+          ? "|" + devices.map(e => e.Id || "").sort().join(",") : ""),
+      name, contact, devices
+    });
+  }
+  return groups;
+}
+function whatsAppMessage(e) {
+  const expiryText = e.Expiry === "PERMANENT" ? "دائم" : "حتى " + e.Expiry;
+  const name = String(e.Customer || "").trim() ? " " + e.Customer.trim() : "";
+  return "أهلاً" + name + " 👋\nكود تفعيل Eduneers Tools (" + e.Platform +
+    ") — " + expiryText + ":\n" + e.Code +
+    "\nالصقه في شاشة التفعيل وهيشتغل على جهازك على طول. أي مشكلة كلمني.";
+}
+
+/* ---------- revocations.json ---------- */
+async function revocationHash(machineId) {
+  const n = normalizeMachineId(machineId);
+  if (!n) return null;
+  const digest = await subtle().digest("SHA-256",
+    enc.encode("EDUNEERS-REV1|" + n));
+  return [...new Uint8Array(digest)]
+    .map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function deriveRevocationHashes(records, deleted, standalone) {
+  const mids = deriveRevokedMachineIds(records, deleted, standalone);
+  const hashes = [];
+  for (const mid of mids) {
+    const h = await revocationHash(mid);
+    if (h) hashes.push(h);
+  }
+  return hashes.sort();
+}
+function buildRevocationsJson(hashes, now) {
+  return JSON.stringify({
+    version: 1,
+    updatedAt: isoUtcSec(now || new Date()),
+    revoked: [...hashes].sort()
+  }, null, 2);
+}
+function parseRevocationHashes(json) {
+  try {
+    const obj = JSON.parse(json);
+    return Array.isArray(obj.revoked) ? obj.revoked.map(String) : null;
+  } catch (e) { return null; }
+}
+
+globalThis.EduneersCore = {
+  esc, bytesToB64, b64ToBytes, isoUtc, isoUtcSec, localStamp, parseMs,
+  effectiveUpdatedMs, deletedMs, normalizeMachineId, base32Encode,
+  base32Decode, group4, buildLicensePayload, pemToPkcs8Der, importPrivateKey,
+  generateCode, edbakEncrypt, edbakDecrypt, normalizeRecord,
+  canonicalRecord, normalizeTombstone, normalizePayload, buildSyncPayload,
+  mergeTombstones, deriveRevokedMachineIds, mergeInto,
+  applyRevokedMachineIds, computeStatus, priceValue, computeStats,
+  byPlatform, perMonth, expiringSoonList, recentList, whatsAppMessage,
+  normalizeIdentityName, normalizeIdentityPhone, normalizeIdentityEmail,
+  groupRecords,
+  revocationHash, deriveRevocationHashes, buildRevocationsJson,
+  parseRevocationHashes, PLATFORM_ICONS, ITERATIONS
+};
+})();
+/*CORE-END*/
+</script>
+<script>
+"use strict";
+const C = globalThis.EduneersCore;
+const $ = id => document.getElementById(id);
+const PRIVATE_OWNER = "Eng-MinaHanna", PRIVATE_REPO = "eduneers-activations-private";
+const PUBLIC_OWNER = "Eng-MinaHanna", PUBLIC_REPO = "Eduneers-Tools";
+const IDLE_LIMIT_MS = 10 * 60 * 1000;
+
+/* Session state — memory only. Never written to any browser storage. */
+const S = {
+  token: "", password: "", deviceName: "Web Manager",
+  records: [], deleted: [], standaloneRevoked: [],
+  payloadPrivateKeyPem: null, pastedPem: null, extras: {},
+  remoteSha: null, payloadUpdatedAt: "", payloadDevice: "",
+  dirty: false, revDirty: false, unlocked: false,
+  view: "dash", filter: "الكل", query: "", lastActivity: Date.now(),
+  selected: new Set(), expandedUsers: new Set(), collapsedUsers: new Set()
+};
+const newId = () => crypto.randomUUID().replace(/-/g, "");
+
+/* ---------- tiny DOM helpers (textContent only for record data) ---------- */
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+let toastTimer = null;
+function toast(msg, ms) {
+  const t = $("toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, ms || 4200);
+}
+let busyCount = 0;
+function busy(on, text) {
+  busyCount = Math.max(0, busyCount + (on ? 1 : -1));
+  if (text) $("busyText").textContent = text;
+  $("busy").hidden = busyCount === 0;
+}
+function confirmDialog(title, text, okLabel, danger) {
+  return new Promise(resolve => {
+    $("modalTitle").textContent = title;
+    $("modalText").textContent = text;
+    const ok = $("modalOk"), cancel = $("modalCancel");
+    ok.textContent = okLabel || "تأكيد";
+    ok.className = "btn " + (danger ? "btnDanger" : "btnPrimary");
+    ok.style.width = "auto";
+    $("modalWrap").hidden = false;
+    const done = v => {
+      $("modalWrap").hidden = true;
+      ok.onclick = cancel.onclick = $("modalBg").onclick = null;
+      resolve(v);
+    };
+    ok.onclick = () => done(true);
+    cancel.onclick = () => done(false);
+    $("modalBg").onclick = () => done(false);
+  });
+}
+async function copyText(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(okMsg || "اتنسخ ✓");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(okMsg || "اتنسخ ✓"); }
+    catch (e2) { toast("النسخ فشل — انسخه يدوياً", 6000); }
+    ta.remove();
+  }
+}
+
+/* ---------- GitHub Contents API (token goes only to api.github.com) ---------- */
+function describeGhError(status, owner, repo) {
+  if (status === 401) return "التوكن غلط أو منتهي — اعمل Fine-grained token جديد بصلاحية Contents: Read and write على الريبوين.";
+  if (status === 403) return "التوكن مالوش صلاحية كفاية على " + owner + "/" + repo + " — اتأكد إنه واخد Contents: Read and write على الريبو ده بالذات.";
+  if (status === 404) return "مش لاقي الريبو " + owner + "/" + repo + " — اتأكد إن التوكن واخد صلاحية عليه (الريبو الخاص بيبان 404 لو التوكن مالوش صلاحية).";
+  if (status === 409 || status === 422) return "الملف اتغيّر على GitHub أثناء الحفظ — هنعمل دمج ونحاول تاني.";
+  if (status >= 500) return "GitHub عنده مشكلة دلوقتي (" + status + ") — جرّب تاني بعد شوية.";
+  return "GitHub رد بخطأ (" + status + ") — راجع التوكن وجرّب تاني.";
+}
+class GhError extends Error {
+  constructor(status, owner, repo) {
+    super(describeGhError(status, owner, repo));
+    this.status = status;
+    this.conflict = status === 409 || status === 422;
+  }
+}
+async function gh(path, options) {
+  const url = "https://api.github.com" + path;
+  let resp;
+  try {
+    resp = await fetch(url, Object.assign({
+      cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
+      headers: {
+        "Authorization": "Bearer " + S.token,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      }
+    }, options || {}));
+  } catch (e) {
+    throw new Error("مفيش اتصال بـ GitHub — اتأكد من النت وجرّب تاني.");
+  }
+  return resp;
+}
+const contentsPath = (owner, repo, path) =>
+  "/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo) +
+  "/contents/" + path;
+/* Returns {sha, bytes} or null when the repo exists but the file does not. */
+async function ghGetFile(owner, repo, path) {
+  const resp = await gh(contentsPath(owner, repo, path));
+  if (resp.status === 404) {
+    const repoResp = await gh("/repos/" + encodeURIComponent(owner) + "/" +
+      encodeURIComponent(repo));
+    if (repoResp.ok) return null;
+    throw new GhError(repoResp.status, owner, repo);
+  }
+  if (!resp.ok) throw new GhError(resp.status, owner, repo);
+  const json = await resp.json();
+  return { sha: json.sha || "", bytes: C.b64ToBytes(json.content || "") };
+}
+async function ghPutFile(owner, repo, path, bytes, message, sha) {
+  const body = { message, content: C.bytesToB64(bytes) };
+  if (sha) body.sha = sha;
+  const resp = await gh(contentsPath(owner, repo, path), {
+    method: "PUT",
+    headers: {
+      "Authorization": "Bearer " + S.token,
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+  if (!resp.ok) throw new GhError(resp.status, owner, repo);
+  const json = await resp.json().catch(() => ({}));
+  return (json.content && json.content.sha) || "";
+}
+
+/* ---------- sync: pull / merge / push / publish revocations ---------- */
+function adoptRemotePayload(payload, replace) {
+  if (replace) {
+    S.records = payload.Records;
+    S.deleted = payload.DeletedRecords;
+    S.standaloneRevoked = payload.RevokedMachineIds.slice();
+  } else {
+    const box = { list: S.deleted };
+    C.mergeInto(S.records, payload.Records, box, payload.DeletedRecords,
+      new Date(), newId);
+    S.deleted = box.list;
+    S.standaloneRevoked = [...new Set(
+      S.standaloneRevoked.concat(payload.RevokedMachineIds))];
+  }
+  C.applyRevokedMachineIds(S.records, payload.RevokedMachineIds,
+    payload.UpdatedAt);
+  S.payloadPrivateKeyPem = payload.PrivateKeyPem;
+  S.extras = payload._extras || {};
+  S.payloadUpdatedAt = payload.UpdatedAt;
+  S.payloadDevice = payload.DeviceName;
+}
+async function pullRemote(replace) {
+  const file = await ghGetFile(PRIVATE_OWNER, PRIVATE_REPO, "sync.edbak");
+  if (!file) { S.remoteSha = null; return false; }
+  let payload;
+  try {
+    payload = C.normalizePayload(await C.edbakDecrypt(S.password, file.bytes));
+  } catch (e) {
+    if (e.message === "wrong-password")
+      throw new Error("كلمة سر المزامنة غلط — الملف ما اتفكش. اتأكد منها وجرّب تاني.");
+    if (e.message === "not-edbak" || e.message === "bad-iterations")
+      throw new Error("ملف sync.edbak على GitHub مش بصيغة .edbak سليمة — زامِن من اللاب الأول.");
+    throw e;
+  }
+  adoptRemotePayload(payload, replace);
+  S.remoteSha = file.sha;
+  return true;
+}
+async function publishRevocations() {
+  const hashes = await C.deriveRevocationHashes(
+    S.records, S.deleted, S.standaloneRevoked);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const existing = await ghGetFile(PUBLIC_OWNER, PUBLIC_REPO,
+      "revocations.json");
+    const remoteHashes = existing
+      ? C.parseRevocationHashes(new TextDecoder().decode(existing.bytes))
+      : null;
+    if (remoteHashes &&
+        JSON.stringify([...remoteHashes].sort()) === JSON.stringify(hashes)) {
+      S.revDirty = false; renderBanners();
+      return "same";
+    }
+    try {
+      await ghPutFile(PUBLIC_OWNER, PUBLIC_REPO, "revocations.json",
+        new TextEncoder().encode(C.buildRevocationsJson(hashes, new Date())),
+        "update revocations.json", existing ? existing.sha : null);
+      S.revDirty = false; renderBanners();
+      return "published";
+    } catch (e) {
+      if (e.conflict && attempt === 0) continue;
+      throw e;
+    }
+  }
+}
+/* Pull-merge-push so a phone/laptop change made after this page loaded
+   is merged in, never overwritten. Confirms happen before mutations. */
+async function saveAll() {
+  busy(true, "جاري الحفظ والمزامنة...");
+  try {
+    let lastErr = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const file = await ghGetFile(PRIVATE_OWNER, PRIVATE_REPO, "sync.edbak");
+        let shaToUse = null;
+        if (file) {
+          shaToUse = file.sha;
+          if (file.sha !== S.remoteSha) {
+            const payload = C.normalizePayload(
+              await C.edbakDecrypt(S.password, file.bytes));
+            adoptRemotePayload(payload, false);
+          }
+        }
+        const payload = C.buildSyncPayload(S.records, S.deleted,
+          S.standaloneRevoked, S.payloadPrivateKeyPem, S.deviceName,
+          S.extras, new Date());
+        const blob = await C.edbakEncrypt(S.password, payload);
+        S.remoteSha = await ghPutFile(PRIVATE_OWNER, PRIVATE_REPO,
+          "sync.edbak", blob,
+          "sync from " + S.deviceName + " " + payload.UpdatedAt, shaToUse);
+        S.payloadUpdatedAt = payload.UpdatedAt;
+        S.payloadDevice = S.deviceName;
+        S.dirty = false;
+        renderAll();
+        try { await publishRevocations(); }
+        catch (e) { S.revDirty = true; renderBanners(); }
+        return true;
+      } catch (e) {
+        lastErr = e;
+        if (e.conflict) { S.remoteSha = "__stale__"; continue; }
+        break;
+      }
+    }
+    S.dirty = true;
+    renderBanners();
+    toast("الحفظ فشل: " + (lastErr ? lastErr.message : ""), 8000);
+    return false;
+  } finally { busy(false); }
+}
+
+/* ---------- rendering ---------- */
+const AVATAR_COLORS = ["#F5A623", "#34D399", "#60A5FA", "#F472B6",
+  "#A78BFA", "#F87171", "#2DD4BF", "#FBBF24"];
+function avatarFor(e) {
+  const name = String(e.Customer || "").trim() || "بدون اسم";
+  const words = name.split(/\s+/).filter(Boolean);
+  const initials = words.length > 1
+    ? words[0][0] + words[1][0] : (words[0] ? words[0][0] : "؟");
+  let hash = 0;
+  /* seed by person, not device: all of a user's devices share one icon */
+  const seed = C.normalizeIdentityName(name) + "|" +
+    C.normalizeIdentityPhone(e.Phone) + "|" +
+    C.normalizeIdentityEmail(e.Email);
+  for (const ch of seed) hash = hash * 31 + ch.codePointAt(0);
+  const a = el("div", "avatar", initials);
+  a.style.background = AVATAR_COLORS[Math.abs(hash % AVATAR_COLORS.length)];
+  return a;
+}
+const fmtNum = n => Number(n || 0).toLocaleString("en-US",
+  { maximumFractionDigits: 2 });
+function statusPill(status) {
+  const cls = { "مفعّل": "pillActive", "ينتهي قريباً": "pillSoon",
+    "منتهي": "pillExpired", "ملغي": "pillCancelled" }[status] || "pillCancelled";
+  return el("span", "pill " + cls, status);
+}
+function paymentPill(p) {
+  const cls = { "مدفوع": "pillPaid", "جزئي": "pillPartial",
+    "غير مدفوع": "pillUnpaid" }[p] || "pillPartial";
+  return el("span", "pill " + cls, p || "—");
+}
+function renderBanners() {
+  $("dirtyBanner").hidden = !S.dirty;
+  if (S.dirty) $("dirtyText").textContent =
+    "في تعديلات لسه ما اتحفظتش على GitHub — متقفّلش الصفحة قبل ما تحفظ.";
+  $("revBanner").hidden = !S.revDirty;
+}
+function renderKpis() {
+  const st = C.computeStats(S.records, new Date());
+  const cards = [
+    ["🗂️", "chipBlue", fmtNum(st.total), "إجمالي التفعيلات"],
+    ["✅", "chipGreen", fmtNum(st.active), "مفعّل دلوقتي"],
+    ["⏰", "chipAmber", fmtNum(st.expiringSoon), "ينتهي خلال 30 يوم"],
+    ["🚫", "chipRed", fmtNum(st.cancelled), "ملغي"],
+    ["💰", "chipPurple", fmtNum(st.collected) + " ج.م", "الإيراد المحصّل"]
+  ];
+  const wrap = $("kpis"); wrap.textContent = "";
+  for (const [icon, chip, num, lbl] of cards) {
+    const card = el("div", "kpi");
+    card.append(el("div", "chip " + chip, icon));
+    const box = el("div");
+    box.append(el("div", "num", num), el("div", "lbl", lbl));
+    card.append(box);
+    wrap.append(card);
+  }
+}
+function renderCharts() {
+  const wrap = $("platformChart"); wrap.textContent = "";
+  const rows = C.byPlatform(S.records);
+  const max = Math.max(1, ...rows.map(r => r.count));
+  for (const r of rows) {
+    const row = el("div", "barRow");
+    row.append(el("div", "bl", r.icon + " " + r.platform));
+    const track = el("div", "barTrack");
+    const fill = el("div", "barFill");
+    fill.style.width = Math.round(r.count / max * 100) + "%";
+    track.append(fill);
+    row.append(track, el("div", "bv", fmtNum(r.count)));
+    wrap.append(row);
+  }
+  const months = C.perMonth(S.records, new Date(), 6);
+  const mWrap = $("monthChart"); mWrap.textContent = "";
+  const mMax = Math.max(1, ...months.map(m => m.count));
+  for (const m of months) {
+    const col = el("div", "monthCol");
+    col.append(el("div", "mv", fmtNum(m.count)));
+    const bar = el("div", "monthBar");
+    bar.style.height = Math.max(3, Math.round(m.count / mMax * 92)) + "px";
+    col.append(bar, el("div", "ml", m.label));
+    mWrap.append(col);
+  }
+}
+function miniRow(e, rightNode) {
+  const row = el("div", "miniRow");
+  row.append(avatarFor(e));
+  const who = el("div", "who");
+  who.append(el("b", null, String(e.Customer || "").trim() || "بدون اسم"));
+  who.append(el("span", null,
+    (C.PLATFORM_ICONS[e.Platform] || "⚡") + " " + (e.Platform || "—") +
+    " • " + (e.Expiry === "PERMANENT" ? "دائم" : "ينتهي " + e.Expiry)));
+  row.append(who);
+  if (rightNode) row.append(rightNode);
+  row.onclick = () => openDrawer(e.Id);
+  return row;
+}
+function renderDashLists() {
+  const today = new Date();
+  const exp = C.expiringSoonList(S.records, today, 30).slice(0, 6);
+  const expWrap = $("expiringList"); expWrap.textContent = "";
+  if (!exp.length) expWrap.append(el("div", "empty", "مفيش تفعيلات هتنتهي قريب 🎉"));
+  for (const e of exp) {
+    const days = Math.round((new Date(e.Expiry + "T00:00:00") -
+      new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
+    expWrap.append(miniRow(e, el("span", "pill pillSoon",
+      days === 0 ? "النهارده" : "بعد " + days + " يوم")));
+  }
+  const recent = C.recentList(S.records, 6);
+  const recWrap = $("recentList"); recWrap.textContent = "";
+  if (!recent.length) recWrap.append(el("div", "empty", "لسه مفيش تفعيلات."));
+  for (const e of recent)
+    recWrap.append(miniRow(e, statusPill(C.computeStatus(e, today))));
+}
+const FILTERS = ["الكل", "مفعّل", "ينتهي قريباً", "منتهي", "ملغي"];
+function filteredRecords() {
+  const today = new Date();
+  const q = S.query.trim().toLowerCase();
+  return C.recentList(S.records, S.records.length).filter(e => {
+    if (S.filter !== "الكل" && C.computeStatus(e, today) !== S.filter)
+      return false;
+    if (!q) return true;
+    return [e.Customer, e.Phone, e.Email, e.MachineId, e.Code, e.Platform]
+      .join(" ").toLowerCase().includes(q);
+  });
+}
+function renderTabs() {
+  const today = new Date();
+  const wrap = $("filterTabs"); wrap.textContent = "";
+  for (const f of FILTERS) {
+    const count = f === "الكل" ? S.records.length
+      : S.records.filter(e => C.computeStatus(e, today) === f).length;
+    const b = el("button", S.filter === f ? "active" : null);
+    b.append(document.createTextNode(f + " "));
+    b.append(el("span", "cnt", "(" + fmtNum(count) + ")"));
+    b.onclick = () => { S.filter = f; renderTabs(); renderCards(); };
+    wrap.append(b);
+  }
+}
+function renderSelBar() {
+  const n = S.selected.size;
+  $("selBar").hidden = n === 0;
+  if (n) $("selCount").textContent = "محدد: " + deviceCountLabel(n);
+}
+/* Grouped records: one card per user; clicking it expands that user's
+   devices, and clicking a device opens the existing drawer. While a
+   search is active matching users auto-expand (a manual collapse is
+   remembered until the query changes). */
+function isUserExpanded(key) {
+  return S.query.trim() ? !S.collapsedUsers.has(key)
+                        : S.expandedUsers.has(key);
+}
+function toggleUser(key) {
+  if (isUserExpanded(key)) {
+    S.expandedUsers.delete(key); S.collapsedUsers.add(key);
+  } else {
+    S.collapsedUsers.delete(key); S.expandedUsers.add(key);
+  }
+  renderCards();
+}
+function deviceCountLabel(n) {
+  return n === 1 ? "جهاز واحد" : n === 2 ? "جهازين" : fmtNum(n) + " أجهزة";
+}
+function deviceSubCard(e, today, onSelChange) {
+  const card = el("div",
+    "devCard" + (S.selected.has(e.Id) ? " selected" : ""));
+  card.tabIndex = 0;
+  const head = el("div", "devHead");
+  head.append(el("span", "plat",
+    (C.PLATFORM_ICONS[e.Platform] || "⚡") + " " + (e.Platform || "—")));
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  check.className = "recCheck";
+  check.checked = S.selected.has(e.Id);
+  check.setAttribute("aria-label",
+    "تحديد جهاز " + (e.Platform || "") + " لـ" +
+    (String(e.Customer || "").trim() || "بدون اسم"));
+  check.onclick = ev => ev.stopPropagation();
+  check.onchange = () => {
+    if (check.checked) S.selected.add(e.Id);
+    else S.selected.delete(e.Id);
+    card.classList.toggle("selected", check.checked);
+    renderSelBar();
+    if (onSelChange) onSelChange();
+  };
+  head.append(check);
+  card.append(head);
+  const meta = el("div", "recMeta");
+  const metaRow = (k, vNode) => {
+    meta.append(el("span", "k", k));
+    const v = el("span", "v");
+    if (typeof vNode === "string") v.textContent = vNode;
+    else v.append(vNode);
+    meta.append(v);
+  };
+  metaRow("Machine ID", el("span", "mono", e.MachineId || "—"));
+  metaRow("الانتهاء",
+    e.Expiry === "PERMANENT" ? "دائم ♾️" : (e.Expiry || "—"));
+  metaRow("السعر",
+    String(e.Price || "").trim() ? fmtNum(C.priceValue(e)) + " ج.م" : "—");
+  card.append(meta);
+  const pills = el("div", "recPills");
+  pills.append(statusPill(C.computeStatus(e, today)),
+    paymentPill(e.PaymentStatus));
+  card.append(pills);
+  const act = el("div", "recActions");
+  const viewBtn = el("button", "rowBtn", "عرض");
+  viewBtn.type = "button";
+  viewBtn.onclick = ev => { ev.stopPropagation(); openDrawer(e.Id); };
+  const copyBtn = el("button", "rowBtn", "نسخ الكود");
+  copyBtn.type = "button";
+  copyBtn.onclick = ev => {
+    ev.stopPropagation();
+    if (e.Code) copyText(e.Code, "كود التفعيل اتنسخ ✓");
+    else toast("السجل ده مالوش كود محفوظ", 5000);
+  };
+  act.append(viewBtn, copyBtn);
+  card.append(act);
+  card.onclick = ev => { ev.stopPropagation(); openDrawer(e.Id); };
+  card.onkeydown = ev => {
+    if (ev.target === card && (ev.key === "Enter" || ev.key === " ")) {
+      ev.preventDefault(); ev.stopPropagation(); openDrawer(e.Id);
+    }
+  };
+  return card;
+}
+function renderCards() {
+  const today = new Date();
+  const rows = filteredRecords();
+  /* Selection survives search/filter re-renders; only ids of records that
+     no longer exist at all are dropped. Memory only, cleared on lock. */
+  const alive = new Set(S.records.map(e => e.Id));
+  for (const id of [...S.selected]) if (!alive.has(id)) S.selected.delete(id);
+  renderSelBar();
+  const groups = C.groupRecords(rows);
+  const allGroups = C.groupRecords(S.records);
+  const totalById = new Map();
+  for (const g of allGroups)
+    for (const e of g.devices) totalById.set(e.Id, g.devices.length);
+  const summary = $("resultsSummary");
+  if (!rows.length) {
+    summary.textContent = "";
+  } else {
+    let text = "ظاهر " + fmtNum(groups.length) + " مستخدم • " +
+      deviceCountLabel(rows.length);
+    if (rows.length !== S.records.length)
+      text += " — من إجمالي " + fmtNum(allGroups.length) + " مستخدم • " +
+        deviceCountLabel(S.records.length);
+    summary.textContent = text;
+  }
+  const grid = $("recordsGrid"); grid.textContent = "";
+  $("recordsEmpty").hidden = rows.length > 0;
+  for (const g of groups) {
+    const expanded = isUserExpanded(g.key);
+    const total = totalById.get(g.devices[0].Id) || g.devices.length;
+    const card = el("article",
+      "recCard userCard" + (expanded ? " expanded" : ""));
+    card.tabIndex = 0;
+    card.setAttribute("aria-expanded", expanded ? "true" : "false");
+    card.setAttribute("aria-label",
+      g.name + " — " + deviceCountLabel(total));
+    const head = el("div", "recHead");
+    const rep = g.devices.find(e => C.normalizeIdentityPhone(e.Phone)) ||
+      g.devices.find(e => C.normalizeIdentityEmail(e.Email)) || g.devices[0];
+    head.append(avatarFor(rep));
+    const who = el("div", "who");
+    who.append(el("b", null, g.name));
+    who.append(el("span", null, g.contact || "من غير بيانات تواصل"));
+    head.append(who);
+    const checkAll = document.createElement("input");
+    checkAll.type = "checkbox";
+    checkAll.className = "recCheck";
+    checkAll.setAttribute("aria-label",
+      "تحديد كل أجهزة " + g.name + " الظاهرة");
+    const syncCheckAll = () => {
+      const n = g.devices.filter(e => S.selected.has(e.Id)).length;
+      checkAll.checked = n === g.devices.length;
+      checkAll.indeterminate = n > 0 && n < g.devices.length;
+      card.classList.toggle("selected", n > 0);
+    };
+    syncCheckAll();
+    checkAll.onclick = ev => ev.stopPropagation();
+    checkAll.onchange = () => {
+      for (const e of g.devices) {
+        if (checkAll.checked) S.selected.add(e.Id);
+        else S.selected.delete(e.Id);
+      }
+      renderCards();
+    };
+    head.append(checkAll);
+    const chev = el("button", "chev", "⌄");
+    chev.type = "button";
+    chev.setAttribute("aria-label",
+      (expanded ? "إغلاق أجهزة " : "عرض أجهزة ") + g.name);
+    chev.onclick = ev => { ev.stopPropagation(); toggleUser(g.key); };
+    head.append(chev);
+    card.append(head);
+    const plats = el("div", "platIcons");
+    plats.append(el("span", "countBadge", deviceCountLabel(total)));
+    const platCounts = new Map();
+    for (const e of g.devices) {
+      const p = String(e.Platform || "").trim() || "غير محددة";
+      platCounts.set(p, (platCounts.get(p) || 0) + 1);
+    }
+    for (const [p, n] of platCounts)
+      plats.append(el("span", "pi",
+        (C.PLATFORM_ICONS[p] || "⚡") + " " + p +
+        (n > 1 ? " ×" + fmtNum(n) : "")));
+    card.append(plats);
+    const statusCounts = new Map();
+    for (const e of g.devices) {
+      const st = C.computeStatus(e, today);
+      statusCounts.set(st, (statusCounts.get(st) || 0) + 1);
+    }
+    const pills = el("div", "recPills");
+    for (const st of ["مفعّل", "ينتهي قريباً", "منتهي", "ملغي"]) {
+      const n = statusCounts.get(st);
+      if (!n) continue;
+      const pill = statusPill(st);
+      if (n > 1) pill.textContent = st + " ×" + fmtNum(n);
+      pills.append(pill);
+    }
+    card.append(pills);
+    if (!expanded) {
+      card.append(el("div", "userHint",
+        "اضغط لعرض " + (total === 1 ? "الجهاز" : "الأجهزة") + " ⌄"));
+    } else {
+      if (g.devices.length !== total)
+        card.append(el("div", "userHint",
+          "ظاهر " + fmtNum(g.devices.length) + " من " +
+          deviceCountLabel(total) + " حسب البحث/الفلتر"));
+      const devGrid = el("div", "devGrid");
+      for (const e of g.devices)
+        devGrid.append(deviceSubCard(e, today, syncCheckAll));
+      card.append(devGrid);
+    }
+    card.onclick = () => toggleUser(g.key);
+    card.onkeydown = ev => {
+      if (ev.target === card && (ev.key === "Enter" || ev.key === " ")) {
+        ev.preventDefault(); toggleUser(g.key);
+      }
+    };
+    grid.append(card);
+  }
+}
+function renderKeyState() {
+  const wrap = $("keyStateBox"); wrap.textContent = "";
+  if (S.pastedPem) {
+    wrap.append(el("div", "infoBox",
+      "🔑 في مفتاح خاص ملصوق للجلسة دي بس (مش هيتحفظ ولا هيتزامن). " +
+      "هيتمسح مع قفل الجلسة."));
+  } else if (S.payloadPrivateKeyPem) {
+    wrap.append(el("div", "infoBox",
+      "🔑 المفتاح الخاص موجود في ملف المزامنة (اختيار مفعّل من اللاب) " +
+      "واتفك في ذاكرة الصفحة للجلسة دي. التوليد من اللاب يفضل أأمن."));
+  } else {
+    wrap.append(el("div", "warnBox",
+      "🔑 ملف المزامنة مفيهوش مفتاح خاص، فالتوليد من الويب محتاج تلصق " +
+      "المفتاح هنا للجلسة دي بس — أو ولّد من اللاب (الأأمن). " +
+      "المفتاح الملصوق مش بيتحفظ ومش بيتبعت لأي مكان."));
+  }
+  const det = el("details", "help");
+  det.append(el("summary", null,
+    S.pastedPem ? "تغيير / مسح المفتاح الملصوق" : "لصق مفتاح خاص للجلسة دي بس"));
+  const ta = el("textarea");
+  ta.dir = "ltr"; ta.spellcheck = false; ta.autocomplete = "off";
+  ta.placeholder = "-----BEGIN PRIVATE KEY-----";
+  ta.style.cssText = "width:100%;border:1.5px solid var(--line);border-radius:12px;" +
+    "padding:11px 13px;margin:10px 0;font-family:Consolas,monospace;font-size:12.5px";
+  const useBtn = el("button", "btn btnGhost btnSm", "اعتماد المفتاح للجلسة");
+  useBtn.onclick = async () => {
+    const pem = ta.value.trim();
+    if (!pem) { toast("الصق المفتاح الأول", 4000); return; }
+    try {
+      await C.importPrivateKey(pem);
+      S.pastedPem = pem;
+      ta.value = "";
+      renderKeyState(); renderSecState();
+      toast("المفتاح اتعتمد للجلسة دي بس ✓");
+    } catch (e) {
+      toast(e.message === "not-p256"
+        ? "المفتاح ده مش ECDSA P-256 — لازم مفتاح التفعيل الأصلي."
+        : "المفتاح مش PEM سليم (PKCS#8 أو EC).", 7000);
+    }
+  };
+  det.append(ta, useBtn);
+  if (S.pastedPem) {
+    const clearBtn = el("button", "btn btnDanger btnSm", "مسح المفتاح الملصوق");
+    clearBtn.style.marginInlineStart = "8px";
+    clearBtn.onclick = () => {
+      S.pastedPem = null; renderKeyState(); renderSecState();
+      toast("المفتاح الملصوق اتمسح من الذاكرة ✓");
+    };
+    det.append(clearBtn);
+  }
+  wrap.append(det);
+}
+function renderSecState() {
+  const wrap = $("secState"); if (!wrap) return;
+  wrap.textContent = "";
+  const rows = [
+    ["اسم الجهاز", S.deviceName],
+    ["عدد السجلات", fmtNum(S.records.length)],
+    ["آخر مزامنة معروفة",
+      (S.payloadUpdatedAt || "—") +
+      (S.payloadDevice ? " من " + S.payloadDevice : "")],
+    ["المفتاح الخاص",
+      S.pastedPem ? "ملصوق للجلسة دي بس"
+      : S.payloadPrivateKeyPem ? "موجود في ملف المزامنة (في الذاكرة دلوقتي)"
+      : "مش موجود في الجلسة دي"],
+    ["تعديلات غير محفوظة", S.dirty ? "أيوه — احفظ قبل القفل" : "لا"],
+    ["قائمة الإلغاء", S.revDirty ? "محتاجة نشر" : "منشورة ومحدثة"]
+  ];
+  for (const [k, v] of rows) {
+    const f = el("div", "dField");
+    f.append(el("span", "k", k), el("span", "v", v));
+    wrap.append(f);
+  }
+  $("syncInfo").textContent = S.payloadUpdatedAt
+    ? "آخر مزامنة: " + S.payloadUpdatedAt.replace("T", " ").replace(/\..*$/, "") +
+      (S.payloadDevice ? " • " + S.payloadDevice : "")
+    : "لسه مفيش مزامنة";
+}
+function renderAll() {
+  renderBanners(); renderKpis(); renderCharts(); renderDashLists();
+  renderTabs(); renderCards(); renderKeyState(); renderSecState();
+}
+
+/* ---------- drawer ---------- */
+let drawerId = null;
+function openDrawer(id) {
+  const e = S.records.find(r => r.Id === id);
+  if (!e) return;
+  drawerId = id;
+  const today = new Date();
+  const d = $("drawer"); d.textContent = "";
+  const close = el("button", "closeX", "✕");
+  close.onclick = closeDrawer;
+  d.append(close);
+  d.append(el("h3", null, String(e.Customer || "").trim() || "بدون اسم"));
+  const sub = el("div", "dsub");
+  sub.append(statusPill(C.computeStatus(e, today)));
+  sub.append(document.createTextNode("  " +
+    (C.PLATFORM_ICONS[e.Platform] || "⚡") + " " + (e.Platform || "—") +
+    " • إصدار " + (e.Edition || "PRO")));
+  d.append(sub);
+  const fields = [
+    ["Machine ID", e.MachineId, true],
+    ["رقم الواتساب", e.Phone, true],
+    ["الإيميل", e.Email, true],
+    ["تاريخ الإصدار", e.Date, false],
+    ["الانتهاء", e.Expiry === "PERMANENT" ? "دائم" : e.Expiry, false],
+    ["السعر", String(e.Price || "").trim() ? fmtNum(C.priceValue(e)) + " ج.م" : "—", false],
+    ["حالة الدفع", e.PaymentStatus, false],
+    ["آخر تعديل", e.UpdatedAt ? e.UpdatedAt.replace("T", " ").replace(/\..*$/, "") : "—", false]
+  ];
+  if (String(e.Notes || "").trim()) fields.push(["ملحوظات", e.Notes, false]);
+  for (const [k, v, mono] of fields) {
+    const f = el("div", "dField");
+    f.append(el("span", "k", k));
+    f.append(el("span", "v" + (mono ? " mono" : ""), v || "—"));
+    d.append(f);
+  }
+  if (e.Code) d.append(el("div", "codeBox", e.Code));
+  const actions = el("div", "dActions");
+  const mk = (label, cls, fn) => {
+    const b = el("button", "btn " + cls, label);
+    b.onclick = fn; actions.append(b); return b;
+  };
+  if (e.Code) {
+    mk("📋 نسخ كود التفعيل", "btnPrimary", () =>
+      copyText(e.Code, "كود التفعيل اتنسخ ✓"));
+    mk("💬 نسخ رسالة واتساب", "btnGreen", () =>
+      copyText(C.whatsAppMessage(e), "رسالة الواتساب اتنسخت ✓"));
+    mk("فتح واتساب للعميل", "btnGhost", () => {
+      let digits = String(e.Phone || "").replace(/\D/g, "");
+      if (digits.startsWith("0")) digits = "20" + digits.slice(1);
+      const url = digits.length >= 10
+        ? "https://wa.me/" + digits + "?text=" +
+          encodeURIComponent(C.whatsAppMessage(e))
+        : "https://wa.me/?text=" + encodeURIComponent(C.whatsAppMessage(e));
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+  }
+  if (e.Cancelled) {
+    mk("✅ إعادة تفعيل", "btnGreen", () => toggleCancel(e, false));
+  } else {
+    mk("🚫 إلغاء التفعيل", "btnDanger", () => toggleCancel(e, true));
+  }
+  mk("🗑️ حذف السجل", "btnGhost", () => deleteRecord(e));
+  d.append(actions);
+  $("drawerWrap").hidden = false;
+  requestAnimationFrame(() => $("drawerWrap").classList.add("open"));
+}
+function closeDrawer() {
+  drawerId = null;
+  $("drawerWrap").classList.remove("open");
+  setTimeout(() => { $("drawerWrap").hidden = true; $("drawer").textContent = ""; }, 260);
+}
+$("drawerBg").onclick = closeDrawer;
+
+/* ---------- mutations (confirm first, then save) ---------- */
+async function toggleCancel(e, cancel) {
+  const name = String(e.Customer || "").trim() || "العميل";
+  const ok = await confirmDialog(
+    cancel ? "إلغاء تفعيل " + name + "؟" : "إعادة تفعيل " + name + "؟",
+    cancel
+      ? "جهاز العميل هيتحظر: أول ما برنامجه يتصل بالإنترنت هيتقفل عنده التفعيل.\n" +
+        "التعديل هيتزامن مع اللاب والموبايل وقائمة الإلغاء هتتنشر على الموقع."
+      : "الحظر هيتشال عن جهاز العميل وكوده هيرجع يشتغل.\n" +
+        "التعديل هيتزامن مع اللاب والموبايل وقائمة الإلغاء هتتحدث على الموقع.",
+    cancel ? "أيوه، إلغاء التفعيل" : "أيوه، إعادة التفعيل", cancel);
+  if (!ok) return;
+  e.Cancelled = cancel;
+  e.UpdatedAt = C.isoUtc(new Date());
+  closeDrawer(); renderAll();
+  if (await saveAll())
+    toast(cancel ? "اتلغى التفعيل واتنشر الحظر ✓" : "رجع التفعيل ✓");
+}
+async function deleteRecord(e) {
+  const name = String(e.Customer || "").trim() || "العميل";
+  const ok = await confirmDialog("حذف سجل " + name + "؟",
+    e.Cancelled
+      ? "السجل هيتمسح من هنا ومن اللاب والموبايل بعد المزامنة، وجهازه هيفضل محظور في قائمة الإلغاء زي ما هو — الحذف مش هيفك الحظر عنه."
+      : "السجل هيتمسح من هنا ومن اللاب والموبايل بعد المزامنة. كود العميل نفسه هيفضل شغال لحد ما ينتهي — لو عايز تقفله، اعمل «إلغاء التفعيل» بدل الحذف.",
+    "أيوه، احذف السجل", true);
+  if (!ok) return;
+  S.records = S.records.filter(r => r.Id !== e.Id);
+  S.deleted = S.deleted.filter(t => t.Id !== e.Id);
+  S.deleted.push({
+    Id: e.Id, DeletedAt: C.isoUtc(new Date()),
+    MachineId: e.MachineId || "", Cancelled: !!e.Cancelled
+  });
+  closeDrawer(); renderAll();
+  if (await saveAll()) toast("السجل اتحذف واتزامن ✓");
+}
+async function generate() {
+  const mid = C.normalizeMachineId($("gMachineId").value);
+  if (!mid) { toast("Machine ID مش سليم — لازم 16 خانة hex (XXXX-XXXX-XXXX-XXXX).", 7000); return; }
+  const permanent = $("gPermanent").checked;
+  const expiry = permanent ? "PERMANENT" : $("gExpiry").value;
+  if (!permanent && !/^\d{4}-\d{2}-\d{2}$/.test(expiry)) {
+    toast("اختار تاريخ انتهاء أو علّم على «تفعيل دائم».", 6000); return;
+  }
+  const edition = $("gEdition").value.trim() || "PRO";
+  if (!/^[A-Za-z0-9_-]+$/.test(edition)) {
+    toast("الإصدار لازم حروف/أرقام إنجليزي بس (زي PRO).", 6000); return;
+  }
+  const keyPem = S.pastedPem || S.payloadPrivateKeyPem;
+  if (!keyPem) {
+    toast("مفيش مفتاح خاص في الجلسة — الصقه فوق أو ولّد من اللاب.", 8000);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  const customer = $("gCustomer").value.trim();
+  const dup = S.records.find(r =>
+    C.normalizeMachineId(r.MachineId) === mid && !r.Cancelled);
+  const ok = await confirmDialog("توليد تفعيل جديد؟",
+    "العميل: " + (customer || "بدون اسم") + "\n" +
+    "المنصة: " + $("gPlatform").value + " • الانتهاء: " +
+    (permanent ? "دائم" : expiry) + " • الإصدار: " + edition + "\n" +
+    "Machine ID: " + mid +
+    (dup ? "\n\n⚠️ الجهاز ده له تفعيل شغال أصلاً (" +
+      (String(dup.Customer || "").trim() || "بدون اسم") + ") — الكود الجديد هيحل محله على الجهاز." : "") +
+    "\n\nالكود هيتولّد بالمفتاح الخاص في المتصفح وهيتسجل ويتزامن فوراً.",
+    "أيوه، ولّد واحفظ", false);
+  if (!ok) return;
+  busy(true, "جاري توليد الكود...");
+  let code;
+  try {
+    code = await C.generateCode(keyPem, mid, expiry, edition);
+  } catch (e) {
+    busy(false);
+    toast(e.message === "not-p256"
+      ? "المفتاح ده مش ECDSA P-256."
+      : "المفتاح الخاص مش سليم — التوليد فشل.", 8000);
+    return;
+  }
+  busy(false);
+  const now = new Date();
+  const record = C.normalizeRecord({
+    Id: newId(), Date: C.localStamp(now), Customer: customer,
+    Phone: $("gPhone").value.trim(), Email: $("gEmail").value.trim(),
+    Platform: $("gPlatform").value, MachineId: mid, Expiry: expiry,
+    Edition: edition, Price: $("gPrice").value.trim(),
+    PaymentStatus: $("gPayment").value, Cancelled: false,
+    Notes: $("gNotes").value.trim(), Code: code, UpdatedAt: C.isoUtc(now)
+  });
+  S.records.unshift(record);
+  renderAll();
+  const saved = await saveAll();
+  const res = $("genResult"); res.textContent = "";
+  const box = el("div", "resultBox");
+  box.append(el("h4", null, saved
+    ? "✅ الكود اتولّد واتحفظ واتزامن"
+    : "⚠️ الكود اتولّد بس لسه ما اتحفظش — دوس «حفظ الآن» فوق قبل ما تقفل"));
+  box.append(el("div", "codeBox", code));
+  const row = el("div");
+  row.style.cssText = "display:flex;gap:9px;flex-wrap:wrap";
+  const b1 = el("button", "btn btnPrimary btnSm", "📋 نسخ الكود");
+  b1.style.width = "auto";
+  b1.onclick = () => copyText(code, "كود التفعيل اتنسخ ✓");
+  const b2 = el("button", "btn btnGreen btnSm", "💬 نسخ رسالة واتساب");
+  b2.style.width = "auto";
+  b2.onclick = () => copyText(C.whatsAppMessage(record),
+    "رسالة الواتساب اتنسخت ✓");
+  row.append(b1, b2);
+  box.append(row);
+  res.append(box);
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ---------- views / navigation ---------- */
+const VIEW_META = {
+  dash: ["لوحة التحكم", "نظرة عامة على التفعيلات والمبيعات"],
+  records: ["السجلات", "كل أكواد التفعيل الصادرة وحالتها"],
+  gen: ["توليد تفعيل", "كود جديد لعميل — بيتحفظ ويتزامن فوراً"],
+  sec: ["الأمان والجلسة", "حالة الجلسة والمخاطر وطريقة الحماية"]
+};
+function showView(view) {
+  S.view = view;
+  for (const v of Object.keys(VIEW_META))
+    $("view-" + v).hidden = v !== view;
+  document.querySelectorAll(".sideNav button").forEach(b =>
+    b.classList.toggle("active", b.dataset.view === view));
+  $("viewTitle").textContent = VIEW_META[view][0];
+  $("viewCrumb").textContent = VIEW_META[view][1];
+}
+document.querySelectorAll(".sideNav button").forEach(b =>
+  b.onclick = () => showView(b.dataset.view));
+$("searchIn").addEventListener("input", e => {
+  S.query = e.target.value;
+  S.collapsedUsers.clear();
+  if (S.query && S.view !== "records") showView("records");
+  renderCards();
+});
+$("refreshBtn").onclick = async () => {
+  busy(true, "جاري جلب أحدث نسخة...");
+  try {
+    const had = await pullRemote(!S.dirty);
+    renderAll();
+    toast(had ? "اتحدثت البيانات من GitHub ✓"
+              : "لسه مفيش ملف مزامنة على GitHub", 5000);
+  } catch (e) { toast(e.message, 8000); }
+  finally { busy(false); }
+};
+$("retrySaveBtn").onclick = () => saveAll();
+$("retryRevBtn").onclick = async () => {
+  busy(true, "جاري نشر قائمة الإلغاء...");
+  try { await publishRevocations(); toast("قائمة الإلغاء اتنشرت ✓"); }
+  catch (e) { toast("النشر فشل: " + e.message, 8000); }
+  finally { busy(false); }
+};
+$("publishRevBtn").onclick = $("retryRevBtn").onclick;
+$("selClearBtn").onclick = () => { S.selected.clear(); renderCards(); };
+$("genBtn").onclick = generate;
+$("gPermanent").onchange = e => { $("gExpiry").disabled = e.target.checked; };
+
+/* ---------- lock / unlock / idle ---------- */
+function wipeSession() {
+  S.token = ""; S.password = "";
+  S.records = []; S.deleted = []; S.standaloneRevoked = [];
+  S.payloadPrivateKeyPem = null; S.pastedPem = null; S.extras = {};
+  S.remoteSha = null; S.payloadUpdatedAt = ""; S.payloadDevice = "";
+  S.dirty = false; S.revDirty = false; S.unlocked = false;
+  S.query = ""; S.filter = "الكل"; S.selected.clear();
+  S.expandedUsers.clear(); S.collapsedUsers.clear();
+  for (const id of ["tokenIn", "passIn", "searchIn", "gCustomer", "gPhone",
+      "gEmail", "gMachineId", "gPrice", "gNotes"])
+    $(id).value = "";
+  $("genResult").textContent = "";
+  $("recordsGrid").textContent = "";
+  $("resultsSummary").textContent = "";
+  $("selBar").hidden = true;
+  $("kpis").textContent = "";
+  closeDrawer();
+}
+function lock(auto) {
+  const wasDirty = S.dirty;
+  wipeSession();
+  $("app").hidden = true;
+  $("lockScreen").hidden = false;
+  const msg = $("lockMsg");
+  if (auto) {
+    msg.textContent = "🔒 الجلسة اتقفلت تلقائياً بعد 10 دقايق خمول، وكل حاجة اتمسحت من الذاكرة." +
+      (wasDirty ? " تنبيه: كان في تعديلات غير محفوظة واتمسحت مع القفل." : "");
+    msg.hidden = false;
+  } else {
+    msg.textContent = "🔒 الجلسة اتقفلت وكل حاجة اتمسحت من الذاكرة.";
+    msg.hidden = false;
+  }
+  $("lockErr").hidden = true;
+}
+$("lockBtn").onclick = async () => {
+  if (S.dirty) {
+    const ok = await confirmDialog("تقفل وفي تعديلات غير محفوظة؟",
+      "التعديلات اللي لسه ما اتحفظتش على GitHub هتضيع مع القفل.",
+      "أيوه، اقفل وضيّعها", true);
+    if (!ok) return;
+  }
+  lock(false);
+};
+$("lockBtn2").onclick = $("lockBtn").onclick;
+window.addEventListener("beforeunload", () => { wipeSession(); });
+for (const ev of ["pointerdown", "keydown", "touchstart"])
+  window.addEventListener(ev, () => { S.lastActivity = Date.now(); },
+    { passive: true });
+setInterval(() => {
+  if (!S.unlocked) return;
+  const left = IDLE_LIMIT_MS - (Date.now() - S.lastActivity);
+  if (left <= 0) { lock(true); return; }
+  const s = Math.ceil(left / 1000);
+  $("idleClock").textContent =
+    String(Math.floor(s / 60)).padStart(2, "0") + ":" +
+    String(s % 60).padStart(2, "0");
+}, 1000);
+
+async function unlock() {
+  const token = $("tokenIn").value.trim();
+  const password = $("passIn").value;
+  const err = $("lockErr");
+  err.hidden = true; $("lockMsg").hidden = true;
+  if (!token) { err.textContent = "حط GitHub token الأول."; err.hidden = false; return; }
+  if (!password) { err.textContent = "حط كلمة سر المزامنة."; err.hidden = false; return; }
+  S.token = token; S.password = password;
+  S.deviceName = $("deviceIn").value.trim() || "Web Manager";
+  $("unlockBtn").disabled = true;
+  busy(true, "جاري فتح المدير وفك التشفير...");
+  try {
+    const had = await pullRemote(true);
+    S.unlocked = true;
+    S.lastActivity = Date.now();
+    $("tokenIn").value = ""; $("passIn").value = "";
+    $("lockScreen").hidden = true;
+    $("app").hidden = false;
+    showView("dash");
+    renderAll();
+    toast(had
+      ? "أهلاً بيك 👋 اتفتح المدير — " + fmtNum(S.records.length) + " سجل"
+      : "لسه مفيش ملف مزامنة — أول حفظ هيعمله. زامِن من اللاب الأول لو عندك بيانات هناك.", 6500);
+  } catch (e) {
+    S.token = ""; S.password = "";
+    err.textContent = e.message;
+    err.hidden = false;
+  } finally {
+    $("unlockBtn").disabled = false;
+    busy(false);
+  }
+}
+$("unlockBtn").onclick = unlock;
+for (const id of ["tokenIn", "passIn", "deviceIn"])
+  $(id).addEventListener("keydown", e => { if (e.key === "Enter") unlock(); });
+
+/* default expiry: one year from today */
+(function () {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() + 1);
+  $("gExpiry").value = d.toISOString().slice(0, 10);
+})();
+</script>
+</body>
+</html>
