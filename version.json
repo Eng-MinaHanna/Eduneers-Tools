@@ -1,1 +1,13 @@
-{"apk": {"downloadUrl": "https://eng-minahanna.github.io/Eduneers-Tools/", "version": "1.6.0", "versionCode": 16}, "build": "2026-12-17.5", "exe": {"downloadUrl": "https://eng-minahanna.github.io/Eduneers-Tools/", "version": "2.7.0"}, "notes": "إصلاحات مراجعة الحسابات كاملة + أداتان جديدتان: حساب الإضاءة Lumen وتحسين معامل القدرة APFC، وكثافات ACUD الفعلية للعاصمة، وExact/Breakdown بتعريف الكتاب، وشورت سيركت بـ cmax، واتزان فازات، وحماية طلمبة حريق MCP."}
+{
+  "apk": {
+    "downloadUrl": "https://eng-minahanna.github.io/Eduneers-Tools/",
+    "version": "1.7.0",
+    "versionCode": 17
+  },
+  "build": "2026-12-18.1",
+  "exe": {
+    "downloadUrl": "https://eng-minahanna.github.io/Eduneers-Tools/",
+    "version": "2.8.0"
+  },
+  "notes": "اختيار كود التصميم: مصري وIEC وNEC وIEEE وسعودي وقطري وأبوظبي وكويتي — جهد وتردد وحدود هبوط جهد وتباين وكثافات وPF وملء تراي/مواسير وعملة حسب الكود، مع حماية القيم المعدّلة يدويًا وعدم مسح الصفوف. القيم غير الموثقة متعلمة استرشادية."
+}
