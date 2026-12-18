@@ -603,6 +603,18 @@ body.print-sld #sldPrintArea svg{width:100%;height:auto;display:block}
 .acc-btn.danger:hover{border-color:var(--red)}
 .user-box{display:flex;align-items:center;gap:10px}
 .account-bar [hidden]{display:none!important} /* single-state account UI: hidden must win over flex */
+/* Google/account lives collapsed inside «المزيد» (Mina: not prominent;
+   local save is the default, Google sync is opt-in for whoever wants it) */
+details.account-settings{margin:14px 0 4px}
+details.account-settings>summary{cursor:pointer;list-style:none;font-weight:800;
+  color:var(--muted);padding:10px 14px;border:1px solid var(--line);
+  border-radius:12px;background:var(--panel);min-height:44px;
+  display:flex;align-items:center;gap:8px}
+details.account-settings>summary::-webkit-details-marker{display:none}
+details.account-settings .account-bar{margin-top:10px}
+nav.tabs details.account-settings{margin-top:18px}
+nav.tabs details.account-settings .account-bar{flex-direction:column;align-items:stretch}
+nav.tabs details.account-settings .acc-btn{justify-content:center;min-height:48px}
 .user-box img{width:32px;height:32px;border-radius:50%;border:1px solid var(--line2)}
 .user-box .email{font-weight:700;direction:ltr;unicode-bidi:embed;font-size:.92rem}
 @media (max-width:640px){.account-bar{padding:14px}.account-bar .acc-btn{flex:1 1 auto;justify-content:center}}
@@ -638,7 +650,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-18.8";
+window.__EDUNEERS_BUILD__ = "2026-12-18.9";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -739,10 +751,12 @@ window.__EDUNEERS_BUILD__ = "2026-12-18.8";
 </div>
 <div class="wrap">
 
+<details class="account-settings" id="accountSettings" data-nosync>
+<summary><span aria-hidden="true">▾</span><span>المزيد — الحساب والحفظ على جوجل (اختياري)</span></summary>
 <div class="account-bar" data-nosync>
   <div>
-    <div class="acc-title">حسابك وبياناتك</div>
-    <div class="acc-sub">سجّل دخول بجوجل وجداولك هتتحفظ تلقائياً في Google Sheet على حسابك إنت، ومش هتتمسح غير لو إنت عملت Reset.</div>
+    <div class="acc-title">الحفظ والمزامنة</div>
+    <div class="acc-sub">بياناتك بتتحفظ تلقائياً على الجهاز ده وده الافتراضي، من غير أي تسجيل دخول. لو عايز مزامنة على أجهزتك، سجّل دخول بجوجل وجداولك هتتحفظ في Google Sheet على حسابك إنت، ومش هتتمسح غير لو إنت عملت Reset.</div>
   </div>
   <span class="sync-status" id="syncStatus" role="status" aria-live="polite"></span>
   <button type="button" class="acc-btn primary" id="loginBtn">تسجيل الدخول بجوجل</button>
@@ -754,6 +768,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-18.8";
   <a class="acc-btn" id="sheetLink" href="#" target="_blank" rel="noopener" hidden>فتح الشيت بتاعي</a>
   <button type="button" class="acc-btn danger" id="resetBtn">Reset — مسح بياناتي</button>
 </div>
+</details>
 
 
 
@@ -4776,7 +4791,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-18.8"></script>
+<script src="config.js?v=2026-12-18.9"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -7092,7 +7107,7 @@ render();
 })();
 </script>
 
-<script src="photos-data.js?v=2026-12-18.8"></script>
+<script src="photos-data.js?v=2026-12-18.9"></script>
 <!-- eduneers-learn-book-layer -->
 <style id="eduneers-learn-css">
 #mLearn[hidden],#mLearn [hidden]{display:none!important}
@@ -10072,7 +10087,7 @@ else build();
   h1,h2,h3{font-family:var(--wfont-head)}
   .wrap{max-width:1460px;display:grid;grid-template-columns:276px minmax(0,1fr);
         column-gap:22px;align-items:start}
-  .account-bar,header.top{grid-column:1/-1;min-width:0}
+  header.top{grid-column:1/-1;min-width:0}
   nav.tabs{grid-column:1;grid-row:3;position:sticky;top:14px;margin-top:18px;
     padding:14px;border:1px solid var(--line);border-radius:20px;
     background:rgba(16,22,31,.94);max-height:calc(100vh - 28px);overflow-y:auto;
@@ -10344,6 +10359,8 @@ function init(){
     '<div class="w-preview">مثال: تيار الشورت سيركت والهبوط في الجهد 380V</div></div></div>');
   sideExtra.appendChild(fontBox);
   nav.appendChild(sideExtra);
+  var accSet=document.getElementById("accountSettings");
+  if(accSet)nav.appendChild(accSet); /* المزيد collapsed in sidebar */
   fontBox.querySelector("#wFontSize").addEventListener("input",function(e){
     var s=lsGet("eduneers-web-font",{size:16.5,family:"def"});
     s.size=parseFloat(e.target.value);lsSet("eduneers-web-font",s);applyFont();});
@@ -10832,7 +10849,7 @@ function onToken(resp){
 }
 function initAuth(){
   if(!clientId()){
-    setStatus("وضع الزائر — بياناتك بتتحفظ على الجهاز ده بس", "warn");
+    setStatus("الحفظ المحلي شغال — بياناتك بتتحفظ تلقائياً على الجهاز ده");
     return;
   }
   var tries = 0;
@@ -10876,8 +10893,8 @@ function boot(){
   var restored = loadLocal();
   if(restored) setStatus("تم استرجاع بياناتك المحفوظة على الجهاز");
   else setStatus(clientId()
-    ? "وضع الزائر — سجّل دخول بجوجل عشان بياناتك تتحفظ في Google Sheet على حسابك"
-    : "وضع الزائر — بياناتك بتتحفظ على الجهاز ده بس", clientId() ? "" : "warn");
+    ? "الحفظ المحلي شغال تلقائياً على الجهاز ده — مزامنة جوجل اختيارية من «المزيد»"
+    : "الحفظ المحلي شغال — بياناتك بتتحفظ تلقائياً على الجهاز ده");
   initAuth();
   document.addEventListener("input", function(){ if(!restoring) scheduleSave(); }, true);
   document.addEventListener("change", function(){ if(!restoring) scheduleSave(); }, true);
