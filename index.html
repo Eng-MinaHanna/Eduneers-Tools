@@ -637,7 +637,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-18.4";
+window.__EDUNEERS_BUILD__ = "2026-12-18.5";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -4763,7 +4763,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-18.4"></script>
+<script src="config.js?v=2026-12-18.5"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -10605,6 +10605,428 @@ window.__eduneersLicensing = { verifyCode: verifyCode, machineId: machineId, bas
   pickNewestRevCandidate: pickNewestRevCandidate,
   readRevocationCache: readRevocationCache,
   isRevoked: function(){ return revoked; } };
+})();
+</script>
+<!-- eduneers-web-mobile-layer: phone theme parity with the APK.
+     <=768px only: bottom nav (الرئيسية/الأدوات/آلة حاسبة/تعلم وتذكر/
+     المزيد), home cards + search, tool back-bar, single column,
+     card-per-row tables, large touch targets. Navigation clicks the
+     existing web-layer/tab buttons; calculations, Google login/Sheets,
+     licensing, code selector and diagram debounce untouched.
+     Desktop layout (>768px) is unchanged. -->
+<style id="eduneers-web-mobile-css">
+  #wmNav,#wmToolBar,#wmSearch,.wm-sheet,.wm-backdrop{display:none}
+  @media (max-width:768px){
+    html{overflow-x:clip}
+    body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));overflow-x:clip;
+      -webkit-tap-highlight-color:transparent;line-height:1.65}
+    .wrap{display:block;max-width:640px;margin-inline:auto;
+      padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));
+      min-width:0}
+    nav.tabs{display:none!important}
+    header.top{padding:calc(18px + env(safe-area-inset-top,0px)) 0 4px}
+    .logo{width:46px;height:46px;border-radius:14px}
+    .brand h1{font-size:1.45rem}
+    .tagline{font-size:.92rem}
+    body[data-wview="tool"] header.top,body[data-wview="calc"] header.top,
+    body[data-wview="learn"] header.top{display:none!important}
+    body[data-wview="tool"] footer{display:none!important}
+    .account-bar{flex-direction:column;align-items:stretch;gap:10px}
+    .acc-btn{min-height:48px;justify-content:center}
+    section.panel,#wHome,#mCalc,#mLearn,footer{min-width:0;max-width:100%}
+    section.panel{padding:14px 0 6px}
+
+    /* home like the app */
+    #wHome{padding:16px 0 8px}
+    #wHome h2{font-size:1.3rem}
+    #wmSearch{display:block;width:100%;min-height:52px;border-radius:16px;
+      border:1px solid var(--line);background:var(--panel);color:var(--text);
+      padding:10px 16px;font-size:1rem;font-family:inherit;margin:4px 0 16px}
+    .w-grid{grid-template-columns:1fr 1fr;gap:14px}
+    .w-card{min-height:128px;padding:18px 16px;border-radius:20px;gap:9px}
+    .w-card:active{transform:scale(.985)}
+    .w-card .w-name{font-size:1rem}
+    .w-card .w-desc{font-size:.85rem}
+    .w-chip{min-height:44px;padding:8px 16px}
+
+    /* sticky tool back-bar */
+    #wmToolBar{display:none;position:sticky;top:0;z-index:45;
+      padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px;
+      background:linear-gradient(180deg,rgba(12,17,24,.97),rgba(12,17,24,.92));
+      backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+      align-items:center;gap:10px}
+    body[data-wview="tool"] #wmToolBar{display:flex}
+    #wmBack{min-height:48px;padding:8px 18px;border-radius:999px;
+      border:1px solid var(--line2);background:var(--panel);color:var(--amber2);
+      font-weight:800;font-size:.95rem;flex:0 0 auto;font-family:inherit}
+    #wmToolTitle{font-weight:800;font-size:1.08rem;line-height:1.4;min-width:0}
+
+    /* calm single-column forms, large touch targets */
+    .layout{grid-template-columns:1fr;gap:16px}
+    .result-card{position:static}
+    .grid2,.grid3,.dyn-main-grid{grid-template-columns:1fr;gap:14px}
+    #panel-t11 .grid2,#panel-t12 .grid2,.est-row .grid2{grid-template-columns:1fr}
+    .card{padding:20px 18px;border-radius:20px;min-width:0}
+    .panel-head h2{font-size:1.28rem}
+    label.lbl{font-size:.95rem;line-height:1.6}
+    input[type="text"],input[type="search"],select,textarea{min-height:52px;
+      font-size:1rem;border-radius:14px;max-width:100%}
+    .seg button{min-height:48px;font-size:.95rem}
+    .preset,.btn-soft,.copy-btn,.dyn-crit{min-height:48px;font-size:.92rem;padding-inline:16px}
+    .icon-btn{width:48px;height:48px}
+    details.expander>summary{min-height:48px}
+    .stat-grid,.ls-totals,.dyn-totals,.est-res{grid-template-columns:1fr 1fr;gap:12px}
+    .est-methods{grid-template-columns:1fr}
+    .stat .note{display:none}
+    svg{max-width:100%}
+    .sld-scroll{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-width:100%}
+    .ls-scroll-hint{display:none!important}
+
+    /* tray/conduit/trunking rows: card per row, label above field */
+    .data-head,.rows-head{display:none}
+    .data-row,.cable-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      gap:12px;align-items:end;background:var(--panel2);border:1px solid var(--line);
+      border-radius:16px;padding:14px;margin-bottom:14px;max-width:100%}
+    .data-row .field,.cable-row .field{min-width:0;margin-bottom:0}
+    .data-row .field:first-child{grid-column:1/-1}
+    .data-row .field[data-label]::before,.cable-row .field[data-label]::before{
+      content:attr(data-label);display:block;color:var(--muted);font-size:.86rem;
+      font-weight:700;line-height:1.55;margin-bottom:5px}
+    .data-row input[type="text"],.data-row select,.cable-row input[type="text"]{
+      width:100%;max-width:100%;min-width:0}
+    .data-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+    .data-actions .icon-btn{flex:1 1 0;min-width:0;width:auto;height:48px;margin:0}
+    .cable-row .icon-btn,.cable-row .remove-btn{width:100%;min-width:0;height:48px;margin:0}
+
+    /* load/dynamic tables -> card per row (same as APK; !important
+       defeats the inline min-width set by applyColumnGroups) */
+    .ls-wrap{overflow:visible;border:0;background:transparent;max-height:none;
+      max-width:100%;min-width:0}
+    table.ls{display:block;width:100%!important;min-width:0!important;max-width:100%;
+      font-size:.95rem;border-collapse:separate}
+    table.ls thead{display:none}
+    table.ls tbody{display:block;max-width:100%;min-width:0}
+    table.ls tbody tr{display:block;background:var(--panel);border:1px solid var(--line);
+      border-radius:18px;padding:6px 16px 14px;margin-bottom:14px;
+      box-shadow:0 6px 18px rgba(0,0,0,.2);max-width:100%;min-width:0}
+    table.ls tbody tr.row-selected{border-color:rgba(255,176,32,.6)}
+    table.ls td{display:flex;flex-direction:column;align-items:stretch;gap:5px;
+      width:100%;max-width:100%;padding:10px 0;border:0;
+      border-bottom:1px solid rgba(38,52,73,.55);text-align:start;position:static;
+      box-shadow:none;background:transparent;white-space:normal;min-width:0;
+      overflow-wrap:anywhere}
+    table.ls td:last-child{border-bottom:0}
+    table.ls td::before{content:attr(data-label);color:var(--muted);font-size:.86rem;
+      font-weight:700;line-height:1.55}
+    table.ls td:nth-child(1),table.ls td:nth-child(2){position:static;
+      inset-inline-start:auto;background:transparent;box-shadow:none;min-width:0}
+    table.ls td.rownum,table.ls td[hidden]{display:none!important}
+    table.ls td.ls-desc,table.ls td.ls-status{min-width:0}
+    table.ls td input[type="text"],table.ls td select,table.ls td .dyn-crit{
+      width:100%;max-width:100%;min-width:0!important;min-height:48px;font-size:.97rem}
+    table.ls td input.ls-name{font-weight:800;font-size:1.02rem}
+    table.ls td .dyn-crit{white-space:normal;line-height:1.5}
+    table.ls td.res{background:transparent;font-weight:800;font-size:1.02rem;line-height:1.6}
+    table.ls td.res .sub{display:block;color:var(--faint);font-size:.82rem;font-weight:600}
+    table.ls td .ls-factor{white-space:normal}
+    table.ls td.ls-actions{flex-direction:row;flex-wrap:wrap;gap:10px}
+    table.ls td.ls-actions::before{content:none}
+    table.ls td.ls-actions .icon-btn{flex:1 1 0;min-width:0;width:auto;height:48px;margin:0}
+    table.ls td .gov-pill,table.ls td .pill{align-self:flex-start;max-width:100%;
+      white-space:normal;text-align:center;overflow-wrap:anywhere;line-height:1.55}
+
+    /* estimate/rack tables + learn tables: fit, wrap, no sideways */
+    .est-table{font-size:.92rem;table-layout:fixed;width:100%}
+    .est-table td{overflow-wrap:anywhere}
+    .est-table td:last-child{white-space:normal}
+    #mLearn{padding-top:14px}
+    #mLearn .lr-grid{grid-template-columns:1fr 1fr;gap:12px}
+    #mLearn .lr-photos{grid-template-columns:1fr 1fr}
+    #mLearn .lr-photo img{height:130px}
+    #mLearn .lr-tw{overflow:visible}
+    #mLearn .lr-tw table{width:100%;table-layout:fixed}
+    #mLearn th,#mLearn td{overflow-wrap:anywhere;font-size:.88rem;padding:.5rem}
+    #mCalc{margin:10px auto 6px}
+    .mc-key{min-height:52px}
+
+    /* sticky result above the bottom nav */
+    #summaryBar{inset-inline:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));
+      border-radius:16px;padding:10px 14px;z-index:55}
+    #summaryClose{width:44px;height:44px}
+    #wToast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+
+    /* bottom nav, same five destinations as the app */
+    #wmNav{position:fixed;inset-inline:0;bottom:0;z-index:60;display:flex;
+      background:rgba(13,19,28,.97);backdrop-filter:blur(14px);
+      -webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
+      padding-bottom:env(safe-area-inset-bottom,0px)}
+    #wmNav button{flex:1;min-height:64px;border:0;background:transparent;
+      color:var(--muted);display:flex;flex-direction:column;align-items:center;
+      justify-content:center;gap:3px;font-size:.78rem;font-weight:700;
+      padding:8px 2px 6px;font-family:inherit;min-width:0}
+    #wmNav button svg{width:23px;height:23px}
+    #wmNav button.wm-active{color:var(--amber2)}
+    #wmNav button:active{background:rgba(255,176,32,.08)}
+    body.lic-locked #wmNav,body.revoked #wmNav{display:none!important}
+
+    /* sheets: tools picker + more */
+    .wm-backdrop{display:block;position:fixed;inset:0;z-index:70;
+      background:rgba(4,7,12,.62);opacity:0;pointer-events:none;transition:opacity .2s}
+    .wm-backdrop.wm-open{opacity:1;pointer-events:auto}
+    .wm-sheet{display:block;position:fixed;inset-inline:0;bottom:0;z-index:71;
+      max-height:88vh;overflow-y:auto;background:var(--panel);
+      border-top:1px solid var(--line2);border-radius:22px 22px 0 0;
+      padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px));
+      transform:translateY(105%);transition:transform .24s ease;
+      box-shadow:0 -18px 50px rgba(0,0,0,.55);visibility:hidden}
+    .wm-sheet.wm-open{transform:none;visibility:visible}
+    .wm-grab{width:44px;height:5px;border-radius:99px;background:var(--line2);margin:2px auto 14px}
+    .wm-sheet h2{font-size:1.15rem;font-weight:800;margin:0 0 14px}
+    .wm-pick{width:100%;min-height:60px;display:flex;align-items:center;gap:13px;
+      text-align:start;border:1px solid var(--line);background:var(--panel2);
+      border-radius:16px;padding:10px 14px;margin-bottom:10px;color:var(--text);
+      font-weight:700;font-size:.97rem;font-family:inherit}
+    .wm-pick .wm-ic{width:42px;height:42px;flex:0 0 auto;border-radius:12px;
+      display:grid;place-items:center;background:var(--amber-soft);color:var(--amber2);
+      border:1px solid rgba(255,176,32,.3)}
+    .wm-pick .wm-ic svg{width:22px;height:22px}
+    .wm-pick .wm-chev{margin-inline-start:auto;color:var(--faint);font-size:1.3rem}
+    .wm-set{border:1px solid var(--line);border-radius:16px;padding:16px;
+      margin-bottom:14px;background:var(--panel2)}
+    .wm-set h3{margin:0 0 12px;font-size:1rem}
+    .wm-set label{display:block;color:var(--muted);font-size:.9rem;margin:10px 0 6px}
+    .wm-set input[type="range"]{width:100%;min-height:44px;accent-color:var(--amber)}
+    .wm-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .wm-seg button{min-height:48px;border-radius:12px;border:1px solid var(--line);
+      background:var(--panel);color:var(--text);font-weight:700;font-family:inherit;font-size:.95rem}
+    .wm-seg button.on{border-color:var(--amber);color:var(--amber2);background:var(--amber-soft)}
+    .wm-wide-btn{width:100%;min-height:52px;border-radius:12px;
+      border:1px solid var(--amber);background:var(--amber-soft);color:var(--amber2);
+      font-weight:800;font-family:inherit;font-size:1rem;margin-bottom:10px}
+    .wm-version{color:var(--faint);font-size:.86rem;text-align:center;margin-top:16px}
+    #wmMore .account-bar{margin-bottom:14px}
+    .lic-card{max-height:92vh;overflow-y:auto}
+  }
+  @media print{#wmNav,#wmToolBar,.wm-sheet,.wm-backdrop,#wmSearch{display:none!important}}
+</style>
+<script id="eduneers-web-mobile-js">
+(function(){
+"use strict";
+var mq=window.matchMedia("(max-width:768px)");
+var ICONS={
+  home:'<path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/>',
+  tools:'<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>',
+  calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7"/><circle cx="8.7" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="15.3" cy="12" r=".9"/><circle cx="8.7" cy="15.5" r=".9"/><circle cx="12" cy="15.5" r=".9"/><circle cx="15.3" cy="15.5" r=".9"/>',
+  learn:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',
+  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+};
+function icon(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>';}
+function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
+var navBtns={},sheetOpen=null;
+
+function sideBtns(){return document.querySelectorAll("nav.tabs .w-nav-btn");}
+function goHome(){var b=sideBtns()[0];if(b)b.click();}
+function goView(i){var b=sideBtns()[i];if(b)b.click();}
+function closeSheets(){
+  document.querySelectorAll(".wm-sheet,.wm-backdrop").forEach(function(n){n.classList.remove("wm-open");});
+  sheetOpen=null;syncNav();
+}
+function openSheet(id){
+  closeSheets();
+  document.getElementById("wmBackdrop").classList.add("wm-open");
+  document.getElementById(id).classList.add("wm-open");
+  sheetOpen=id;syncNav();
+}
+function syncNav(){
+  var view=document.body.getAttribute("data-wview")||"home";
+  var active=sheetOpen==="wmPicker"?"tools":sheetOpen==="wmMore"?"more":
+    view==="tool"?"tools":view;
+  Object.keys(navBtns).forEach(function(k){
+    navBtns[k].classList.toggle("wm-active",k===active);
+    if(k===active)navBtns[k].setAttribute("aria-current","page");
+    else navBtns[k].removeAttribute("aria-current");
+  });
+  var title=document.getElementById("wmToolTitle");
+  if(title&&view==="tool"){
+    var tab=document.querySelector('.tab[aria-selected="true"]');
+    var head=tab&&document.querySelector("#panel-"+tab.getAttribute("data-tab")+" .panel-head h2");
+    title.textContent=head?head.textContent:(tab?tab.textContent.trim():"");
+  }
+}
+
+/* table card labels from thead; row-field labels from aria-label */
+function labelTables(){
+  document.querySelectorAll("table.ls").forEach(function(table){
+    var labels=[];
+    table.querySelectorAll("thead tr:not(.group) th").forEach(function(th){
+      labels.push(th.innerHTML.replace(/<br\s*\/?>/gi," ")
+        .replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim());
+    });
+    table.querySelectorAll("tbody tr").forEach(function(tr){
+      Array.prototype.forEach.call(tr.children,function(td,i){
+        if(labels[i]&&td.getAttribute("data-label")!==labels[i])
+          td.setAttribute("data-label",labels[i]);
+      });
+    });
+  });
+  document.querySelectorAll(".data-row .field,.cable-row .field").forEach(function(f){
+    var c=f.querySelector("input,select");
+    var lab=c&&c.getAttribute("aria-label");
+    if(lab)f.setAttribute("data-label",lab);
+  });
+}
+var labelQueued=false;
+function queueLabels(){
+  if(labelQueued)return;labelQueued=true;
+  var run=function(){labelQueued=false;labelTables();};
+  if(window.requestAnimationFrame)requestAnimationFrame(run);else setTimeout(run,50);
+}
+
+function syncFontUI(){
+  var side=document.getElementById("wFontSize"),mine=document.getElementById("wmFontSize");
+  if(side&&mine)mine.value=side.value;
+  document.querySelectorAll("#wmFontFamily button").forEach(function(b){
+    var s=document.querySelector('#wFontFamily button[data-f="'+b.getAttribute("data-f")+'"]');
+    b.classList.toggle("on",!!(s&&s.classList.contains("on")));
+  });
+}
+function syncCodeBtn(){
+  var b=document.getElementById("wmCodeBtn");if(!b)return;
+  var chip=document.querySelector("header.top [data-code-chip] .code-chip-label")||
+           document.querySelector("[data-code-chip] .code-chip-label");
+  b.textContent=chip&&chip.textContent?chip.textContent:"اختر كود التصميم";
+}
+
+/* account bar lives in the more sheet on phones (like the app),
+   back in the wrap on desktop; same element, handlers preserved */
+var accountHome=null;
+function placeAccount(){
+  var bar=document.querySelector(".account-bar");if(!bar)return;
+  var slot=document.getElementById("wmAccountSlot");
+  if(mq.matches&&slot&&bar.parentNode!==slot){
+    if(!accountHome)accountHome={parent:bar.parentNode,next:bar.nextSibling};
+    slot.appendChild(bar);
+  }else if(!mq.matches&&accountHome&&bar.parentNode===slot){
+    accountHome.parent.insertBefore(bar,accountHome.next);
+  }
+}
+
+function init(){
+  if(document.getElementById("wmNav"))return;
+  var wrap=document.querySelector(".wrap"),nav=document.querySelector("nav.tabs"),
+      home=document.getElementById("wHome");
+  if(!wrap||!nav)return;
+  var tabs=Array.prototype.slice.call(document.querySelectorAll(".tab[data-tab]"));
+
+  /* search on home (sidebar search is hidden on phones) */
+  if(home&&!document.getElementById("wmSearch")){
+    var search=el('<input id="wmSearch" type="search" placeholder="ابحث في الأدوات…" aria-label="ابحث في الأدوات">');
+    var sub=home.querySelector(".w-sub");
+    if(sub&&sub.nextSibling)home.insertBefore(search,sub.nextSibling);
+    else home.insertBefore(search,home.firstChild);
+    search.addEventListener("input",function(){
+      var q=search.value.trim(),any=false;
+      home.querySelectorAll(".w-card").forEach(function(card){
+        var hit=!q||card.textContent.indexOf(q)>=0;
+        card.style.display=hit?"":"none";if(hit)any=true;
+      });
+      var no=document.getElementById("wNoRes");if(no)no.hidden=any;
+    });
+  }
+
+  /* tool back-bar above the panels */
+  var toolBar=el('<div id="wmToolBar"><button type="button" id="wmBack">› رجوع</button><div id="wmToolTitle"></div></div>');
+  toolBar.querySelector("#wmBack").addEventListener("click",function(){closeSheets();goHome();});
+  if(nav.nextSibling)wrap.insertBefore(toolBar,nav.nextSibling);
+  else wrap.appendChild(toolBar);
+
+  /* tools picker sheet */
+  var picker=el('<div class="wm-sheet" id="wmPicker" role="dialog" aria-label="كل الأدوات"><div class="wm-grab"></div><h2>كل الأدوات</h2></div>');
+  tabs.forEach(function(tab){
+    var svg=tab.querySelector("svg");
+    var head=document.querySelector("#panel-"+tab.getAttribute("data-tab")+" .panel-head h2");
+    var pick=el('<button type="button" class="wm-pick"><span class="wm-ic">'+
+      (svg?svg.outerHTML:icon("tools"))+'</span><span></span><span class="wm-chev">‹</span></button>');
+    pick.children[1].textContent=head?head.textContent:tab.textContent.trim();
+    pick.addEventListener("click",function(){closeSheets();tab.click();});
+    picker.appendChild(pick);
+  });
+  [["calc","آلة حاسبة",1],["learn","تعلم وتذكر",2]].forEach(function(item){
+    var pick=el('<button type="button" class="wm-pick"><span class="wm-ic">'+icon(item[0])+
+      '</span><span></span><span class="wm-chev">‹</span></button>');
+    pick.children[1].textContent=item[1];
+    pick.addEventListener("click",function(){closeSheets();goView(item[2]);});
+    picker.appendChild(pick);
+  });
+
+  /* more sheet: code, font, account, privacy */
+  var more=el('<div class="wm-sheet" id="wmMore" role="dialog" aria-label="المزيد"><div class="wm-grab"></div><h2>المزيد</h2>'+
+    '<div class="wm-set"><h3>كود التصميم</h3>'+
+    '<button type="button" class="wm-wide-btn" id="wmCodeBtn">اختر كود التصميم</button></div>'+
+    '<div class="wm-set"><h3>الخط</h3>'+
+    '<label for="wmFontSize">حجم الخط</label><input type="range" id="wmFontSize" min="14.5" max="20" step="0.5">'+
+    '<label>نوع الخط</label><div class="wm-seg" id="wmFontFamily">'+
+    '<button type="button" data-f="def">الافتراضي</button>'+
+    '<button type="button" data-f="kufi">كوفي</button>'+
+    '<button type="button" data-f="naskh">نسخ</button>'+
+    '<button type="button" data-f="system">النظام</button></div></div>'+
+    '<div id="wmAccountSlot"></div>'+
+    '<a class="wm-pick" href="privacy.html" style="text-decoration:none"><span>سياسة الخصوصية</span><span class="wm-chev">‹</span></a>'+
+    '<p class="wm-version">Eduneers Tools — نسخة الموقع '+(window.__EDUNEERS_BUILD__||"")+'</p></div>');
+  more.querySelector("#wmCodeBtn").addEventListener("click",function(){
+    closeSheets();
+    if(window.CodeProfiles&&CodeProfiles.openChooser)CodeProfiles.openChooser();
+  });
+  more.querySelector("#wmFontSize").addEventListener("input",function(e){
+    var side=document.getElementById("wFontSize");
+    if(side){side.value=e.target.value;side.dispatchEvent(new Event("input",{bubbles:true}));}
+  });
+  more.querySelectorAll("#wmFontFamily button").forEach(function(b){
+    b.addEventListener("click",function(){
+      var s=document.querySelector('#wFontFamily button[data-f="'+b.getAttribute("data-f")+'"]');
+      if(s)s.click();syncFontUI();
+    });
+  });
+
+  var backdrop=el('<div class="wm-backdrop" id="wmBackdrop"></div>');
+  backdrop.addEventListener("click",closeSheets);
+  document.body.appendChild(backdrop);
+  document.body.appendChild(picker);
+  document.body.appendChild(more);
+
+  var bottom=el('<nav id="wmNav" aria-label="التنقل الرئيسي"></nav>');
+  [["home","الرئيسية",function(){closeSheets();goHome();}],
+   ["tools","الأدوات",function(){openSheet("wmPicker");}],
+   ["calc","آلة حاسبة",function(){closeSheets();goView(1);}],
+   ["learn","تعلم وتذكر",function(){closeSheets();goView(2);}],
+   ["more","المزيد",function(){syncFontUI();syncCodeBtn();openSheet("wmMore");}]
+  ].forEach(function(item){
+    var b=el('<button type="button">'+icon(item[0])+'<span></span></button>');
+    b.querySelector("span").textContent=item[1];
+    b.addEventListener("click",item[2]);
+    navBtns[item[0]]=b;bottom.appendChild(b);
+  });
+  document.body.appendChild(bottom);
+
+  labelTables();
+  ["t6rows","t7rows","t8rows","t4rows","t5rows"].forEach(function(id){
+    var tb=document.getElementById(id);
+    if(tb&&window.MutationObserver)
+      new MutationObserver(queueLabels).observe(tb,{childList:true});
+  });
+  if(window.MutationObserver)
+    new MutationObserver(syncNav).observe(document.body,
+      {attributes:true,attributeFilter:["data-wview","class"]});
+  document.addEventListener("click",function(e){
+    if(e.target&&e.target.closest&&e.target.closest(".tab,.w-card,.w-chip"))setTimeout(syncNav,0);
+  },true);
+  var onMq=function(){placeAccount();if(!mq.matches)closeSheets();syncNav();};
+  if(mq.addEventListener)mq.addEventListener("change",onMq);
+  else if(mq.addListener)mq.addListener(onMq);
+  placeAccount();syncFontUI();syncCodeBtn();syncNav();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
 })();
 </script>
 </body>
