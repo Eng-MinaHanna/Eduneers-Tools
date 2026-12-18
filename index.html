@@ -637,7 +637,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-18.6";
+window.__EDUNEERS_BUILD__ = "2026-12-18.7";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -4763,7 +4763,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-18.6"></script>
+<script src="config.js?v=2026-12-18.7"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -7079,7 +7079,7 @@ render();
 })();
 </script>
 
-<script src="photos-data.js?v=2026-12-17.5"></script>
+<script src="photos-data.js?v=2026-12-18.7"></script>
 <!-- eduneers-learn-book-layer -->
 <style id="eduneers-learn-css">
 #mLearn[hidden],#mLearn [hidden]{display:none!important}
@@ -8278,7 +8278,9 @@ else build();
 })();
 </script>
 
-<!-- eduneers-light-pf-layer v3 (1.9.0): Lighting Lumen method (t13)
+<!-- eduneers-light-pf-layer v4 (1.9.1): flux-hang fix — validated/clamped
+     inputs, analytic layout + emergency sampling for huge counts,
+     debounced typing. v3 (1.9.0): Lighting Lumen method (t13)
      + Power Factor / APFC capacitor bank (t14), the two calculator
      chapters missing per calc audit 2026-12-17 (book ch.4 + ch.10).
      Lux presets indicative (medical values from the book), editable. -->
@@ -8342,50 +8344,134 @@ function doorPoint(L,W,wall,posPct){
   return [L*t,W]; /* south */
 }
 /* Emergency picks: nearest fixture to the door first (exit route),
-   then greedy max-min spread so coverage covers the whole space. */
+   then greedy max-min spread so coverage covers the whole space.
+   Perf (1.9.1): incremental min-distance + boolean picked = O(n*k),
+   no indexOf in inner loops (the old O(k^2*n) froze the page when a
+   partial flux like 36/3 lm exploded the fixture count). Above 600
+   fixtures: deterministic evenly-spread stride selection, O(n). */
 function pickEmergency(fixtures,door,count){
   var n=fixtures.length,k=Math.max(0,Math.min(Math.round(count)||0,n));
   if(!k||!n)return [];
   function dist2(a,b){var dx=a[0]-b[0],dy=a[1]-b[1];return dx*dx+dy*dy;}
   var first=0,best=Infinity;
-  fixtures.forEach(function(f,i){var d=dist2(f,door);if(d<best){best=d;first=i;}});
-  var picked=[first];
-  while(picked.length<k){
-    var cand=-1,candScore=-1;
-    fixtures.forEach(function(f,i){
-      if(picked.indexOf(i)>=0)return;
-      var m=Infinity;
-      picked.forEach(function(pi){m=Math.min(m,dist2(f,fixtures[pi]));});
-      if(m>candScore){candScore=m;cand=i;}
-    });
-    if(cand<0)break;
-    picked.push(cand);
+  for(var i=0;i<n;i++){var d=dist2(fixtures[i],door);
+    if(d<best){best=d;first=i;}}
+  if(k===1)return [first];
+  if(n>600){
+    var seen={},out=[first];seen[first]=1;
+    for(var j=1;j<k;j++){
+      var idx=Math.floor(j*n/k)%n,guard=0;
+      while(seen[idx]&&guard++<n)idx=(idx+1)%n;
+      if(seen[idx])break;
+      seen[idx]=1;out.push(idx);
+    }
+    return out.sort(function(a,b){return a-b;});
   }
-  return picked.sort(function(a,b){return a-b;});
+  var picked=new Array(n),minD=new Array(n),out2=[first];
+  picked[first]=true;
+  for(var a=0;a<n;a++)minD[a]=dist2(fixtures[a],fixtures[first]);
+  while(out2.length<k){
+    var cand=-1,candScore=-1;
+    for(var b=0;b<n;b++){
+      if(picked[b])continue;
+      if(minD[b]>candScore){candScore=minD[b];cand=b;}
+    }
+    if(cand<0)break;
+    picked[cand]=true;out2.push(cand);
+    for(var c=0;c<n;c++){
+      if(picked[c])continue;
+      var dd=dist2(fixtures[c],fixtures[cand]);
+      if(dd<minD[c])minD[c]=dd;
+    }
+  }
+  return out2.sort(function(x,y){return x-y;});
+}
+/* Emergency indices without materialising a huge fixture array:
+   exact greedy pick up to 600 fixtures; above that an analytic
+   nearest-door index + evenly-spread sample (<=240 indices kept for
+   drawing) while the TRUE emergency count is preserved separately. */
+function emergencyPlan(rows,cols,L,W,door,emgCount){
+  var total=rows*cols,k=Math.max(0,Math.min(Math.round(emgCount)||0,total));
+  if(!k||!total)return {indices:[],count:0,sampled:false};
+  if(total<=600){
+    var fixtures=[];
+    for(var ri=0;ri<rows;ri++)for(var ci=0;ci<cols;ci++)
+      fixtures.push([L*(ci+0.5)/cols,W*(ri+0.5)/rows]);
+    return {indices:pickEmergency(fixtures,door,k),count:k,sampled:false};
+  }
+  var dc=Math.max(0,Math.min(cols-1,Math.round(door[0]/L*cols-0.5)));
+  var dr=Math.max(0,Math.min(rows-1,Math.round(door[1]/W*rows-0.5)));
+  var seen={},out=[dr*cols+dc];seen[out[0]]=1;
+  var sample=Math.min(k,240);
+  for(var j=1;j<sample;j++){
+    var idx=Math.floor(j*total/sample)%total,guard=0;
+    while(seen[idx]&&guard++<total)idx=(idx+1)%total;
+    if(seen[idx])break;
+    seen[idx]=1;out.push(idx);
+  }
+  out.sort(function(a,b){return a-b;});
+  return {indices:out,count:k,sampled:k>out.length};
 }
 
+/* Input guard (1.9.1): a partial/typo value while typing (flux
+   3600 -> 36 -> 3 -> empty) must never explode the fixture count or
+   freeze the page. Out-of-range => {valid:false,error} and the UI
+   shows a clear safe state (results "—", no stale last-valid). */
+var LIGHT_LIMITS={dimMin:0.5,dimMax:500,luxMin:1,luxMax:20000,
+  phiMin:50,phiMax:200000,wattsMax:10000,ufMin:0.05,mfMin:0.05};
 function lightingCalc(o){
   var L=num(o.length),W=num(o.width),area=L*W;
   var E=num(o.lux),phi=num(o.lumens),watts=num(o.watts),uf=num(o.uf),mf=num(o.mf);
-  var nExact=(phi>0&&uf>0&&mf>0)?E*area/(phi*uf*mf):0;
+  var err=null;
+  if(!(L>=LIGHT_LIMITS.dimMin&&L<=LIGHT_LIMITS.dimMax&&
+       W>=LIGHT_LIMITS.dimMin&&W<=LIGHT_LIMITS.dimMax))
+    err="أدخل أبعاد فراغ صحيحة (الطول والعرض بين 0.5 و500 متر) عشان نحسب عدد الكشافات.";
+  else if(!(E>=LIGHT_LIMITS.luxMin&&E<=LIGHT_LIMITS.luxMax))
+    err="أدخل لوكس مطلوب صحيح (بين 1 و20000 لوكس) عشان نحسب عدد الكشافات.";
+  else if(!(phi>=LIGHT_LIMITS.phiMin&&phi<=LIGHT_LIMITS.phiMax))
+    err="أدخل فيض كشاف صحيح (بين 50 و200000 لومن) — القيمة الحالية ناقصة أو بره النطاق، فمفيش نتيجة لحد ما تكملها.";
+  else if(!(uf>=LIGHT_LIMITS.ufMin&&uf<=1&&mf>=LIGHT_LIMITS.mfMin&&mf<=1))
+    err="أدخل UF وMF صحيحين (كل واحد بين 0.05 و1) عشان نحسب عدد الكشافات.";
+  else if(!(watts>=0&&watts<=LIGHT_LIMITS.wattsMax))
+    err="أدخل قدرة كشاف صحيحة (بين 0 و10000 وات).";
+  if(err)return {valid:false,error:err,area:(L>0&&W>0)?area:0,
+    nExact:0,n:0,rows:0,cols:0,count:0,actualLux:0,totalWatts:0,
+    wPerM2:0,efficacy:0,spacingX:0,spacingY:0};
+  var nExact=E*area/(phi*uf*mf);
   var n=Math.max(1,Math.ceil(nExact));
-  /* rows x cols layout >= n, least excess, aspect closest to room */
+  /* rows x cols layout >= n, least excess, aspect closest to room.
+     Small n: exhaustive search. n>400: analytic from room aspect
+     with a few neighbours checked — O(1), true count preserved
+     even for very large halls. */
   var best=null;
-  for(var rows=1;rows<=n+4;rows++){
-    var cols=Math.ceil(n/rows),total=rows*cols;
-    if(total<n||total>n+6)continue;
-    var aspectErr=(L>0&&W>0)?Math.abs(Math.log((cols/rows)/(L/W))):0;
+  function consider(rows,cols){
+    if(rows<1||cols<1)return;
+    var total=rows*cols;
+    if(total<n)return;
+    var aspectErr=Math.abs(Math.log((cols/rows)/(L/W)));
     var score=(total-n)*2+aspectErr;
     if(!best||score<best.score)best={rows:rows,cols:cols,total:total,score:score};
   }
+  if(n>400){
+    var cols0=Math.max(1,Math.round(Math.sqrt(n*L/W)));
+    for(var dc=-3;dc<=3;dc++){
+      var cc=cols0+dc;
+      if(cc>=1)consider(Math.ceil(n/cc),cc);
+      var rr=Math.max(1,Math.round(Math.sqrt(n*W/L)))+dc;
+      if(rr>=1)consider(rr,Math.ceil(n/rr));
+    }
+  }else{
+    for(var rows=1;rows<=n+4;rows++)consider(rows,Math.ceil(n/rows));
+  }
   if(!best)best={rows:1,cols:n,total:n};
   var count=best.total;
-  var actualLux=area>0?count*phi*uf*mf/area:0;
-  return {area:area,nExact:nExact,n:n,rows:best.rows,cols:best.cols,count:count,
+  var actualLux=count*phi*uf*mf/area;
+  return {valid:true,error:null,area:area,nExact:nExact,n:n,
+    rows:best.rows,cols:best.cols,count:count,
     actualLux:actualLux,totalWatts:count*watts,
-    wPerM2:area>0?count*watts/area:0,
+    wPerM2:count*watts/area,
     efficacy:watts>0?phi/watts:0,
-    spacingX:best.cols>0?L/best.cols:0,spacingY:best.rows>0?W/best.rows:0};
+    spacingX:L/best.cols,spacingY:W/best.rows};
 }
 
 /* ---------- APFC: Qc = P(tan phi1 - tan phi2) ---------- */
@@ -8430,7 +8516,8 @@ function apfcCalc(o){
     fixedRaw:fixedRaw,fixedStep:fixedStep,volts:volts};
 }
 window.__lightPfCalc={lighting:lightingCalc,apfc:apfcCalc,LUX_PRESETS:LUX_PRESETS,
-  SPACES:SPACES,FIXTURES:FIXTURES,doorPoint:doorPoint,pickEmergency:pickEmergency};
+  SPACES:SPACES,FIXTURES:FIXTURES,doorPoint:doorPoint,pickEmergency:pickEmergency,
+  emergencyPlan:emergencyPlan,LIGHT_LIMITS:LIGHT_LIMITS};
 
 /* ---------- DOM ---------- */
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
@@ -8520,21 +8607,45 @@ function build(){
     return "surface";
   }
   var MOUNT_AR={recessed:"غاطس",surface:"لطش",suspended:"معلق"};
-  var liLast=null,liSig="";
+  var liLast=null,liSig="",liTimer=null;
   function calcLi(){
+    if(liTimer){clearTimeout(liTimer);liTimer=null;}
     var o={length:q13("liLen").value,width:q13("liWid").value,lux:q13("liLux").value,
       lumens:q13("liLumens").value,watts:q13("liWatts").value,
       uf:q13("liUf").value,mf:q13("liMf").value};
     var r=lightingCalc(o);
     var L=num(o.length),W=num(o.width);
+    if(!r.valid){
+      /* safe state while typing a partial value: clear results, show
+         the Arabic warning, no fixture/emergency/diagram work at all */
+      liLast={o:o,r:r,emg:[],emgCount:0,spec:null,valid:false};
+      window.__lightingState={valid:false,error:r.error,
+        space:q13("liPreset").value,fixture:q13("liFixture").value,
+        mounting:q13("liMounting").value,ceiling:q13("liCeiling").value,
+        cct:q13("liCct").value,cri:q13("liCri").value,ip:q13("liIp").value,
+        ik:q13("liIk").value,doorWall:q13("liDoorWall").value,
+        doorPos:num(q13("liDoorPos").value),
+        doorWidth:num(q13("liDoorWidth").value)||0.9,
+        emergencyIndices:[],emergencyCount:0,spec:null};
+      ["liRNExact","liRN","liRLayout","liRActual","liRWatts","liRWm2",
+       "liREff","liRSx","liRSy","liREmg"].forEach(function(id){
+        q13(id).textContent="—";});
+      q13("liRArea").textContent=r.area?fmt(r.area,1):"—";
+      q13("liGrid").innerHTML="";
+      q13("liWarn").innerHTML='<p class="est-warn">⚠ '+r.error+'</p>';
+      q13("liEmgNote").textContent="";
+      q13("liMountNote").textContent="";
+      q13("liSpec").innerHTML="<b>📋 مواصفة الكشاف</b><br>"+r.error;
+      liSig=sig13();
+      return;
+    }
     var door=doorPoint(L,W,q13("liDoorWall").value,num(q13("liDoorPos").value));
-    var fixtures=[];
-    for(var ri=0;ri<r.rows;ri++)for(var ci=0;ci<r.cols;ci++)
-      fixtures.push([L*(ci+0.5)/r.cols,W*(ri+0.5)/r.rows]);
     var ratio=num(q13("liEmgRatio").value),override=Math.round(num(q13("liEmgCount").value));
-    var emgCount=override>0?Math.min(override,r.count)
+    var emgWanted=override>0?Math.min(override,r.count)
       :(ratio>0?Math.max(1,Math.round(r.count*ratio)):0);
-    var emg=pickEmergency(fixtures,door,emgCount);
+    /* no fixtures array for huge counts: analytic/sampled indices */
+    var emgPlan=emergencyPlan(r.rows,r.cols,L,W,door,emgWanted);
+    var emg=emgPlan.indices,emgCount=emgPlan.count;
     var beamEl=document.getElementById("dgBeam");
     var beam=beamEl?num(beamEl.value):fixtureOf().beam;
     var spec={space:spaceOf().label,fixture:fixtureOf().label,
@@ -8542,17 +8653,19 @@ function build(){
       ceiling:selLabel("liCeiling"),cct:q13("liCct").value+"K",
       cri:"CRI "+q13("liCri").value,ip:q13("liIp").value,ik:q13("liIk").value,
       beam:beam+"°",lumens:o.lumens+" lm",watts:o.watts+" W",
-      count:r.count,emergency:emg.length,
+      count:r.count,emergency:emgCount,
       emergencyType:q13("liEmgType").value==="central"?"مصدر مركزي":"بطارية ذاتية"};
-    liLast={o:o,r:r,emg:emg,spec:spec};
-    window.__lightingState={space:q13("liPreset").value,
+    liLast={o:o,r:r,emg:emg,emgCount:emgCount,spec:spec,valid:true};
+    window.__lightingState={valid:true,error:null,count:r.count,
+      rows:r.rows,cols:r.cols,space:q13("liPreset").value,
       fixture:q13("liFixture").value,mounting:q13("liMounting").value,
       ceiling:q13("liCeiling").value,cct:q13("liCct").value,
       cri:q13("liCri").value,ip:q13("liIp").value,ik:q13("liIk").value,
       beam:beam,doorWall:q13("liDoorWall").value,
       doorPos:num(q13("liDoorPos").value),
       doorWidth:num(q13("liDoorWidth").value)||0.9,
-      emergencyIndices:emg,emergencyCount:emg.length,spec:spec};
+      emergencyIndices:emg,emergencyCount:emgCount,
+      emergencySampled:emgPlan.sampled,spec:spec};
     q13("liRArea").textContent=fmt(r.area,1);
     q13("liRNExact").textContent=fmt(r.nExact,2);
     q13("liRN").textContent=fmt(r.count,0);
@@ -8563,7 +8676,7 @@ function build(){
     q13("liREff").textContent=fmt(r.efficacy,0);
     q13("liRSx").textContent=fmt(r.spacingX,2);
     q13("liRSy").textContent=fmt(r.spacingY,2);
-    q13("liREmg").textContent=fmt(emg.length,0);
+    q13("liREmg").textContent=fmt(emgCount,0);
     var rec=recommendedMounting(),cur=q13("liMounting").value;
     var ceilNote=q13("liCeiling").value==="false"
       ?"السقف الساقط يناسبه الغاطس (راجع مقاس البلاطة وفتحات التكييف)."
@@ -8572,9 +8685,9 @@ function build(){
       :"السقف العالي/الصناعي يناسبه المعلق (هاي باي أو خطي معلق).";
     q13("liMountNote").textContent="💡 توصية التركيب: "+MOUNT_AR[rec]+" — "+ceilNote+
       (cur!==rec?" اختيارك الحالي ("+MOUNT_AR[cur]+") مختلف عن التوصية ومسموح، بس اتأكد من إمكانية التنفيذ في الموقع.":"");
-    q13("liEmgNote").textContent=emg.length
+    q13("liEmgNote").textContent=emgCount
       ?"🚪 الباب على الحائط "+selLabel("liDoorWall")+" عند "+fmt(num(q13("liDoorPos").value),0)+
-       "% — كشافات الطوارئ المقترحة "+emg.length+" من "+r.count+
+       "% — كشافات الطوارئ المقترحة "+fmt(emgCount,0)+" من "+fmt(r.count,0)+
        " (علامة E في الرسمة، واحد قرب الباب والباقي منتشر للتغطية). إضاءة الطوارئ استرشاديًا: مسار هروب ~1 لوكس كحد أدنى ومنطقة مفتوحة ~0.5 لوكس — راجع كود الحريق/الكود المختار. التغذية: "+
        spec.emergencyType+(spec.emergencyType==="بطارية ذاتية"
          ?" (كل كشاف ببطاريته، سهلة التركيب وتحتاج اختبار دوري لكل كشاف)."
@@ -8587,13 +8700,15 @@ function build(){
       "الفيض: "+spec.lumens+" · القدرة: "+spec.watts+" · العدد: "+spec.count+
       " كشاف ("+r.rows+"×"+r.cols+") · لوكس فعلي "+fmt(r.actualLux,0)+"<br>"+
       "طوارئ: "+spec.emergency+" كشاف ("+spec.emergencyType+")";
-    var dots="";
-    for(var i=0;i<r.count;i++)
-      dots+='<span class="lp-dot'+(emg.indexOf(i)>=0?" lp-emg":"")+'">'+
-        (emg.indexOf(i)>=0?"E":"✦")+'</span>';
-    q13("liGrid").innerHTML=r.count<=60
-      ? '<div class="lp-layout" style="grid-template-columns:repeat('+r.cols+',26px)" aria-label="توزيع الكشافات">'+dots+'</div>'
-      : "";
+    if(r.count<=60){
+      var emgSet={};emg.forEach(function(i){emgSet[i]=1;});
+      var dots="";
+      for(var i=0;i<r.count;i++)
+        dots+='<span class="lp-dot'+(emgSet[i]?" lp-emg":"")+'">'+
+          (emgSet[i]?"E":"✦")+'</span>';
+      q13("liGrid").innerHTML=
+        '<div class="lp-layout" style="grid-template-columns:repeat('+r.cols+',26px)" aria-label="توزيع الكشافات">'+dots+'</div>';
+    }else q13("liGrid").innerHTML="";
     var h=num(q13("liHeight").value),warn=[];
     if(h>0&&Math.max(r.spacingX,r.spacingY)>1.5*h)
       warn.push("التباعد أكبر من 1.5× ارتفاع التركيب — التوزيع ممكن يبقى غير منتظم، راجع SHR من كتالوج الكشاف");
@@ -8630,19 +8745,28 @@ function build(){
   q13("liCeiling").addEventListener("change",function(){
     q13("liMounting").value=recommendedMounting();calcLi();
   });
-  p13.addEventListener("input",calcLi);p13.addEventListener("change",calcLi);
+  /* typing is debounced ~110ms so partial values never thrash the
+     calc/diagram; change + preset buttons stay immediate */
+  function scheduleLi(){
+    if(liTimer)clearTimeout(liTimer);
+    liTimer=setTimeout(function(){liTimer=null;calcLi();},110);
+  }
+  window.__flushLightingCalc=function(){calcLi();};
+  if(window.__lightPfCalc)window.__lightPfCalc.flushLighting=window.__flushLightingCalc;
+  p13.addEventListener("input",scheduleLi);
+  p13.addEventListener("change",calcLi);
   /* programmatic loads (Sheets restore) set values without events:
      cheap signature poll keeps spec/emergency/state in sync */
   setInterval(function(){if(sig13()!==liSig)calcLi();},2500);
   q13("liCopySpec").addEventListener("click",function(){
-    if(!liLast)return;var s=liLast.spec;
+    if(!liLast||!liLast.valid)return;var s=liLast.spec;
     shareText("مواصفة إضاءة — "+s.space+": "+s.fixture+"، تركيب "+s.mounting+
       "، "+s.cct+"، "+s.cri+"، "+s.ip+"، "+s.ik+"، شعاع "+s.beam+
       "، فيض "+s.lumens+"، قدرة "+s.watts+"، عدد "+s.count+
       "، طوارئ "+s.emergency+" ("+s.emergencyType+") — Eduneers Tools");
   });
   q13("liCsv").addEventListener("click",function(){
-    if(!liLast)return;var r=liLast.r,s=liLast.spec;
+    if(!liLast||!liLast.valid)return;var r=liLast.r,s=liLast.spec;
     downloadCsv("lighting-lumen.csv",[["حساب الإضاءة Lumen"],
       ["نوع الفراغ",s.space],["المساحة m2",r.area.toFixed(1)],
       ["اللوكس المطلوب",liLast.o.lux],["نوع الكشاف",s.fixture],
@@ -8655,7 +8779,7 @@ function build(){
       ["القدرة الكلية W",Math.round(r.totalWatts)],["W/m2",r.wPerM2.toFixed(1)],
       ["كشافات الطوارئ",s.emergency],["تغذية الطوارئ",s.emergencyType]]);});
   q13("liShare").addEventListener("click",function(){
-    if(liLast)shareText("حساب إضاءة: "+liLast.r.count+" كشاف ("+liLast.r.rows+"×"+liLast.r.cols+
+    if(liLast&&liLast.valid)shareText("حساب إضاءة: "+liLast.r.count+" كشاف ("+liLast.r.rows+"×"+liLast.r.cols+
       ") لمساحة "+fmt(liLast.r.area,1)+" m²، لوكس فعلي "+fmt(liLast.r.actualLux,0)+
       "، قدرة "+fmt(liLast.r.totalWatts,0)+" W ("+fmt(liLast.r.wPerM2,1)+" W/m²)، طوارئ "+
       liLast.spec.emergency+" — Eduneers Tools");});
@@ -8752,7 +8876,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else build();
 })();
 </script>
-<!-- eduneers-diagrams-layer v3 (1.9.0): live illustrative SVG drawing in
+<!-- eduneers-diagrams-layer v4 (1.9.1): lighting plan samples <=240
+     fixtures (heatmap phi scaled, mean preserved) + invalid-input note,
+     so a partial flux can never freeze the drawing. v3 (1.9.0): live illustrative SVG drawing in
      every calculator — "العين بتفهم كده". Read-only layer: it reads the
      existing inputs/results from the DOM and redraws on any change; it
      never alters a calculation. Lighting plan is to scale with beam
@@ -9174,16 +9300,53 @@ DRAW.t13=function(){
   var L=val("liLen"),W=val("liWid"),target=val("liLux"),phi=val("liLumens"),
       h=val("liHeight")||2.7,angle=val("dgBeam")||90;
   var st=window.__lightingState||{};
+  if(st.valid===false||phi<50||phi>200000)
+    return '<p class="dg-note">⚠ '+(st.error||
+      "أدخل فيض كشاف صحيح (بين 50 و200000 لومن) عشان تترسم الرسمة.")+"</p>";
   var layout=txt("liRLayout").match(/(\d+)\s*×\s*(\d+)/);
   var rows=layout?+layout[1]:1,cols=layout?+layout[2]:1;
-  var count=pick(txt("liRN"),/([\d.]+)/),actual=pick(txt("liRActual"),/([\d.]+)/);
+  var count=pick(txt("liRN").replace(/,/g,""),/([\d.]+)/),
+      actual=pick(txt("liRActual").replace(/,/g,""),/([\d.]+)/);
   if(L<=0||W<=0)return '<p class="dg-note">أدخل أبعاد الفراغ.</p>';
-  var fixtures=[];
-  for(var rI=0;rI<rows;rI++)for(var cI=0;cI<cols;cI++)
-    fixtures.push([L*(cI+0.5)/cols,W*(rI+0.5)/rows]);
-  /* emergency set: from lighting state, recomputed here if stale */
+  if(!(rows>=1&&cols>=1)||count<=0)
+    return '<p class="dg-note">⚠ أدخل فيض كشاف صحيح (بين 50 و200000 لومن) عشان تترسم الرسمة.</p>';
+  var total=rows*cols;
+  /* draw at most ~240 fixture shapes: 2D evenly-spaced sampling of
+     the rows x cols grid (true count stays in the labels). The
+     heatmap runs over the sampled fixtures with phi scaled by
+     total/sampled so its mean is preserved. */
+  var sCols=Math.max(1,Math.min(cols,Math.round(Math.sqrt(240*cols/rows))));
+  var sRows=Math.max(1,Math.min(rows,Math.floor(240/sCols)));
+  var fixtures=[],fixtureIdx=[];
+  for(var rI=0;rI<sRows;rI++)for(var cI=0;cI<sCols;cI++){
+    var rr=Math.floor((rI+0.5)*rows/sRows),cc=Math.floor((cI+0.5)*cols/sCols);
+    fixtures.push([L*(cc+0.5)/cols,W*(rr+0.5)/rows]);
+    fixtureIdx.push(rr*cols+cc);
+  }
+  var sampled=fixtures.length<total;
+  var phiHeat=fixtures.length?phi*total/fixtures.length:phi;
+  /* emergency set: exact indices when small; when sampled, E marks
+     are representative (every step-th drawn fixture + nearest door) */
   var emg=st.emergencyIndices||[];
-  if(emg.length&&Math.max.apply(null,emg)>=fixtures.length)emg=[];
+  var emgCount=(st.emergencyCount!=null)?st.emergencyCount:emg.length;
+  var emgSet={};emg.forEach(function(i){emgSet[i]=1;});
+  var emgStep=(sampled&&emgCount>0)?Math.max(1,Math.round(total/emgCount)):0;
+  var doorXY=null,nearestDrawn=-1;
+  if(sampled&&emgCount>0){
+    var dWall=st.doorWall||"south",dPos=(st.doorPos!=null?st.doorPos:20)/100;
+    doorXY=dWall==="north"?[L*dPos,0]:dWall==="west"?[0,W*dPos]:
+           dWall==="east"?[L,W*dPos]:[L*dPos,W];
+    var bd=Infinity;
+    fixtures.forEach(function(f,fi){
+      var dx=f[0]-doorXY[0],dy=f[1]-doorXY[1],dd=dx*dx+dy*dy;
+      if(dd<bd){bd=dd;nearestDrawn=fi;}
+    });
+  }
+  function isEmgDrawn(fi){
+    if(!sampled)return !!emgSet[fixtureIdx[fi]];
+    if(!emgCount)return false;
+    return fi===nearestDrawn||(emgStep>0&&emgStep<=fixtures.length&&fi%emgStep===0);
+  }
   var dia=beamDiameter(h,angle);
   var sc=Math.min(540/L,330/W),bw=L*sc,bh=W*sc,x0=(660-bw)/2,y0=58;
   window.__dgLightPlan={x0:x0,y0:y0,bw:bw,bh:bh,viewW:660,viewH:y0+bh+46};
@@ -9191,7 +9354,7 @@ DRAW.t13=function(){
   var nx=Math.max(8,Math.min(24,Math.round(L*4))), /* perf cap <=24x16 cells */
       ny=Math.max(6,Math.min(16,Math.round(W*4))),cells=[],sum=0;
   for(var j=0;j<ny;j++)for(var i=0;i<nx;i++){
-    var e=luxApprox(L*(i+0.5)/nx,W*(j+0.5)/ny,fixtures,h,phi);
+    var e=luxApprox(L*(i+0.5)/nx,W*(j+0.5)/ny,fixtures,h,phiHeat);
     cells.push(e);sum+=e;
   }
   var mean=cells.length?sum/cells.length:0,k=mean>0?actual/mean:0;
@@ -9209,7 +9372,7 @@ DRAW.t13=function(){
   s+='<g clip-path="url(#dgRoomClip)">';
   var beamStride=Math.max(1,Math.ceil(fixtures.length/240));
   fixtures.forEach(function(f,fi){
-    if(fi%beamStride)return; /* huge halls: beam wash sampled, markers all drawn */
+    if(fi%beamStride)return; /* beam wash sampled with the fixtures */
     s+='<circle cx="'+(x0+f[0]*sc)+'" cy="'+(y0+f[1]*sc)+'" r="'+(dia/2*sc)+
       '" fill="rgba(255,207,92,.13)" stroke="'+AM2+'" stroke-width="1.4" stroke-dasharray="6 4"/>';
   });
@@ -9240,7 +9403,7 @@ DRAW.t13=function(){
   /* ---- fixtures drawn in their real shape ---- */
   var ftype=st.fixture||"panel";
   function shape(f,fi){
-    var cx=x0+f[0]*sc,cy=y0+f[1]*sc,isEmg=emg.indexOf(fi)>=0;
+    var cx=x0+f[0]*sc,cy=y0+f[1]*sc,isEmg=isEmgDrawn(fi);
     var fill=isEmg?GR:AM,attrs=' class="dg-fixture" data-fixture="'+ftype+
       '" data-emergency="'+(isEmg?1:0)+'" fill="'+fill+
       '" stroke="#241a02" stroke-width="1.6"';
@@ -9267,7 +9430,7 @@ DRAW.t13=function(){
   }
   fixtures.forEach(function(f,fi){s+=shape(f,fi);});
   var sx=cols>0?L/cols:0,sy=rows>0?W/rows:0,shr=h>0?Math.max(sx,sy)/h:0;
-  s+=T(330,30,"فراغ "+fmt(L,1)+" × "+fmt(W,1)+" م — "+count+" كشاف ("+rows+"×"+cols+
+  s+=T(330,30,"فراغ "+fmt(L,1)+" × "+fmt(W,1)+" م — "+fmt(count,0)+" كشاف ("+rows+"×"+cols+
        ") · Φ "+fmt(phi,0)+" lm",TX,15)+
      T(330,y0-10,"الطول "+fmt(L,1)+" م · تباعد "+fmt(sx,2)+" م",MU,12)+
      T(x0-12,y0+bh/2,fmt(W,1)+" م",MU,12,"end")+
@@ -9280,7 +9443,7 @@ DRAW.t13=function(){
     '<span class="dg-badge '+(shrOk?"dg-ok":"dg-warn")+'">'+(shrOk?"✓":"⚠")+
     " تباعد/ارتفاع SHR = "+fmt(shr,2)+" (حد تقريبي 1.5)</span> "+
     '<span class="dg-badge dg-ok">🚪 باب على الحائط '+wallAr+
-    " · طوارئ E: "+emg.length+" كشاف</span>"+
+    " · طوارئ E: "+fmt(emgCount,0)+" كشاف</span>"+
     '<div class="dg-legend"><span class="dg-chip">🟡 كشاف عادي بشكل نوعه الحقيقي</span>'+
     '<span class="dg-chip">🟢 E كشاف طوارئ مقترح</span>'+
     '<span class="dg-chip">🔵 باب واتجاه فتحه — اضغط على أي حائط لنقله</span></div>'+
@@ -9289,7 +9452,9 @@ DRAW.t13=function(){
     "الدوائر المتقطعة = قطر شعاع كل كشاف على سطح العمل. "+
     "خريطة اللوكس <b>تقريبية</b> (قانون التربيع العكسي وجيب التمام، ومتوسطها مضبوط على لوكس طريقة الفيض): "+
     "من "+fmt(minE,0)+" عند الأركان إلى "+fmt(maxE,0)+" تحت الكشافات — الأخضر فوق المطلوب، "+
-    "والأصفر قريب منه، والأحمر أقل منه. التحقق النهائي ببرنامج إضاءة (DIALux) وملف الكشاف الضوئي.</p>";
+    "والأصفر قريب منه، والأحمر أقل منه. التحقق النهائي ببرنامج إضاءة (DIALux) وملف الكشاف الضوئي."+
+    (sampled?"<br>⚠ العدد كبير ("+fmt(total,0)+" كشاف): مرسوم "+fixtures.length+
+      " كشاف كعينة موزعة للتوضيح، وعلامات E تمثيلية بنفس النسبة، وخريطة اللوكس محسوبة على العينة بفيض مكبّر بنفس النسبة فمتوسطها محفوظ.":"")+"</p>";
 };
 
 
