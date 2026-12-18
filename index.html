@@ -637,7 +637,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-18.2";
+window.__EDUNEERS_BUILD__ = "2026-12-18.3";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -4763,7 +4763,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-18.2"></script>
+<script src="config.js?v=2026-12-18.3"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -8565,7 +8565,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else build();
 })();
 </script>
-<!-- eduneers-diagrams-layer v1 (1.8.0): live illustrative SVG drawing in
+<!-- eduneers-diagrams-layer v2 perf (1.8.1): live illustrative SVG drawing in
      every calculator — "العين بتفهم كده". Read-only layer: it reads the
      existing inputs/results from the DOM and redraws on any change; it
      never alters a calculation. Lighting plan is to scale with beam
@@ -8959,7 +8959,8 @@ DRAW.t12=function(){
     '" height="'+bh+'"/></clipPath></defs>'+
     '<rect x="'+x0+'" y="'+y0+'" width="'+bw+'" height="'+bh+
     '" fill="rgba(255,107,107,.04)" stroke="'+LN+'" stroke-width="2.5"/>';
-  for(var rI=0;rI<rowsN;rI++)for(var cI=0;cI<cols;cI++){
+  var dStepC=Math.max(1,Math.ceil(cols/20)),dStepR=Math.max(1,Math.ceil(rowsN/14));
+  for(var rI=0;rI<rowsN;rI+=dStepR)for(var cI=0;cI<cols;cI+=dStepC){
     var dx=x0+bw*(cI+0.5)/cols,dy=y0+bh*(rI+0.5)/rowsN;
     s2+='<g clip-path="url(#dgDetClip)"><circle cx="'+dx+'" cy="'+dy+'" r="'+
       (covR*sc)+'" fill="rgba(255,107,107,.13)" stroke="'+RD+
@@ -8994,8 +8995,8 @@ DRAW.t13=function(){
   var dia=beamDiameter(h,angle);
   var sc=Math.min(540/L,330/W),bw=L*sc,bh=W*sc,x0=(660-bw)/2,y0=58;
   /* heatmap normalised so its mean equals the lumen-method actual lux */
-  var nx=Math.max(8,Math.min(30,Math.round(L*4))),
-      ny=Math.max(6,Math.min(22,Math.round(W*4))),cells=[],sum=0;
+  var nx=Math.max(8,Math.min(24,Math.round(L*4))), /* perf cap <=24x16 cells */
+      ny=Math.max(6,Math.min(16,Math.round(W*4))),cells=[],sum=0;
   for(var j=0;j<ny;j++)for(var i=0;i<nx;i++){
     var e=luxApprox(L*(i+0.5)/nx,W*(j+0.5)/ny,fixtures,h,phi);
     cells.push(e);sum+=e;
@@ -9013,7 +9014,9 @@ DRAW.t13=function(){
       '" width="'+(cw+0.6)+'" height="'+(ch+0.6)+'" fill="rgba('+col+","+alpha+')"/>';
   });
   s+='<g clip-path="url(#dgRoomClip)">';
-  fixtures.forEach(function(f){
+  var beamStride=Math.max(1,Math.ceil(fixtures.length/240));
+  fixtures.forEach(function(f,fi){
+    if(fi%beamStride)return; /* huge halls: beam wash sampled, markers all drawn */
     s+='<circle cx="'+(x0+f[0]*sc)+'" cy="'+(y0+f[1]*sc)+'" r="'+(dia/2*sc)+
       '" fill="rgba(255,207,92,.13)" stroke="'+AM2+'" stroke-width="1.4" stroke-dasharray="6 4"/>';
   });
@@ -9106,10 +9109,10 @@ function build(){
     det.addEventListener("toggle",function(){
       det.querySelector(".dg-label").textContent=
         (det.open?"إخفاء الرسمة":"إظهار الرسمة")+" — "+TITLES[t];
-      if(det.open)render(t);
+      if(det.open&&t===activeT())render(t); /* lazy: inactive renders on activation */
     });
     panel.appendChild(det);
-    boxes[t]=det.querySelector(".dg-body");
+    boxes[t]=det.querySelector(".dg-body");dets[t]=det;
   });
   /* SLD legend (dynamic load diagram already exists) */
   var sld=$("sldExpander");
@@ -9122,33 +9125,90 @@ function build(){
     var body=sld.querySelector(".exp-body");
     if(body)body.insertBefore(lg,body.firstChild);
   }
-  renderAll();
+  /* perf: lazy — render only the active panel's diagram if it is open;
+     closed/inactive diagrams render on first open/activation. */
+  var at=activeT();if(at)render(at);
+}
+/* ---- perf layer (1.8.1): render ONLY the active panel's OPEN diagram,
+   debounced 200ms + rAF-coalesced, signature-memoised. Numeric calc
+   handlers are untouched and stay instant; only the drawing waits for
+   a typing pause. Closed/inactive diagrams cost zero and render
+   lazily on open/activation if their signature changed. ---- */
+var dets={},lastSig={},lastHtml={};
+function activeT(){
+  var a=document.querySelector("section.panel.active");
+  if(!a)return null;
+  var t=a.id.replace("panel-","");
+  return boxes[t]?t:null;
+}
+function isOpen(t){var d=dets[t]||$("dg-"+t);return !!(d&&d.open);}
+/* cheap signature: input values + pressed/on toggles + result text.
+   No cloneNode, no whole-panel textContent. */
+function sigOf(t){
+  var panel=$("panel-"+t);if(!panel)return "";
+  var parts=[];
+  panel.querySelectorAll("input,select,textarea").forEach(function(e){
+    if(e.closest&&e.closest(".dg-exp"))return;
+    parts.push(e.value);
+  });
+  panel.querySelectorAll('[aria-pressed="true"],.est-method.on').forEach(function(e){
+    parts.push("#"+(e.id||e.getAttribute("data-seg")||"")+"="+
+      (e.getAttribute("data-val")||e.textContent.trim()));
+  });
+  panel.querySelectorAll(".hero-result,.result-card,.est-res").forEach(function(e){
+    if(e.closest&&e.closest(".dg-exp"))return;
+    parts.push(e.textContent.replace(/\s+/g," "));
+  });
+  return parts.join("|");
 }
 function render(t){
-  if(!boxes[t])return;
-  try{boxes[t].innerHTML=DRAW[t]();}
-  catch(e){boxes[t].innerHTML='<p class="dg-note">الرسمة غير متاحة للمدخلات الحالية.</p>';}
+  if(!boxes[t]||!isOpen(t))return; /* lazy: closed diagram = no work */
+  var sig=sigOf(t);
+  if(sig===lastSig[t]&&boxes[t].innerHTML)return; /* unchanged: skip */
+  var html;
+  try{html=DRAW[t]();}
+  catch(e){html='<p class="dg-note">الرسمة غير متاحة للمدخلات الحالية.</p>';}
+  lastSig[t]=sig;
+  if(html===lastHtml[t])return; /* same drawing: skip DOM rewrite */
+  lastHtml[t]=html;
+  boxes[t].innerHTML=html;
 }
-function renderAll(){Object.keys(boxes).forEach(render);}
-/* redraw on any edit/click (calc handlers run first: they are closer
-   to the target in the bubble path), plus a signature poll for
-   programmatic changes (code selector, Sheets load, presets) */
-var timer=null;
-function schedule(){clearTimeout(timer);timer=setTimeout(renderAll,40);}
-document.addEventListener("input",schedule,true);
-document.addEventListener("change",schedule,true);
-document.addEventListener("click",function(){setTimeout(renderAll,60);},true);
-var lastSig="";
+var timer=null,rafId=null;
+function flush(){
+  timer=null;
+  if(rafId!=null)return;
+  var run=function(){rafId=null;var t=activeT();if(t)render(t);};
+  if(window.requestAnimationFrame)rafId=requestAnimationFrame(run);
+  else run();
+}
+function schedule(){ /* typing: wait for a 200ms pause, coalesce bursts */
+  clearTimeout(timer);timer=setTimeout(flush,200);
+}
+function scheduleCheck(){ /* button/tab: cheap sig check soon, render if changed */
+  clearTimeout(timer);timer=setTimeout(flush,60);
+}
+var lastEdit=0;
+document.addEventListener("input",function(e){lastEdit=Date.now();
+  var p=e.target&&e.target.closest?e.target.closest("section.panel"):null;
+  if(!p||p.id==="panel-"+activeT())schedule();
+},true);
+document.addEventListener("change",function(e){lastEdit=Date.now();
+  var p=e.target&&e.target.closest?e.target.closest("section.panel"):null;
+  if(!p||p.id==="panel-"+activeT())schedule();
+},true);
+/* no render on click unless needed: only button clicks (tabs, presets,
+   segments, add/remove row) schedule a signature check; render() itself
+   skips when nothing changed. Plain clicks/focus cost nothing. */
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("button"))scheduleCheck();
+},true);
+/* programmatic changes (Sheets load, code selector): cheap poll, no
+   clone, only while visible, only active+open, render only on change */
 setInterval(function(){
-  var active=document.querySelector("section.panel.active");
-  if(!active)return;
-  var clone=active.cloneNode(true);
-  clone.querySelectorAll(".dg-exp").forEach(function(e){e.remove();});
-  var sig=active.id+"|"+clone.textContent.length+"|"+
-    Array.prototype.map.call(active.querySelectorAll("input,select"),
-      function(e){return e.value;}).join(",");
-  if(sig!==lastSig){lastSig=sig;render(active.id.replace("panel-",""));}
-},1500);
+  if(document.visibilityState&&document.visibilityState!=="visible")return;
+  if(timer||Date.now()-lastEdit<1200)return; /* never fight typing/debounce */
+  var t=activeT();if(t&&isOpen(t))render(t);
+},3000);
 if(document.readyState==="loading")
   document.addEventListener("DOMContentLoaded",build);
 else build();
