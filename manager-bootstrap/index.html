@@ -301,6 +301,154 @@ body{background:#f8f9fa;color:#344767}
 .searchBox input,.iconBtn{border:1px solid #e9ecef;box-shadow:0 20px 27px 0 rgba(0,0,0,.05)}
 .bootBadge{display:inline-block;background:linear-gradient(310deg,#7928ca,#ff0080);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;margin-top:4px}
 @media(max-width:900px){#sidebar{margin:10px;height:auto;top:0}}
+
+/* ===== Soft UI Dashboard demo layout (recreated locally, no external assets) ===== */
+:root{--acc1:#7928ca;--acc2:#ff0080;--soft-shadow:0 20px 27px 0 rgba(0,0,0,.05);
+  --soft-shadow-sm:0 4px 6px -1px rgba(0,0,0,.12),0 2px 4px -1px rgba(0,0,0,.07)}
+body[data-acc="blue"]{--acc1:#2152ff;--acc2:#21d4fd}
+body[data-acc="green"]{--acc1:#17ad37;--acc2:#98ec2d}
+body[data-acc="dark"]{--acc1:#141727;--acc2:#3a416f}
+body{font-family:"Open Sans","Segoe UI",Tahoma,Arial,sans-serif;background:#f8f9fa;
+  color:#344767;font-size:15px}
+h1,h2,h3,h4{color:#344767;letter-spacing:-.02em}
+#app{align-items:flex-start}
+#sidebar{width:250px;flex:0 0 250px;margin:16px 16px 16px 0;border-radius:1rem;
+  height:calc(100vh - 32px);top:16px;padding:8px 0 16px;overflow-y:auto;
+  scrollbar-width:thin}
+.sideBrand{padding:18px 24px 14px;gap:10px}
+.sideBrand .mark{width:36px;height:36px;flex:0 0 36px;font-size:18px;border-radius:.65rem;
+  background:linear-gradient(310deg,var(--acc1),var(--acc2));box-shadow:var(--soft-shadow-sm)}
+.sideBrand h2{font-size:15px;font-weight:700}
+.sideBrand p{font-size:11.5px}
+.bootBadge{background:linear-gradient(310deg,var(--acc1),var(--acc2))}
+.sideDivider{height:1px;margin:2px 20px 14px;
+  background:linear-gradient(90deg,transparent,#e9ecef,transparent)}
+.sideSection{padding:0 28px 8px;font-size:11px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:#8392ab}
+.sideNav{padding:0 16px;gap:2px}
+.sideNav button{padding:10px 14px;border-radius:.5rem;font-size:14.5px;font-weight:600}
+.sideNav button .ic{width:32px;height:32px;flex:0 0 32px;display:flex;align-items:center;
+  justify-content:center;font-size:15px;padding:0;background:#fff;border-radius:.5rem;
+  box-shadow:var(--soft-shadow-sm)}
+.sideNav button.active{font-weight:700;box-shadow:var(--soft-shadow)}
+.sideNav button.active .ic{background:linear-gradient(310deg,var(--acc1),var(--acc2));color:#fff}
+.sideFoot{margin:22px 16px 0;padding:18px;border:none;border-radius:1rem;color:#fff;
+  background:linear-gradient(310deg,#141727,#3a416f);position:relative;overflow:hidden}
+.sideFoot::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;
+  background:linear-gradient(310deg,var(--acc1),var(--acc2));opacity:.55;
+  inset-inline-end:-70px;top:-80px}
+.sideFoot .sess{color:#d6dbe8;position:relative;z-index:1}
+.sideFoot .sess b{color:#fff}
+.sideHelpTitle{position:relative;z-index:1;font-weight:700;margin-top:10px}
+.sideHelpText{position:relative;z-index:1;font-size:12.5px;color:#d6dbe8;margin:4px 0 12px}
+#lockBtn{position:relative;z-index:1;background:#fff;color:#344767;border-radius:.5rem;
+  box-shadow:var(--soft-shadow-sm)}
+#main{padding:16px 24px 48px;max-width:1600px;margin:0 auto;width:100%}
+#topbar{position:sticky;top:16px;z-index:30;align-items:center;gap:16px;
+  padding:12px 18px;margin-bottom:22px;border-radius:1rem;
+  background:rgba(248,249,250,.82);backdrop-filter:blur(14px);
+  box-shadow:var(--soft-shadow)}
+#topbar.notSticky{position:static}
+#topbar h1{font-size:20px;font-weight:700;line-height:1.25}
+#topbar .crumb{font-size:12.5px;color:#8392ab;display:flex;gap:6px;align-items:center}
+#topbar .crumb span:first-child{color:#344767;font-weight:600}
+.searchBox{min-width:220px;flex:0 1 300px}
+.searchBox input{border:1px solid #d2d6da;border-radius:.5rem;padding:10px 40px 10px 14px;
+  box-shadow:none;font-size:14px}
+.searchBox input:focus{border-color:#e293d3;box-shadow:0 0 0 2px #e9aede;outline:none}
+.iconBtn{border:none;border-radius:.5rem;padding:10px 16px;color:#fff;font-weight:700;
+  background:linear-gradient(310deg,var(--acc1),var(--acc2));box-shadow:var(--soft-shadow-sm)}
+.card{border-radius:1rem;box-shadow:var(--soft-shadow);padding:22px}
+/* 4 stat cards */
+.kpis{grid-template-columns:repeat(4,1fr);gap:24px;margin-bottom:24px}
+.kpi{border-radius:1rem;box-shadow:var(--soft-shadow);padding:18px 20px;gap:14px}
+.kpiText{order:1;flex:1;min-width:0}
+.kpi .chip{order:2;width:48px;height:48px;flex:0 0 48px;border-radius:50%;font-size:20px}
+.kpi .lbl{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8392ab}
+.kpi .num{font-size:21px;font-weight:700;color:#344767}
+.kpiSub{font-size:12.5px;color:#8392ab;margin-top:2px}
+/* hero row */
+.heroGrid{display:grid;grid-template-columns:1.65fr 1fr;gap:24px;margin-bottom:24px}
+.heroGrid .card{margin-bottom:0;min-height:210px}
+.heroCard{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.heroCard::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;
+  inset-inline-end:-150px;bottom:-210px;opacity:.16;
+  background:linear-gradient(310deg,var(--acc1),var(--acc2))}
+.heroEyebrow{font-size:12px;font-weight:700;color:#8392ab;margin-bottom:6px}
+.heroCard h3{font-size:24px;font-weight:700;margin-bottom:8px}
+.gradText{background:linear-gradient(310deg,var(--acc1),var(--acc2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.heroText{color:#67748e;max-width:520px;position:relative;z-index:1}
+.heroStats{display:flex;gap:34px;margin-top:22px;position:relative;z-index:1;flex-wrap:wrap}
+.heroStats b{display:block;font-size:19px;color:#344767}
+.heroStats span{font-size:12.5px;color:#8392ab}
+.rocketCard{position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;
+  justify-content:center;background:linear-gradient(310deg,#141727 0%,#3a416f 55%,var(--acc1) 130%)}
+.rocketCard h3{color:#fff;font-size:20px;font-weight:700;margin-bottom:6px;position:relative;z-index:1}
+.rocketCard p{color:#d6dbe8;font-size:14px;position:relative;z-index:1;max-width:300px}
+.rocketArt{position:absolute;inset-inline-end:14px;top:12px;font-size:74px;opacity:.9;
+  transform:rotate(-12deg);filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
+.heroBtn{margin-top:16px;align-self:flex-start;background:#fff;color:#344767;
+  border-radius:.5rem;padding:10px 18px;font-weight:700;position:relative;z-index:1;
+  box-shadow:var(--soft-shadow-sm)}
+/* charts */
+.chartGrid{grid-template-columns:1.15fr 1.6fr;gap:24px;margin-bottom:24px}
+.chartGrid .card{margin-bottom:0}
+.chartDark{color:#fff;background:linear-gradient(310deg,#141727,#3a416f)}
+.chartDark h3{color:#fff}
+.chartDark .hint{color:#aeb8cc}
+.chartDark .barRow .bl{color:#e6eaf3}
+.chartDark .barTrack{background:rgba(255,255,255,.16);height:16px}
+.chartDark .barFill{background:linear-gradient(90deg,var(--acc1),var(--acc2))}
+.chartDark .barRow .bv{color:#fff}
+.months{height:190px;border-bottom:1px solid #e9ecef;
+  background:repeating-linear-gradient(180deg,transparent 0 46px,#f1f3f6 46px 47px)}
+.monthBar{border-radius:7px 7px 3px 3px;
+  background:linear-gradient(180deg,var(--acc2),var(--acc1));width:52%}
+.monthCol .mv{color:#344767}
+/* projects table + orders timeline */
+.projectsGrid{grid-template-columns:1.9fr 1fr;gap:24px;align-items:start}
+.projectsGrid .card{margin-bottom:0}
+.tableHead{display:grid;grid-template-columns:1fr auto;gap:12px;padding:8px 4px;
+  font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:#8392ab;border-bottom:1px solid #e9ecef}
+.tableHead span:nth-child(2){display:none}
+.projectsCard .miniRow{padding:12px 4px;border-bottom:1px solid #f1f3f6}
+.projectsCard .avatar{border-radius:.75rem;box-shadow:var(--soft-shadow-sm)}
+.timeline{position:relative;padding-inline-start:8px}
+.timeline::before{content:"";position:absolute;top:14px;bottom:14px;inset-inline-start:27px;
+  width:2px;background:linear-gradient(180deg,var(--acc2),var(--acc1));opacity:.35}
+.timeline .miniRow{border-bottom:none;position:relative;padding:11px 4px}
+.timeline .avatar{width:34px;height:34px;flex:0 0 34px;font-size:12px;z-index:1;
+  box-shadow:0 0 0 5px #fff,var(--soft-shadow-sm)}
+/* configurator */
+#configBtn{position:fixed;bottom:26px;inset-inline-end:26px;z-index:45;width:52px;height:52px;
+  border-radius:50%;background:#fff;font-size:22px;box-shadow:0 8px 26px -4px rgba(20,20,39,.25)}
+#configPanel{position:fixed;bottom:90px;inset-inline-end:26px;z-index:45;width:250px;
+  background:#fff;border-radius:1rem;box-shadow:0 20px 27px 0 rgba(0,0,0,.12);padding:18px}
+#configPanel h4{font-size:15px;margin-bottom:10px}
+#configPanel p{font-size:13px;color:#67748e;font-weight:600}
+.swatches{display:flex;gap:10px;margin:8px 0 14px}
+.swatch{width:34px;height:34px;border-radius:50%;box-shadow:var(--soft-shadow-sm)}
+.swatch.active{outline:2px solid #344767;outline-offset:2px}
+.configRow{display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:600}
+.configNote{margin-top:10px;font-size:12px!important;font-weight:400!important;color:#8392ab}
+@media(max-width:1250px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .heroGrid,.chartGrid,.projectsGrid{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+  #sidebar{width:auto;flex:none;margin:10px;height:auto;top:0}
+  .sideSection,.sideDivider{display:none}
+  .sideFoot{margin:12px}
+  #main{padding:8px 14px 44px}
+  #topbar{top:8px}
+}
+@media(max-width:560px){
+  .kpis{grid-template-columns:1fr}
+  .rocketArt{font-size:52px;opacity:.55}
+  .heroStats{gap:20px}
+}
 </style>
 </head>
 <body>
@@ -354,6 +502,8 @@ body{background:#f8f9fa;color:#344767}
         <p>مدير التفعيلات <span class="bootBadge">Version Bootstrap</span> — ويب</p>
       </div>
     </div>
+    <div class="sideDivider"></div>
+    <p class="sideSection">القائمة الرئيسية</p>
     <nav class="sideNav">
       <button data-view="dash" class="active"><span class="ic">📊</span> لوحة التحكم</button>
       <button data-view="records"><span class="ic">🗂️</span> السجلات</button>
@@ -365,6 +515,8 @@ body{background:#f8f9fa;color:#344767}
         <div id="syncInfo">—</div>
         <div>القفل التلقائي بعد <b id="idleClock" class="mono">10:00</b></div>
       </div>
+      <p class="sideHelpTitle">جلستك محمية</p>
+      <p class="sideHelpText">البيانات في ذاكرة الجلسة بس وبتتمسح مع القفل.</p>
       <button id="lockBtn">🔒 قفل الجلسة</button>
     </div>
   </aside>
@@ -372,8 +524,8 @@ body{background:#f8f9fa;color:#344767}
   <main id="main">
     <div id="topbar">
       <div>
+        <div class="crumb"><span>الصفحات</span><span class="crumbSep">/</span><span id="viewCrumb">نظرة عامة على التفعيلات والمبيعات</span></div>
         <h1 id="viewTitle">لوحة التحكم</h1>
-        <div class="crumb" id="viewCrumb">نظرة عامة على التفعيلات والمبيعات</div>
       </div>
       <div class="searchBox">
         <span class="sic">🔍</span>
@@ -394,28 +546,48 @@ body{background:#f8f9fa;color:#344767}
     <!-- لوحة التحكم -->
     <section id="view-dash">
       <div class="kpis" id="kpis"></div>
-      <div class="grid2">
-        <div class="card">
+      <div class="heroGrid">
+        <div class="card heroCard">
+          <p class="heroEyebrow">مبني للمطورين والمهندسين</p>
+          <h3>مدير تفعيلات <span class="gradText">Eduneers Tools</span></h3>
+          <p class="heroText">كل أكواد التفعيل والمستخدمين والأجهزة في مكان واحد،
+            متزامنة ومشفرة بين اللاب والموبايل والويب.</p>
+          <div class="heroStats">
+            <div><b id="heroTotal">—</b><span>إجمالي التفعيلات</span></div>
+            <div><b id="heroActive">—</b><span>مفعّل دلوقتي</span></div>
+            <div><b id="heroRevenue">—</b><span>الإيراد المحصّل</span></div>
+          </div>
+        </div>
+        <div class="card rocketCard">
+          <div class="rocketArt" aria-hidden="true">🚀</div>
+          <h3>اشتغل بسرعة الصاروخ</h3>
+          <p>ولّد كود تفعيل جديد لعميل، وهيتسجل ويتزامن على طول.</p>
+          <button id="heroGenBtn" class="btn heroBtn" type="button">توليد تفعيل جديد ←</button>
+        </div>
+      </div>
+      <div class="grid2 chartGrid">
+        <div class="card chartCard chartDark">
           <h3>التفعيلات حسب المنصة</h3>
           <p class="hint">توزيع كل السجلات على الموقع واللاب والموبايل</p>
           <div id="platformChart"></div>
         </div>
-        <div class="card">
+        <div class="card chartCard chartLight">
           <h3>تفعيلات آخر 6 شهور</h3>
           <p class="hint">عدد الأكواد الصادرة كل شهر</p>
           <div class="months" id="monthChart"></div>
         </div>
       </div>
-      <div class="grid2">
-        <div class="card">
+      <div class="grid2 projectsGrid">
+        <div class="card projectsCard">
+          <h3>🆕 أحدث التفعيلات</h3>
+          <p class="hint">آخر أكواد صدرت — اضغط على أي سجل للتفاصيل</p>
+          <div class="tableHead"><span>العميل</span><span>المنصة والانتهاء</span><span>الحالة</span></div>
+          <div class="miniList" id="recentList"></div>
+        </div>
+        <div class="card timelineCard">
           <h3>⏰ ينتهي قريباً</h3>
           <p class="hint">تفعيلات هتنتهي خلال 30 يوم — كلمهم للتجديد</p>
-          <div class="miniList" id="expiringList"></div>
-        </div>
-        <div class="card">
-          <h3>🆕 أحدث التفعيلات</h3>
-          <p class="hint">آخر أكواد صدرت</p>
-          <div class="miniList" id="recentList"></div>
+          <div class="miniList timeline" id="expiringList"></div>
         </div>
       </div>
     </section>
@@ -517,6 +689,19 @@ body{background:#f8f9fa;color:#344767}
       </div>
     </section>
   </main>
+  <button id="configBtn" type="button" aria-label="إعدادات الشكل" title="إعدادات الشكل">⚙️</button>
+  <div id="configPanel" hidden>
+    <h4>إعدادات الشكل</h4>
+    <p>لون التمييز</p>
+    <div class="swatches">
+      <button type="button" class="swatch active" data-acc="pink" style="background:linear-gradient(310deg,#7928ca,#ff0080)" aria-label="وردي"></button>
+      <button type="button" class="swatch" data-acc="blue" style="background:linear-gradient(310deg,#2152ff,#21d4fd)" aria-label="أزرق"></button>
+      <button type="button" class="swatch" data-acc="green" style="background:linear-gradient(310deg,#17ad37,#98ec2d)" aria-label="أخضر"></button>
+      <button type="button" class="swatch" data-acc="dark" style="background:linear-gradient(310deg,#141727,#3a416f)" aria-label="داكن"></button>
+    </div>
+    <label class="configRow"><input type="checkbox" id="configSticky" checked> شريط علوي ثابت</label>
+    <p class="configNote">اختيارات شكل بس، بتقعد في الجلسة دي ومش بتتخزن.</p>
+  </div>
 </div>
 
 <!-- درج التفاصيل -->
@@ -1471,22 +1656,30 @@ function renderBanners() {
 }
 function renderKpis() {
   const st = C.computeStats(S.records, new Date());
+  const pct = st.total ? Math.round(st.active / st.total * 100) : 0;
   const cards = [
-    ["🗂️", "chipBlue", fmtNum(st.total), "إجمالي التفعيلات"],
-    ["✅", "chipGreen", fmtNum(st.active), "مفعّل دلوقتي"],
-    ["⏰", "chipAmber", fmtNum(st.expiringSoon), "ينتهي خلال 30 يوم"],
-    ["🚫", "chipRed", fmtNum(st.cancelled), "ملغي"],
-    ["💰", "chipPurple", fmtNum(st.collected) + " ج.م", "الإيراد المحصّل"]
+    ["🗂️", "chipBlue", fmtNum(st.total), "إجمالي التفعيلات",
+      "منهم " + fmtNum(st.cancelled) + " ملغي"],
+    ["✅", "chipGreen", fmtNum(st.active), "مفعّل دلوقتي",
+      pct + "% من الإجمالي"],
+    ["⏰", "chipAmber", fmtNum(st.expiringSoon), "ينتهي قريباً",
+      "خلال 30 يوم"],
+    ["💰", "chipPurple", fmtNum(st.collected) + " ج.م", "الإيراد المحصّل",
+      "من التفعيلات المدفوعة"]
   ];
   const wrap = $("kpis"); wrap.textContent = "";
-  for (const [icon, chip, num, lbl] of cards) {
+  for (const [icon, chip, num, lbl, sub] of cards) {
     const card = el("div", "kpi");
     card.append(el("div", "chip " + chip, icon));
-    const box = el("div");
-    box.append(el("div", "num", num), el("div", "lbl", lbl));
+    const box = el("div", "kpiText");
+    box.append(el("div", "lbl", lbl), el("div", "num", num),
+      el("div", "kpiSub", sub));
     card.append(box);
     wrap.append(card);
   }
+  $("heroTotal").textContent = fmtNum(st.total);
+  $("heroActive").textContent = fmtNum(st.active);
+  $("heroRevenue").textContent = fmtNum(st.collected) + " ج.م";
 }
 function renderCharts() {
   const wrap = $("platformChart"); wrap.textContent = "";
@@ -2060,6 +2253,17 @@ function showView(view) {
 }
 document.querySelectorAll(".sideNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
+$("heroGenBtn").onclick = () => showView("gen");
+$("configBtn").onclick = () => {
+  $("configPanel").hidden = !$("configPanel").hidden;
+};
+document.querySelectorAll(".swatch").forEach(b => b.onclick = () => {
+  document.body.dataset.acc = b.dataset.acc;
+  document.querySelectorAll(".swatch").forEach(x =>
+    x.classList.toggle("active", x === b));
+});
+$("configSticky").onchange = e =>
+  $("topbar").classList.toggle("notSticky", !e.target.checked);
 $("searchIn").addEventListener("input", e => {
   S.query = e.target.value;
   S.collapsedUsers.clear();
