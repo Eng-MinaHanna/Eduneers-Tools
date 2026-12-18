@@ -650,7 +650,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-18.9";
+window.__EDUNEERS_BUILD__ = "2026-12-18.10";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -4791,7 +4791,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-18.9"></script>
+<script src="config.js?v=2026-12-18.10"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -7107,7 +7107,7 @@ render();
 })();
 </script>
 
-<script src="photos-data.js?v=2026-12-18.9"></script>
+<script src="photos-data.js?v=2026-12-18.10"></script>
 <!-- eduneers-learn-book-layer -->
 <style id="eduneers-learn-css">
 #mLearn[hidden],#mLearn [hidden]{display:none!important}
@@ -10086,9 +10086,12 @@ else build();
   body{font-size:var(--wfs);font-family:var(--wfont)}
   h1,h2,h3{font-family:var(--wfont-head)}
   .wrap{max-width:1460px;display:grid;grid-template-columns:276px minmax(0,1fr);
-        column-gap:22px;align-items:start}
-  header.top{grid-column:1/-1;min-width:0}
-  nav.tabs{grid-column:1;grid-row:3;position:sticky;top:14px;margin-top:18px;
+        grid-template-rows:auto auto auto;column-gap:22px;align-items:start}
+  header.top{grid-column:1/-1;grid-row:1;min-width:0}
+  /* Explicit rows: accountSettings is moved into the sidebar by JS, so
+     auto-placement must not leave the sidebar in row 3 beside the footer. */
+  .wrap>#accountSettings{grid-column:1/-1;grid-row:4;min-width:0}
+  nav.tabs{grid-column:1;grid-row:2;position:sticky;top:14px;margin-top:18px;
     padding:14px;border:1px solid var(--line);border-radius:20px;
     background:rgba(16,22,31,.94);max-height:calc(100vh - 28px);overflow-y:auto;
     scrollbar-width:thin}
@@ -10096,8 +10099,8 @@ else build();
   .tab{justify-content:flex-start;min-height:48px;padding:9px 12px;font-size:.97rem;text-align:start}
   .tab .w-fav{margin-inline-start:auto;color:var(--faint);font-size:1.05rem;line-height:1;padding:4px}
   .tab .w-fav.on{color:var(--amber)}
-  section.panel,#wHome,#mCalc,#mLearn,footer{grid-column:2;min-width:0}
-  footer{grid-row:auto}
+  section.panel,#wHome,#mCalc,#mLearn{grid-column:2;grid-row:2;min-width:0}
+  footer{grid-column:2;grid-row:3;min-width:0}
   body[data-wview="home"] section.panel,body[data-wview="calc"] section.panel,
   body[data-wview="learn"] section.panel{display:none!important}
   body:not([data-wview="home"]) #wHome{display:none!important}
@@ -10203,7 +10206,7 @@ var DESC={
   t11:"أبعاد غرف المحولات والمولدات واللوحات",t12:"راك كاميرات وداتا وتليفون بالـ U والسم",
   t13:"عدد الكشافات بطريقة Lumen وتوزيعها",t14:"مكثفات APFC وحجم البنك وخطواته",
   calc:"علمية ورسم ومصفوفات ومعادلات ومركبة وإحصاء وأساس",
-  learn:"28 كارت مرجعي بالصور: قواطع وكابلات وإضاءة وKNX وحريق…"
+  learn:"46 كارت مرجعي بالصور: قواطع وكابلات وإضاءة وKNX وحريق…"
 };
 var SHORT={
   t1:"الكابل والقاطع",t2:"الهبوط في الجهد",t3:"تيار الشورت سيركت",
