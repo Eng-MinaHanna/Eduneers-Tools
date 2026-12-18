@@ -134,23 +134,38 @@ details.help li{margin-bottom:5px}
 .miniRow .who span{color:var(--muted);font-size:12.5px}
 .empty{color:var(--muted);text-align:center;padding:22px 10px;font-size:14.5px}
 
-/* tabs + table */
+/* tabs + record cards */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .tabs button{padding:8px 17px;border-radius:999px;background:#fff;border:1.5px solid var(--line);
   font-weight:700;color:var(--muted);font-size:14px}
 .tabs button.active{background:var(--blue);border-color:var(--blue);color:#fff}
 .tabs button .cnt{font-size:12px;opacity:.85}
-.tableWrap{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:820px}
-th{ text-align:right;color:var(--muted);font-size:12.5px;font-weight:800;padding:14px 16px;
-  border-bottom:1.5px solid var(--line);white-space:nowrap;background:#fbfcfe}
-td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
-tbody tr{cursor:pointer}
-tbody tr:hover{background:#f7faff}
-tbody tr:last-child td{border-bottom:none}
-.custCell{display:flex;align-items:center;gap:11px}
-.custCell b{display:block;line-height:1.3}
-.custCell span{color:var(--muted);font-size:12.5px}
+.selBar{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;
+  color:var(--blue2);font-size:14px}
+.recordsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,320px));
+  gap:16px;justify-content:start;align-items:stretch}
+.recCard{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px;cursor:pointer;display:flex;flex-direction:column;
+  gap:11px;min-width:0;transition:border-color .15s,box-shadow .15s}
+.recCard:hover{border-color:#b9cdf5}
+.recCard:focus-visible{outline:2.5px solid var(--blue3);outline-offset:2px}
+.recCard.selected{border-color:var(--blue3);box-shadow:0 0 0 2px #c4d7ff}
+.recHead{display:flex;align-items:center;gap:11px;min-width:0}
+.recHead .who{flex:1;min-width:0}
+.recHead .who b{display:block;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recHead .who span{display:block;color:var(--muted);font-size:12.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recCheck{width:20px;height:20px;accent-color:var(--blue);flex:0 0 20px;cursor:pointer}
+.recMeta{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13.5px}
+.recMeta .k{color:var(--muted);font-weight:700;white-space:nowrap}
+.recMeta .v{min-width:0;overflow-wrap:anywhere}
+.recPills{display:flex;gap:7px;flex-wrap:wrap}
+.recActions{display:flex;gap:7px;margin-top:auto;padding-top:3px}
+.recActions .rowBtn{margin-inline-start:0;flex:1;padding:8px 10px}
+.recordsEmpty{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow)}
+@media (max-width:560px){
+  .recordsGrid{grid-template-columns:1fr}
+}
 .pill{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:800}
 .pillActive{background:var(--greenbg);color:var(--green)}
 .pillSoon{background:var(--amberbg);color:var(--amber)}
@@ -351,16 +366,12 @@ tbody tr:last-child td{border-bottom:none}
     <!-- السجلات -->
     <section id="view-records" hidden>
       <div class="tabs" id="filterTabs"></div>
-      <div class="tableWrap">
-        <table>
-          <thead><tr>
-            <th>العميل</th><th>المنصة</th><th>Machine ID</th><th>الانتهاء</th>
-            <th>السعر</th><th>الدفع</th><th>الحالة</th><th>إجراءات</th>
-          </tr></thead>
-          <tbody id="recordsBody"></tbody>
-        </table>
-        <div class="empty" id="recordsEmpty" hidden>مفيش سجلات مطابقة.</div>
+      <div class="selBar" id="selBar" hidden>
+        <span id="selCount"></span>
+        <button class="rowBtn" id="selClearBtn" type="button">إلغاء التحديد</button>
       </div>
+      <div class="recordsGrid" id="recordsGrid"></div>
+      <div class="empty recordsEmpty" id="recordsEmpty" hidden>مفيش سجلات مطابقة.</div>
     </section>
 
     <!-- توليد تفعيل -->
@@ -1047,7 +1058,8 @@ const S = {
   payloadPrivateKeyPem: null, pastedPem: null, extras: {},
   remoteSha: null, payloadUpdatedAt: "", payloadDevice: "",
   dirty: false, revDirty: false, unlocked: false,
-  view: "dash", filter: "الكل", query: "", lastActivity: Date.now()
+  view: "dash", filter: "الكل", query: "", lastActivity: Date.now(),
+  selected: new Set()
 };
 const newId = () => crypto.randomUUID().replace(/-/g, "");
 
@@ -1409,46 +1421,90 @@ function renderTabs() {
     const b = el("button", S.filter === f ? "active" : null);
     b.append(document.createTextNode(f + " "));
     b.append(el("span", "cnt", "(" + fmtNum(count) + ")"));
-    b.onclick = () => { S.filter = f; renderTabs(); renderTable(); };
+    b.onclick = () => { S.filter = f; renderTabs(); renderCards(); };
     wrap.append(b);
   }
 }
-function renderTable() {
+function renderSelBar() {
+  const n = S.selected.size;
+  $("selBar").hidden = n === 0;
+  if (n) $("selCount").textContent = "محدد: " + fmtNum(n) + " سجل";
+}
+function renderCards() {
   const today = new Date();
   const rows = filteredRecords();
-  const body = $("recordsBody"); body.textContent = "";
+  /* Selection survives search/filter re-renders; only ids of records that
+     no longer exist at all are dropped. Memory only, cleared on lock. */
+  const alive = new Set(S.records.map(e => e.Id));
+  for (const id of [...S.selected]) if (!alive.has(id)) S.selected.delete(id);
+  renderSelBar();
+  const grid = $("recordsGrid"); grid.textContent = "";
   $("recordsEmpty").hidden = rows.length > 0;
   for (const e of rows) {
-    const tr = document.createElement("tr");
-    const cust = el("td");
-    const cell = el("div", "custCell");
-    cell.append(avatarFor(e));
-    const who = el("div");
-    who.append(el("b", null, String(e.Customer || "").trim() || "بدون اسم"));
+    const name = String(e.Customer || "").trim() || "بدون اسم";
+    const card = el("article",
+      "recCard" + (S.selected.has(e.Id) ? " selected" : ""));
+    card.tabIndex = 0;
+    const head = el("div", "recHead");
+    head.append(avatarFor(e));
+    const who = el("div", "who");
+    who.append(el("b", null, name));
     who.append(el("span", null, e.Phone || e.Email || "—"));
-    cell.append(who); cust.append(cell); tr.append(cust);
-    tr.append(el("td", null,
-      (C.PLATFORM_ICONS[e.Platform] || "⚡") + " " + (e.Platform || "—")));
-    const mid = el("td"); mid.append(el("span", "mono", e.MachineId || "—"));
-    tr.append(mid);
-    tr.append(el("td", null, e.Expiry === "PERMANENT" ? "دائم ♾️" : (e.Expiry || "—")));
-    tr.append(el("td", null,
-      String(e.Price || "").trim() ? fmtNum(C.priceValue(e)) + " ج.م" : "—"));
-    const pay = el("td"); pay.append(paymentPill(e.PaymentStatus)); tr.append(pay);
-    const st = el("td"); st.append(statusPill(C.computeStatus(e, today)));
-    tr.append(st);
-    const act = el("td");
+    head.append(who);
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = "recCheck";
+    check.checked = S.selected.has(e.Id);
+    check.setAttribute("aria-label", "تحديد سجل " + name);
+    check.onclick = ev => ev.stopPropagation();
+    check.onchange = () => {
+      if (check.checked) S.selected.add(e.Id);
+      else S.selected.delete(e.Id);
+      card.classList.toggle("selected", check.checked);
+      renderSelBar();
+    };
+    head.append(check);
+    card.append(head);
+    const meta = el("div", "recMeta");
+    const metaRow = (k, vNode) => {
+      meta.append(el("span", "k", k));
+      const v = el("span", "v");
+      if (typeof vNode === "string") v.textContent = vNode;
+      else v.append(vNode);
+      meta.append(v);
+    };
+    metaRow("المنصة",
+      (C.PLATFORM_ICONS[e.Platform] || "⚡") + " " + (e.Platform || "—"));
+    metaRow("Machine ID", el("span", "mono", e.MachineId || "—"));
+    metaRow("الانتهاء",
+      e.Expiry === "PERMANENT" ? "دائم ♾️" : (e.Expiry || "—"));
+    metaRow("السعر",
+      String(e.Price || "").trim() ? fmtNum(C.priceValue(e)) + " ج.م" : "—");
+    card.append(meta);
+    const pills = el("div", "recPills");
+    pills.append(statusPill(C.computeStatus(e, today)),
+      paymentPill(e.PaymentStatus));
+    card.append(pills);
+    const act = el("div", "recActions");
     const viewBtn = el("button", "rowBtn", "عرض");
+    viewBtn.type = "button";
     viewBtn.onclick = ev => { ev.stopPropagation(); openDrawer(e.Id); };
     const copyBtn = el("button", "rowBtn", "نسخ الكود");
+    copyBtn.type = "button";
     copyBtn.onclick = ev => {
       ev.stopPropagation();
       if (e.Code) copyText(e.Code, "كود التفعيل اتنسخ ✓");
       else toast("السجل ده مالوش كود محفوظ", 5000);
     };
-    act.append(viewBtn, copyBtn); tr.append(act);
-    tr.onclick = () => openDrawer(e.Id);
-    body.append(tr);
+    act.append(viewBtn, copyBtn);
+    card.append(act);
+    card.onclick = () => openDrawer(e.Id);
+    card.onkeydown = ev => {
+      if (ev.target === card && (ev.key === "Enter" || ev.key === " ")) {
+        ev.preventDefault(); openDrawer(e.Id);
+      }
+    };
+    grid.append(card);
   }
 }
 function renderKeyState() {
@@ -1531,7 +1587,7 @@ function renderSecState() {
 }
 function renderAll() {
   renderBanners(); renderKpis(); renderCharts(); renderDashLists();
-  renderTabs(); renderTable(); renderKeyState(); renderSecState();
+  renderTabs(); renderCards(); renderKeyState(); renderSecState();
 }
 
 /* ---------- drawer ---------- */
@@ -1739,7 +1795,7 @@ document.querySelectorAll(".sideNav button").forEach(b =>
 $("searchIn").addEventListener("input", e => {
   S.query = e.target.value;
   if (S.query && S.view !== "records") showView("records");
-  renderTable();
+  renderCards();
 });
 $("refreshBtn").onclick = async () => {
   busy(true, "جاري جلب أحدث نسخة...");
@@ -1759,6 +1815,7 @@ $("retryRevBtn").onclick = async () => {
   finally { busy(false); }
 };
 $("publishRevBtn").onclick = $("retryRevBtn").onclick;
+$("selClearBtn").onclick = () => { S.selected.clear(); renderCards(); };
 $("genBtn").onclick = generate;
 $("gPermanent").onchange = e => { $("gExpiry").disabled = e.target.checked; };
 
@@ -1769,12 +1826,13 @@ function wipeSession() {
   S.payloadPrivateKeyPem = null; S.pastedPem = null; S.extras = {};
   S.remoteSha = null; S.payloadUpdatedAt = ""; S.payloadDevice = "";
   S.dirty = false; S.revDirty = false; S.unlocked = false;
-  S.query = ""; S.filter = "الكل";
+  S.query = ""; S.filter = "الكل"; S.selected.clear();
   for (const id of ["tokenIn", "passIn", "searchIn", "gCustomer", "gPhone",
       "gEmail", "gMachineId", "gPrice", "gNotes"])
     $(id).value = "";
   $("genResult").textContent = "";
-  $("recordsBody").textContent = "";
+  $("recordsGrid").textContent = "";
+  $("selBar").hidden = true;
   $("kpis").textContent = "";
   closeDrawer();
 }
