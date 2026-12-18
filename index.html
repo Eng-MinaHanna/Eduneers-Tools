@@ -602,6 +602,7 @@ body.print-sld #sldPrintArea svg{width:100%;height:auto;display:block}
 .acc-btn.danger{color:var(--red)}
 .acc-btn.danger:hover{border-color:var(--red)}
 .user-box{display:flex;align-items:center;gap:10px}
+.account-bar [hidden]{display:none!important} /* single-state account UI: hidden must win over flex */
 .user-box img{width:32px;height:32px;border-radius:50%;border:1px solid var(--line2)}
 .user-box .email{font-weight:700;direction:ltr;unicode-bidi:embed;font-size:.92rem}
 @media (max-width:640px){.account-bar{padding:14px}.account-bar .acc-btn{flex:1 1 auto;justify-content:center}}
@@ -637,7 +638,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-18.7";
+window.__EDUNEERS_BUILD__ = "2026-12-18.8";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -1937,19 +1938,31 @@ function makeChip(){
 }
 function injectChips(){
   var header=document.querySelector("header.top");
-  if(header&&!header.querySelector("[data-code-chip]"))header.appendChild(makeChip());
-  ["wHome","mHome"].forEach(function(id){
+  if(location.protocol!=="file:"){
+    /* Website: ONE selector instance (the header chip). Earlier builds
+       also injected chips into home + sidebar settings, so the selector
+       showed 3x on home and 2x on tool pages. Prune any duplicates so
+       re-injection on navigation/mutation stays idempotent. */
+    document.querySelectorAll("[data-code-settings]").forEach(function(n){n.remove();});
+    var kept=false;
+    document.querySelectorAll("[data-code-chip]").forEach(function(n){
+      if(!kept&&header&&header.contains(n)){kept=true;}
+      else n.remove();
+    });
+    if(header&&!kept)header.appendChild(makeChip());
+  }else if(header&&!header.querySelector("[data-code-chip]"))header.appendChild(makeChip());
+  if(location.protocol==="file:")["mHome"].forEach(function(id){
     var home=$(id);
     if(home&&!home.querySelector("[data-code-chip]"))home.insertBefore(makeChip(),home.firstChild);
   });
   /* settings surfaces: web sidebar nav + APK المزيد sheet */
-  var nav=document.querySelector("nav.tabs");
+  var nav=location.protocol==="file:"?document.querySelector("nav.tabs"):null;
   if(nav&&!nav.querySelector("[data-code-settings]")){
     var box=document.createElement("div");box.className="code-settings";box.setAttribute("data-code-settings","1");
     box.innerHTML="<div style='font-weight:800;margin-bottom:6px'>كود التصميم</div>";
     box.appendChild(makeChip());nav.appendChild(box);
   }
-  var more=$("mMore");
+  var more=location.protocol==="file:"?$("mMore"):null;
   if(more&&!more.querySelector("[data-code-settings]")){
     var mbox=document.createElement("div");mbox.className="m-set code-settings";mbox.setAttribute("data-code-settings","1");
     mbox.innerHTML="<h3>كود التصميم</h3>";mbox.appendChild(makeChip());
@@ -4763,7 +4776,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-18.7"></script>
+<script src="config.js?v=2026-12-18.8"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -7079,7 +7092,7 @@ render();
 })();
 </script>
 
-<script src="photos-data.js?v=2026-12-18.7"></script>
+<script src="photos-data.js?v=2026-12-18.8"></script>
 <!-- eduneers-learn-book-layer -->
 <style id="eduneers-learn-css">
 #mLearn[hidden],#mLearn [hidden]{display:none!important}
@@ -10295,13 +10308,12 @@ function init(){
     var head=document.querySelector("#panel-"+id+" .panel-head");
     if(!head)return;
     var h2=head.querySelector("h2");if(h2&&SHORT[id])h2.textContent=SHORT[id];
+    /* Short intro paragraph: the per-tool «شرح …» expander (explain
+       layer) already covers goal/laws/inputs, so do NOT wrap this in a
+       second generic «إظهار الشرح» expander — that duplicated شرح in
+       every tool. Drop the intro; title + شرح + code note remain. */
     var p=head.querySelector(":scope > p");
-    if(p&&p.textContent.trim()){
-      var det=el('<details class="expander"><summary><span class="exp-arrow" aria-hidden="true">▾</span>'+
-        '<span>إظهار الشرح</span></summary><div class="exp-body"></div></details>');
-      det.querySelector(".exp-body").appendChild(p);
-      head.appendChild(det);
-    }
+    if(p)p.remove();
   });
 
   /* sidebar: search + home, tools grid (existing), calc/learn, font */
@@ -10764,22 +10776,34 @@ function resetData(){
 }
 
 /* ---------- auth UI ---------- */
-function showSignedIn(picture){
-  $("loginBtn").hidden = true;
-  $("userBox").hidden = false;
-  $("userEmail").textContent = userEmail || "";
+var accountPicture = null;
+/* Single source of truth for the account bar: exactly one state renders.
+   Signed out -> login only. Signed in -> email + logout (+ sheet link
+   once the spreadsheet exists). Never both at once. */
+function renderAccount(){
+  var signedIn = !!(accessToken && userEmail);
+  $("loginBtn").hidden = signedIn;
+  $("userBox").hidden = !signedIn;
+  $("userEmail").textContent = signedIn ? userEmail : "";
   var img = $("userAvatar");
-  if(picture){ img.src = picture; img.hidden = false; } else img.hidden = true;
+  if(signedIn && accountPicture){ img.src = accountPicture; img.hidden = false; }
+  else { img.removeAttribute("src"); img.hidden = true; }
   var link = $("sheetLink");
-  if(spreadsheetId){
+  if(signedIn && spreadsheetId){
     link.href = "https://docs.google.com/spreadsheets/d/" + spreadsheetId;
     link.hidden = false;
+  } else {
+    link.removeAttribute("href");
+    link.hidden = true;
   }
 }
+function showSignedIn(picture){
+  if(picture !== undefined) accountPicture = picture;
+  renderAccount();
+}
 function showSignedOut(){
-  $("loginBtn").hidden = false;
-  $("userBox").hidden = true;
-  $("sheetLink").hidden = true;
+  accountPicture = null;
+  renderAccount();
 }
 function onToken(resp){
   if(resp.error){
@@ -10848,6 +10872,7 @@ function logout(){
 
 /* ---------- boot ---------- */
 function boot(){
+  renderAccount();
   var restored = loadLocal();
   if(restored) setStatus("تم استرجاع بياناتك المحفوظة على الجهاز");
   else setStatus(clientId()
@@ -10872,7 +10897,7 @@ else boot();
 
 /* exposed for tests */
 window.__eduneersSync = {
-  serializeState: serializeState, applyState: applyState,
+  serializeState: serializeState, applyState: applyState, renderAccount: renderAccount,
   extractTable: extractTable, rowCounts: rowCounts
 };
 })();
@@ -11722,12 +11747,6 @@ function syncFontUI(){
     b.classList.toggle("on",!!(s&&s.classList.contains("on")));
   });
 }
-function syncCodeBtn(){
-  var b=document.getElementById("wmCodeBtn");if(!b)return;
-  var chip=document.querySelector("header.top [data-code-chip] .code-chip-label")||
-           document.querySelector("[data-code-chip] .code-chip-label");
-  b.textContent=chip&&chip.textContent?chip.textContent:"اختر كود التصميم";
-}
 
 /* account bar lives in the more sheet on phones (like the app),
    back in the wrap on desktop; same element, handlers preserved */
@@ -11793,8 +11812,6 @@ function init(){
 
   /* more sheet: code, font, account, privacy */
   var more=el('<div class="wm-sheet" id="wmMore" role="dialog" aria-label="المزيد"><div class="wm-grab"></div><h2>المزيد</h2>'+
-    '<div class="wm-set"><h3>كود التصميم</h3>'+
-    '<button type="button" class="wm-wide-btn" id="wmCodeBtn">اختر كود التصميم</button></div>'+
     '<div class="wm-set"><h3>الخط</h3>'+
     '<label for="wmFontSize">حجم الخط</label><input type="range" id="wmFontSize" min="14.5" max="20" step="0.5">'+
     '<label>نوع الخط</label><div class="wm-seg" id="wmFontFamily">'+
@@ -11805,10 +11822,6 @@ function init(){
     '<div id="wmAccountSlot"></div>'+
     '<a class="wm-pick" href="privacy.html" style="text-decoration:none"><span>سياسة الخصوصية</span><span class="wm-chev">‹</span></a>'+
     '<p class="wm-version">Eduneers Tools — نسخة الموقع '+(window.__EDUNEERS_BUILD__||"")+'</p></div>');
-  more.querySelector("#wmCodeBtn").addEventListener("click",function(){
-    closeSheets();
-    if(window.CodeProfiles&&CodeProfiles.openChooser)CodeProfiles.openChooser();
-  });
   more.querySelector("#wmFontSize").addEventListener("input",function(e){
     var side=document.getElementById("wFontSize");
     if(side){side.value=e.target.value;side.dispatchEvent(new Event("input",{bubbles:true}));}
@@ -11831,7 +11844,7 @@ function init(){
    ["tools","الأدوات",function(){openSheet("wmPicker");}],
    ["calc","آلة حاسبة",function(){closeSheets();goView(1);}],
    ["learn","تعلم وتذكر",function(){closeSheets();goView(2);}],
-   ["more","المزيد",function(){syncFontUI();syncCodeBtn();openSheet("wmMore");}]
+   ["more","المزيد",function(){syncFontUI();openSheet("wmMore");}]
   ].forEach(function(item){
     var b=el('<button type="button">'+icon(item[0])+'<span></span></button>');
     b.querySelector("span").textContent=item[1];
@@ -11855,7 +11868,7 @@ function init(){
   var onMq=function(){placeAccount();if(!mq.matches)closeSheets();syncNav();};
   if(mq.addEventListener)mq.addEventListener("change",onMq);
   else if(mq.addListener)mq.addListener(onMq);
-  placeAccount();syncFontUI();syncCodeBtn();syncNav();
+  placeAccount();syncFontUI();syncNav();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
 else init();
