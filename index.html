@@ -637,7 +637,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-18.3";
+window.__EDUNEERS_BUILD__ = "2026-12-18.4";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -4763,7 +4763,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-18.3"></script>
+<script src="config.js?v=2026-12-18.4"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -10053,7 +10053,8 @@ window.__eduneersSync = {
 (function(){
 "use strict";
 var PUBKEY_B64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEGnAP4XQsyU3SeAaR4ZDvHk0ap53DQg3Lww+/1GQXnkCzbQVH/vfX29zLCmdNp5zDA/x6kHEYBvAZScYPdN7qyg==";
-var LS_UUID = "eduneers-device-uuid", LS_CODE = "eduneers-activation-code";
+var LS_UUID = "eduneers-device-uuid", LS_CODE = "eduneers-activation-code",
+    LS_MID = "eduneers-machine-id";
 /* Revocation: shared revocations.json lists SHA-256 hex of
    UTF-8 "EDUNEERS-REV1|" + MACHINE-ID (hashed IDs only, never raw IDs). */
 var LS_REV_CACHE = "eduneers-revocations-cache";
@@ -10094,48 +10095,107 @@ function deviceUuid(){
   }
   return u;
 }
-function fingerprint(){
+/* Machine ID stability: the ID is pinned in localStorage (LS_MID) once
+   established and never recomputed from the environment, so Chrome
+   desktop-site mode, user-agent, screen size/orientation, language or
+   timezone changes can no longer change it. New devices derive the ID
+   from the stored device UUID only. Migration for pre-fix browsers:
+   a still-valid stored activation code pins the ID it was issued for
+   (recovering users whose ID already changed with desktop mode), and
+   an existing UUID with no valid code pins the legacy ID currently
+   displayed, so a code already requested for it still matches. The
+   legacy fingerprint below is used only for that one-time pin.
+   Clearing browser storage still creates a new UUID and a new ID. */
+function legacyFingerprint(uuid){
   var n = navigator, s = window.screen || {};
-  return [deviceUuid(), n.userAgent||"", n.language||"", n.platform||"",
+  return [uuid, n.userAgent||"", n.language||"", n.platform||"",
           (s.width||0)+"x"+(s.height||0), s.colorDepth||"",
           Intl.DateTimeFormat().resolvedOptions().timeZone||""].join("|");
 }
-function machineId(){
-  var data = new TextEncoder().encode("EDUNEERS-MID1|" + fingerprint());
+function hashMachineId(input){
+  var data = new TextEncoder().encode("EDUNEERS-MID1|" + input);
   return crypto.subtle.digest("SHA-256", data).then(function(buf){
     var bytes = new Uint8Array(buf).slice(0,8), hex = "";
     bytes.forEach(function(b){ hex += b.toString(16).padStart(2,"0"); });
     return hex.toUpperCase().replace(/(.{4})(?=.)/g, "$1-");
   });
 }
-function verifyCode(code, mid){
+function validMachineId(mid){
+  return /^[0-9A-F]{4}(-[0-9A-F]{4}){3}$/.test(mid || "");
+}
+function machineId(){
+  var pinned = null;
+  try { pinned = localStorage.getItem(LS_MID); } catch(e){}
+  if (validMachineId(pinned)) return Promise.resolve(pinned);
+  var uuidExisted = false;
+  try { uuidExisted = !!localStorage.getItem(LS_UUID); } catch(e){}
+  var uuid = deviceUuid();
+  var pin = function(mid){
+    try { localStorage.setItem(LS_MID, mid); } catch(e){}
+    return mid;
+  };
+  var derive = function(){
+    return hashMachineId(uuidExisted ? legacyFingerprint(uuid) : uuid).then(pin);
+  };
+  var savedCode = null;
+  try { savedCode = localStorage.getItem(LS_CODE); } catch(e){}
+  if (!savedCode) return derive();
+  /* Pre-fix activation already stored on this browser: if its signature
+     and expiry are still valid, preserve the ID it was issued for even
+     if desktop/mobile mode has since changed the legacy fingerprint. */
+  return verifyCodeSignature(savedCode).then(function(info){
+    return validMachineId(info.mid) ? pin(info.mid) : derive();
+  }).catch(derive);
+}
+function parseCode(code){
   var parts = String(code||"").trim().replace(/\s+/g,"").split(".");
   if (parts.length !== 3 || parts[0].toUpperCase() !== "EDT1")
-    return Promise.reject(new Error("صيغة الكود غلط — انسخه كامل زي ما وصلك."));
+    throw new Error("صيغة الكود غلط — انسخه كامل زي ما وصلك.");
   var payloadBytes, sigBytes;
   try { payloadBytes = base32Decode(parts[1]); sigBytes = base32Decode(parts[2]); }
-  catch(e){ return Promise.reject(new Error("صيغة الكود غلط — انسخه كامل زي ما وصلك.")); }
+  catch(e){ throw new Error("صيغة الكود غلط — انسخه كامل زي ما وصلك."); }
   var payload = new TextDecoder().decode(payloadBytes);
   var f = payload.split("|");
   if (f.length !== 4 || f[0] !== "EDUNEERS1")
-    return Promise.reject(new Error("الكود ده مش كود تفعيل Eduneers Tools."));
-  if (f[1] !== mid)
-    return Promise.reject(new Error("الكود ده مربوط بجهاز تاني — ابعت الـ Machine ID الظاهر قدامك واطلب كود لجهازك."));
-  if (f[2] !== "PERMANENT"){
+    throw new Error("الكود ده مش كود تفعيل Eduneers Tools.");
+  return { payloadBytes: payloadBytes, sigBytes: sigBytes,
+           info: {mid:f[1], expiry:f[2], edition:f[3]} };
+}
+function verifyParsedCode(parsed){
+  var info = parsed.info;
+  if (info.expiry !== "PERMANENT"){
     var today = new Date(); today.setHours(0,0,0,0);
-    var exp = new Date(f[2] + "T23:59:59");
+    var exp = new Date(info.expiry + "T23:59:59");
     if (isNaN(exp) || exp < today)
-      return Promise.reject(new Error("كود التفعيل منتهي بتاريخ " + f[2] + " — تواصل لتجديد التفعيل."));
+      return Promise.reject(new Error("كود التفعيل منتهي بتاريخ " + info.expiry + " — تواصل لتجديد التفعيل."));
   }
   return crypto.subtle.importKey("spki", b64ToBytes(PUBKEY_B64),
       {name:"ECDSA", namedCurve:"P-256"}, false, ["verify"])
     .then(function(key){
-      return crypto.subtle.verify({name:"ECDSA", hash:"SHA-256"}, key, sigBytes, payloadBytes);
+      return crypto.subtle.verify({name:"ECDSA", hash:"SHA-256"}, key,
+                                  parsed.sigBytes, parsed.payloadBytes);
     })
     .then(function(ok){
       if (!ok) throw new Error("الكود غير صحيح — تأكد إنك نسخته كامل من غير نقص.");
-      return {mid:f[1], expiry:f[2], edition:f[3]};
+      return info;
     });
+}
+/* Signature + expiry only, no device match: used once at migration to
+   recover the ID a pre-fix stored activation was issued for. Codes
+   typed into the activation form still go through verifyCode below. */
+function verifyCodeSignature(code){
+  var parsed;
+  try { parsed = parseCode(code); }
+  catch(e){ return Promise.reject(e); }
+  return verifyParsedCode(parsed);
+}
+function verifyCode(code, mid){
+  var parsed;
+  try { parsed = parseCode(code); }
+  catch(e){ return Promise.reject(e); }
+  if (parsed.info.mid !== mid)
+    return Promise.reject(new Error("الكود ده مربوط بجهاز تاني — ابعت الـ Machine ID الظاهر قدامك واطلب كود لجهازك."));
+  return verifyParsedCode(parsed);
 }
 function revocationHash(mid){
   var data = new TextEncoder().encode("EDUNEERS-REV1|" + mid);
@@ -10530,6 +10590,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 else init();
 /* exposed for tests */
 window.__eduneersLicensing = { verifyCode: verifyCode, machineId: machineId, base32Decode: base32Decode,
+  validMachineId: validMachineId, hashMachineId: hashMachineId,
   revocationHash: revocationHash, validateRevocationList: validateRevocationList,
   checkRevocations: checkRevocations, applyRevocationList: applyRevocationList,
   checkRevocationsOnReturn: checkRevocationsOnReturn,
