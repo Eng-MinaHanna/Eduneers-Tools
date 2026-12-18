@@ -637,7 +637,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-18.5";
+window.__EDUNEERS_BUILD__ = "2026-12-18.6";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -4763,7 +4763,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-18.5"></script>
+<script src="config.js?v=2026-12-18.6"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -8278,7 +8278,7 @@ else build();
 })();
 </script>
 
-<!-- eduneers-light-pf-layer v2 (1.7.0): Lighting Lumen method (t13)
+<!-- eduneers-light-pf-layer v3 (1.9.0): Lighting Lumen method (t13)
      + Power Factor / APFC capacitor bank (t14), the two calculator
      chapters missing per calc audit 2026-12-17 (book ch.4 + ch.10).
      Lux presets indicative (medical values from the book), editable. -->
@@ -8287,6 +8287,7 @@ else build();
   .lp-dot{width:26px;height:26px;border-radius:50%;background:var(--amber-soft);
     border:2px solid var(--amber);display:grid;place-items:center;
     font-size:.62rem;color:var(--amber2);font-weight:800}
+  .lp-emg{background:rgba(47,208,140,.18);border-color:#2fd08c;color:#2fd08c}
 </style>
 <script id="eduneers-light-pf-js">
 (function(){
@@ -8300,6 +8301,69 @@ var LUX_PRESETS=[["corridor","ممرات",100],["stairs","سلالم",150],["war
   ["retail","تجاري / مول",500],["reception","استقبال مستشفى",500],
   ["exam","غرفة كشف / تخدير",500],["operating","غرفة عمليات",1000],
   ["dissection","طاولة تشريح",5000],["manual","يدوي",300]];
+
+/* Space presets (1.9.0): drive lux/CCT/CRI/IP/IK/fixture/mounting +
+   suggested lumens/watts — every value stays editable after applying.
+   Lux indicative (EN 12464-1 style / book medical), code-profile lux
+   overrides when present. Bedroom: 3000K warm, CRI 85 per Mina. */
+var SPACES=[
+ {id:"bedroom",label:"غرفة نوم",lux:100,cct:3000,cri:85,ip:"IP20",ik:"IK02",fixture:"downlight",mounting:"recessed",lumens:900,watts:10},
+ {id:"living",label:"غرفة معيشة",lux:150,cct:3000,cri:85,ip:"IP20",ik:"IK02",fixture:"downlight",mounting:"recessed",lumens:1100,watts:12},
+ {id:"office",label:"مكتب",lux:500,cct:4000,cri:80,ip:"IP20",ik:"IK02",fixture:"panel",mounting:"recessed",lumens:4000,watts:36},
+ {id:"classroom",label:"فصل دراسي",lux:300,cct:4000,cri:80,ip:"IP20",ik:"IK02",fixture:"panel",mounting:"recessed",lumens:3600,watts:36},
+ {id:"ward",label:"مستشفى — عنبر",lux:300,cct:4000,cri:90,ip:"IP44",ik:"IK04",fixture:"panel",mounting:"recessed",lumens:4000,watts:36},
+ {id:"exam",label:"مستشفى — غرفة كشف",lux:500,cct:4000,cri:90,ip:"IP44",ik:"IK04",fixture:"panel",mounting:"recessed",lumens:4000,watts:36},
+ {id:"operating",label:"مستشفى — غرفة عمليات",lux:1000,cct:4000,cri:90,ip:"IP54",ik:"IK06",fixture:"panel",mounting:"recessed",lumens:6000,watts:54},
+ {id:"reception",label:"استقبال مستشفى",lux:500,cct:4000,cri:85,ip:"IP20",ik:"IK02",fixture:"downlight",mounting:"recessed",lumens:1500,watts:15},
+ {id:"corridor",label:"ممر",lux:100,cct:4000,cri:80,ip:"IP20",ik:"IK04",fixture:"downlight",mounting:"recessed",lumens:1000,watts:10},
+ {id:"stairs",label:"سلالم",lux:150,cct:4000,cri:80,ip:"IP44",ik:"IK06",fixture:"downlight",mounting:"surface",lumens:1200,watts:12},
+ {id:"bathroom",label:"حمام",lux:200,cct:3000,cri:80,ip:"IP44",ik:"IK04",fixture:"downlight",mounting:"recessed",lumens:900,watts:10},
+ {id:"kitchen",label:"مطبخ",lux:300,cct:4000,cri:85,ip:"IP44",ik:"IK04",fixture:"panel",mounting:"recessed",lumens:3000,watts:30},
+ {id:"warehouse",label:"مخزن",lux:200,cct:4000,cri:70,ip:"IP54",ik:"IK08",fixture:"highbay",mounting:"suspended",lumens:15000,watts:100},
+ {id:"retail",label:"محل / تجاري",lux:500,cct:3000,cri:90,ip:"IP20",ik:"IK02",fixture:"spot",mounting:"surface",lumens:1500,watts:15},
+ {id:"dissection",label:"طاولة تشريح",lux:5000,cct:4000,cri:90,ip:"IP54",ik:"IK06",fixture:"panel",mounting:"recessed",lumens:6000,watts:54},
+ {id:"manual",label:"يدوي (بدون Preset)",lux:300,cct:4000,cri:80,ip:"IP20",ik:"IK02",fixture:"panel",mounting:"recessed"}];
+/* Fixture types with real plan shape (metres) + default beam angle */
+var FIXTURES=[
+ {id:"panel",label:"بانل 60×60",shape:"square",w:0.6,d:0.6,beam:90},
+ {id:"spot",label:"سبوت Spot",shape:"round",w:0.1,d:0.1,beam:36},
+ {id:"downlight",label:"داون لايت Downlight",shape:"round",w:0.2,d:0.2,beam:90},
+ {id:"linear",label:"خطي Linear 120",shape:"rect",w:1.2,d:0.15,beam:120},
+ {id:"strip",label:"شريط LED Strip",shape:"rect",w:1.0,d:0.05,beam:120},
+ {id:"highbay",label:"هاي باي High Bay",shape:"round",w:0.45,d:0.45,beam:90},
+ {id:"wall",label:"كشاف حائط Wall",shape:"half",w:0.3,d:0.15,beam:90}];
+/* door point on a wall: north=top, south=bottom, west=left, east=right
+   (plan coords: x along length, y along width, origin top-left) */
+function doorPoint(L,W,wall,posPct){
+  var t=Math.max(0,Math.min(100,num(posPct)||50))/100;
+  if(wall==="north")return [L*t,0];
+  if(wall==="west")return [0,W*t];
+  if(wall==="east")return [L,W*t];
+  return [L*t,W]; /* south */
+}
+/* Emergency picks: nearest fixture to the door first (exit route),
+   then greedy max-min spread so coverage covers the whole space. */
+function pickEmergency(fixtures,door,count){
+  var n=fixtures.length,k=Math.max(0,Math.min(Math.round(count)||0,n));
+  if(!k||!n)return [];
+  function dist2(a,b){var dx=a[0]-b[0],dy=a[1]-b[1];return dx*dx+dy*dy;}
+  var first=0,best=Infinity;
+  fixtures.forEach(function(f,i){var d=dist2(f,door);if(d<best){best=d;first=i;}});
+  var picked=[first];
+  while(picked.length<k){
+    var cand=-1,candScore=-1;
+    fixtures.forEach(function(f,i){
+      if(picked.indexOf(i)>=0)return;
+      var m=Infinity;
+      picked.forEach(function(pi){m=Math.min(m,dist2(f,fixtures[pi]));});
+      if(m>candScore){candScore=m;cand=i;}
+    });
+    if(cand<0)break;
+    picked.push(cand);
+  }
+  return picked.sort(function(a,b){return a-b;});
+}
+
 function lightingCalc(o){
   var L=num(o.length),W=num(o.width),area=L*W;
   var E=num(o.lux),phi=num(o.lumens),watts=num(o.watts),uf=num(o.uf),mf=num(o.mf);
@@ -8365,7 +8429,8 @@ function apfcCalc(o){
     mainReq:mainReq,mainBreaker:mainBreaker,
     fixedRaw:fixedRaw,fixedStep:fixedStep,volts:volts};
 }
-window.__lightPfCalc={lighting:lightingCalc,apfc:apfcCalc,LUX_PRESETS:LUX_PRESETS};
+window.__lightPfCalc={lighting:lightingCalc,apfc:apfcCalc,LUX_PRESETS:LUX_PRESETS,
+  SPACES:SPACES,FIXTURES:FIXTURES,doorPoint:doorPoint,pickEmergency:pickEmergency};
 
 /* ---------- DOM ---------- */
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
@@ -8399,38 +8464,95 @@ function build(){
     tabs.appendChild(b);
   });
 
-  /* ================= t13 Lighting ================= */
+  /* ================= t13 Lighting (deep upgrade 1.9.0) ================= */
   var p13=el('<section class="panel" id="panel-t13" role="tabpanel" aria-labelledby="tab-t13">'+
     '<div class="panel-head"><h2>حساب الإضاءة Lumen Method</h2>'+
-    '<p>عدد الكشافات بطريقة الفيض الضوئي N = E×A ÷ (Φ×UF×MF) مع توزيع صفوف × أعمدة واللوكس الفعلي وكثافة القدرة W/m². قيم اللوكس استرشادية (الطبية من الكتاب) وقابلة للتعديل.</p></div>'+
+    '<p>عدد الكشافات بطريقة الفيض الضوئي N = E×A ÷ (Φ×UF×MF) مع توزيع صفوف × أعمدة واللوكس الفعلي وكثافة القدرة W/m². اختر نوع الفراغ فتتظبط القيم الاسترشادية (لوكس/CCT/CRI/IP/IK/نوع الكشاف والتركيب) وكلها قابلة للتعديل، وحدّد مكان الباب فتتوزع كشافات الطوارئ.</p></div>'+
     '<div class="card"><h3>الفراغ والكشاف</h3><div class="grid2">'+
+    field("نوع الفراغ (Preset)",sel("liPreset",SPACES.map(function(s){return [s.id,s.label+" — "+s.lux+" lux"];}),"classroom"))+
     field("طول الفراغ m",inp("liLen","7.5"))+
     field("عرض الفراغ m",inp("liWid","7"))+
-    field("الاستخدام (Preset لوكس)",sel("liPreset",LUX_PRESETS.map(function(s){return [s[0],s[1]+" "+s[2]+" lux"];}),"classroom"))+
     field("اللوكس المطلوب E",inp("liLux","300"))+
+    field("نوع الكشاف",sel("liFixture",FIXTURES.map(function(f){return [f.id,f.label];}),"panel"))+
+    field("نوع السقف",sel("liCeiling",[["false","سقف ساقط (False Ceiling)"],["concrete","سقف خرساني"],["high","سقف عالي / صناعي"]],"false"))+
+    field("طريقة التركيب",sel("liMounting",[["recessed","غاطس Recessed"],["surface","لطش Surface"],["suspended","معلق Suspended"]],"recessed"))+
     field("فيض الكشاف Φ lm",inp("liLumens","3600"))+
     field("قدرة الكشاف W",inp("liWatts","36"))+
     field("معامل الاستغلال UF",inp("liUf","0.70"))+
     field("معامل الصيانة MF",inp("liMf","0.80"))+
     field("ارتفاع التركيب عن سطح العمل m",inp("liHeight","2.2"))+'</div>'+
+    '<p class="est-note" id="liMountNote"></p>'+
     '<p class="est-note">مثال الكتاب: فصل 52.5 m²، ‏300 lux، كشاف 3600 lm، ‏UF=0.70، ‏MF=0.80 ← 7.81 ← 8 كشافات (2×4). UF من جدول المصنّع حسب مؤشر الفراغ والانعكاسات، وMF حسب النظافة والعمر.</p></div>'+
+    '<div class="card"><h3>المواصفة والباب وإضاءة الطوارئ</h3><div class="grid2">'+
+    field("درجة حرارة اللون CCT",sel("liCct",[["2700","2700K دافئ جدًا"],["3000","3000K دافئ"],["3500","3500K"],["4000","4000K محايد"],["5000","5000K"],["5700","5700K"],["6500","6500K أبيض نهاري"]],"4000"))+
+    field("مؤشر تجسيد اللون CRI",sel("liCri",[["70","CRI 70"],["80","CRI 80"],["85","CRI 85"],["90","CRI 90"],["95","CRI 95"]],"80"))+
+    field("درجة الحماية IP",sel("liIp",[["IP20","IP20 داخلي جاف"],["IP44","IP44 رذاذ مياه"],["IP54","IP54 غبار ورذاذ"],["IP65","IP65 مياه"],["IP66","IP66"],["IP67","IP67"]],"IP20"))+
+    field("مقاومة الصدمات IK",sel("liIk",[["IK02","IK02"],["IK04","IK04"],["IK06","IK06"],["IK08","IK08"],["IK10","IK10 ضد التخريب"]],"IK02"))+
+    field("حائط الباب (في المسقط)",sel("liDoorWall",[["north","شمالي (فوق)"],["south","جنوبي (تحت)"],["west","غربي (يسار الرسمة)"],["east","شرقي (يمين الرسمة)"]],"south"))+
+    field("موضع الباب على الحائط % — أو اضغط على حائط في الرسمة",'<input type="range" id="liDoorPos" min="5" max="95" step="1" value="20" style="width:100%">')+
+    field("عرض الباب m",inp("liDoorWidth","0.9"))+
+    field("نسبة كشافات الطوارئ",sel("liEmgRatio",[["0.5","واحد من كل 2"],["0.333","واحد من كل 3"],["0.25","واحد من كل 4"],["0.167","واحد من كل 6"],["0","بدون طوارئ"]],"0.25"))+
+    field("عدد طوارئ يدوي (0 = تلقائي بالنسبة)",inp("liEmgCount","0"))+
+    field("تغذية الطوارئ",sel("liEmgType",[["self","بطارية ذاتية لكل كشاف"],["central","مصدر مركزي Central Battery/UPS"]],"self"))+
+    '</div><p class="est-note" id="liEmgNote"></p>'+
+    '<div id="liSpec" class="est-note" style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;line-height:2"></div>'+
+    '<div class="est-actions"><button type="button" class="btn-soft" id="liCopySpec">نسخ المواصفة</button></div></div>'+
     '<div class="card"><h3>النتيجة</h3><div class="est-res">'+
     stat("مساحة الفراغ","liRArea","m²")+stat("العدد الحسابي","liRNExact","")+
     stat("عدد الكشافات","liRN","كشاف")+stat("التوزيع صفوف×أعمدة","liRLayout","")+
     stat("اللوكس الفعلي","liRActual","lux")+stat("القدرة الكلية","liRWatts","W")+
     stat("كثافة القدرة","liRWm2","W/m²")+stat("كفاءة الكشاف","liREff","lm/W")+
     stat("تباعد طولي","liRSx","m")+stat("تباعد عرضي","liRSy","m")+
+    stat("كشافات الطوارئ المقترحة","liREmg","كشاف")+
     '</div><div id="liGrid"></div><div id="liWarn"></div>'+
     '<div class="est-actions"><button type="button" class="btn-soft" id="liCsv">تنزيل CSV</button>'+
     '<button type="button" class="btn-soft" id="liShare">مشاركة النتيجة</button></div></div></section>');
   wrap.appendChild(p13);
   function q13(id){return p13.querySelector("#"+id);}
-  var liLast=null;
+  function selLabel(id){var e=q13(id);return e&&e.selectedIndex>=0?e.options[e.selectedIndex].text:"";}
+  function fixtureOf(){return FIXTURES.filter(function(f){return f.id===q13("liFixture").value;})[0]||FIXTURES[0];}
+  function spaceOf(){return SPACES.filter(function(s){return s.id===q13("liPreset").value;})[0]||SPACES[0];}
+  function recommendedMounting(){
+    var c=q13("liCeiling").value,f=q13("liFixture").value;
+    if(f==="highbay")return "suspended";
+    if(c==="false")return "recessed";
+    if(c==="high")return "suspended";
+    return "surface";
+  }
+  var MOUNT_AR={recessed:"غاطس",surface:"لطش",suspended:"معلق"};
+  var liLast=null,liSig="";
   function calcLi(){
     var o={length:q13("liLen").value,width:q13("liWid").value,lux:q13("liLux").value,
       lumens:q13("liLumens").value,watts:q13("liWatts").value,
       uf:q13("liUf").value,mf:q13("liMf").value};
-    var r=lightingCalc(o);liLast={o:o,r:r};
+    var r=lightingCalc(o);
+    var L=num(o.length),W=num(o.width);
+    var door=doorPoint(L,W,q13("liDoorWall").value,num(q13("liDoorPos").value));
+    var fixtures=[];
+    for(var ri=0;ri<r.rows;ri++)for(var ci=0;ci<r.cols;ci++)
+      fixtures.push([L*(ci+0.5)/r.cols,W*(ri+0.5)/r.rows]);
+    var ratio=num(q13("liEmgRatio").value),override=Math.round(num(q13("liEmgCount").value));
+    var emgCount=override>0?Math.min(override,r.count)
+      :(ratio>0?Math.max(1,Math.round(r.count*ratio)):0);
+    var emg=pickEmergency(fixtures,door,emgCount);
+    var beamEl=document.getElementById("dgBeam");
+    var beam=beamEl?num(beamEl.value):fixtureOf().beam;
+    var spec={space:spaceOf().label,fixture:fixtureOf().label,
+      mounting:MOUNT_AR[q13("liMounting").value]||q13("liMounting").value,
+      ceiling:selLabel("liCeiling"),cct:q13("liCct").value+"K",
+      cri:"CRI "+q13("liCri").value,ip:q13("liIp").value,ik:q13("liIk").value,
+      beam:beam+"°",lumens:o.lumens+" lm",watts:o.watts+" W",
+      count:r.count,emergency:emg.length,
+      emergencyType:q13("liEmgType").value==="central"?"مصدر مركزي":"بطارية ذاتية"};
+    liLast={o:o,r:r,emg:emg,spec:spec};
+    window.__lightingState={space:q13("liPreset").value,
+      fixture:q13("liFixture").value,mounting:q13("liMounting").value,
+      ceiling:q13("liCeiling").value,cct:q13("liCct").value,
+      cri:q13("liCri").value,ip:q13("liIp").value,ik:q13("liIk").value,
+      beam:beam,doorWall:q13("liDoorWall").value,
+      doorPos:num(q13("liDoorPos").value),
+      doorWidth:num(q13("liDoorWidth").value)||0.9,
+      emergencyIndices:emg,emergencyCount:emg.length,spec:spec};
     q13("liRArea").textContent=fmt(r.area,1);
     q13("liRNExact").textContent=fmt(r.nExact,2);
     q13("liRN").textContent=fmt(r.count,0);
@@ -8441,8 +8563,34 @@ function build(){
     q13("liREff").textContent=fmt(r.efficacy,0);
     q13("liRSx").textContent=fmt(r.spacingX,2);
     q13("liRSy").textContent=fmt(r.spacingY,2);
+    q13("liREmg").textContent=fmt(emg.length,0);
+    var rec=recommendedMounting(),cur=q13("liMounting").value;
+    var ceilNote=q13("liCeiling").value==="false"
+      ?"السقف الساقط يناسبه الغاطس (راجع مقاس البلاطة وفتحات التكييف)."
+      :q13("liCeiling").value==="concrete"
+      ?"السقف الخرساني غالبًا لطش، ولو فيه سقف ساقط أو هبوط/كورنيشة يبقى الغاطس ممكن."
+      :"السقف العالي/الصناعي يناسبه المعلق (هاي باي أو خطي معلق).";
+    q13("liMountNote").textContent="💡 توصية التركيب: "+MOUNT_AR[rec]+" — "+ceilNote+
+      (cur!==rec?" اختيارك الحالي ("+MOUNT_AR[cur]+") مختلف عن التوصية ومسموح، بس اتأكد من إمكانية التنفيذ في الموقع.":"");
+    q13("liEmgNote").textContent=emg.length
+      ?"🚪 الباب على الحائط "+selLabel("liDoorWall")+" عند "+fmt(num(q13("liDoorPos").value),0)+
+       "% — كشافات الطوارئ المقترحة "+emg.length+" من "+r.count+
+       " (علامة E في الرسمة، واحد قرب الباب والباقي منتشر للتغطية). إضاءة الطوارئ استرشاديًا: مسار هروب ~1 لوكس كحد أدنى ومنطقة مفتوحة ~0.5 لوكس — راجع كود الحريق/الكود المختار. التغذية: "+
+       spec.emergencyType+(spec.emergencyType==="بطارية ذاتية"
+         ?" (كل كشاف ببطاريته، سهلة التركيب وتحتاج اختبار دوري لكل كشاف)."
+         :" (بطارية مركزية واحدة، صيانة واختبار مركزيين وأسلاك مقاومة للحريق للمسارات).")
+      :"إضاءة الطوارئ متوقفة حاليًا — فعّل نسبة أو عددًا يدويًا عشان تتقترح كشافات E في الرسمة.";
+    q13("liSpec").innerHTML="<b>📋 مواصفة الكشاف — "+spec.space+"</b><br>"+
+      "النوع: "+spec.fixture+" · التركيب: "+spec.mounting+" ("+spec.ceiling+")<br>"+
+      "CCT: "+spec.cct+" · "+spec.cri+" · "+spec.ip+" · "+spec.ik+
+      " · زاوية الشعاع: "+spec.beam+"<br>"+
+      "الفيض: "+spec.lumens+" · القدرة: "+spec.watts+" · العدد: "+spec.count+
+      " كشاف ("+r.rows+"×"+r.cols+") · لوكس فعلي "+fmt(r.actualLux,0)+"<br>"+
+      "طوارئ: "+spec.emergency+" كشاف ("+spec.emergencyType+")";
     var dots="";
-    for(var i=0;i<r.count;i++)dots+='<span class="lp-dot">✦</span>';
+    for(var i=0;i<r.count;i++)
+      dots+='<span class="lp-dot'+(emg.indexOf(i)>=0?" lp-emg":"")+'">'+
+        (emg.indexOf(i)>=0?"E":"✦")+'</span>';
     q13("liGrid").innerHTML=r.count<=60
       ? '<div class="lp-layout" style="grid-template-columns:repeat('+r.cols+',26px)" aria-label="توزيع الكشافات">'+dots+'</div>'
       : "";
@@ -8453,27 +8601,66 @@ function build(){
       warn.push("اللوكس الفعلي أقل من المطلوب — زوّد العدد أو الفيض");
     q13("liWarn").innerHTML=warn.map(function(w){
       return '<p class="est-warn">⚠ '+w+'</p>';}).join("");
+    liSig=sig13();
   }
-  q13("liPreset").addEventListener("change",function(e){
-    var s=LUX_PRESETS.filter(function(x){return x[0]===e.target.value;})[0];
-    var profLux=(window.CodeProfiles&&CodeProfiles.active().lux)?CodeProfiles.active().lux[e.target.value]:null;
-    if(s&&s[0]!=="manual")q13("liLux").value=(profLux!=null?profLux:s[2]);
+  function sig13(){
+    return Array.prototype.map.call(
+      p13.querySelectorAll("input,select"),function(e){return e.value;}).join("|");
+  }
+  function applySpace(){
+    var s=spaceOf();if(!s||s.id==="manual"){calcLi();return;}
+    var profLux=(window.CodeProfiles&&CodeProfiles.active().lux)?
+      CodeProfiles.active().lux[s.id]:null;
+    q13("liLux").value=(profLux!=null?profLux:s.lux);
+    q13("liCct").value=String(s.cct);q13("liCri").value=String(s.cri);
+    q13("liIp").value=s.ip;q13("liIk").value=s.ik;
+    q13("liFixture").value=s.fixture;q13("liMounting").value=s.mounting;
+    if(s.lumens)q13("liLumens").value=s.lumens;
+    if(s.watts)q13("liWatts").value=s.watts;
+    var beamEl=document.getElementById("dgBeam");
+    if(beamEl)beamEl.value=fixtureOf().beam;
+    calcLi();
+  }
+  q13("liPreset").addEventListener("change",applySpace);
+  q13("liFixture").addEventListener("change",function(){
+    var beamEl=document.getElementById("dgBeam");
+    if(beamEl)beamEl.value=fixtureOf().beam;
     calcLi();
   });
+  q13("liCeiling").addEventListener("change",function(){
+    q13("liMounting").value=recommendedMounting();calcLi();
+  });
   p13.addEventListener("input",calcLi);p13.addEventListener("change",calcLi);
+  /* programmatic loads (Sheets restore) set values without events:
+     cheap signature poll keeps spec/emergency/state in sync */
+  setInterval(function(){if(sig13()!==liSig)calcLi();},2500);
+  q13("liCopySpec").addEventListener("click",function(){
+    if(!liLast)return;var s=liLast.spec;
+    shareText("مواصفة إضاءة — "+s.space+": "+s.fixture+"، تركيب "+s.mounting+
+      "، "+s.cct+"، "+s.cri+"، "+s.ip+"، "+s.ik+"، شعاع "+s.beam+
+      "، فيض "+s.lumens+"، قدرة "+s.watts+"، عدد "+s.count+
+      "، طوارئ "+s.emergency+" ("+s.emergencyType+") — Eduneers Tools");
+  });
   q13("liCsv").addEventListener("click",function(){
-    if(!liLast)return;var r=liLast.r;
+    if(!liLast)return;var r=liLast.r,s=liLast.spec;
     downloadCsv("lighting-lumen.csv",[["حساب الإضاءة Lumen"],
-      ["المساحة m2",r.area.toFixed(1)],["اللوكس المطلوب",liLast.o.lux],
-      ["فيض الكشاف lm",liLast.o.lumens],["UF",liLast.o.uf],["MF",liLast.o.mf],
+      ["نوع الفراغ",s.space],["المساحة m2",r.area.toFixed(1)],
+      ["اللوكس المطلوب",liLast.o.lux],["نوع الكشاف",s.fixture],
+      ["التركيب",s.mounting],["السقف",s.ceiling],["CCT",s.cct],
+      ["CRI",s.cri],["IP",s.ip],["IK",s.ik],["زاوية الشعاع",s.beam],
+      ["فيض الكشاف lm",liLast.o.lumens],["قدرة الكشاف W",liLast.o.watts],
+      ["UF",liLast.o.uf],["MF",liLast.o.mf],
       ["العدد الحسابي",r.nExact.toFixed(2)],["عدد الكشافات",r.count],
       ["التوزيع",r.rows+"x"+r.cols],["اللوكس الفعلي",Math.round(r.actualLux)],
-      ["القدرة الكلية W",Math.round(r.totalWatts)],["W/m2",r.wPerM2.toFixed(1)]]);});
+      ["القدرة الكلية W",Math.round(r.totalWatts)],["W/m2",r.wPerM2.toFixed(1)],
+      ["كشافات الطوارئ",s.emergency],["تغذية الطوارئ",s.emergencyType]]);});
   q13("liShare").addEventListener("click",function(){
     if(liLast)shareText("حساب إضاءة: "+liLast.r.count+" كشاف ("+liLast.r.rows+"×"+liLast.r.cols+
       ") لمساحة "+fmt(liLast.r.area,1)+" m²، لوكس فعلي "+fmt(liLast.r.actualLux,0)+
-      "، قدرة "+fmt(liLast.r.totalWatts,0)+" W ("+fmt(liLast.r.wPerM2,1)+" W/m²) — Eduneers Tools");});
+      "، قدرة "+fmt(liLast.r.totalWatts,0)+" W ("+fmt(liLast.r.wPerM2,1)+" W/m²)، طوارئ "+
+      liLast.spec.emergency+" — Eduneers Tools");});
   calcLi();
+
 
   /* ================= t14 APFC ================= */
   var p14=el('<section class="panel" id="panel-t14" role="tabpanel" aria-labelledby="tab-t14">'+
@@ -8565,7 +8752,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else build();
 })();
 </script>
-<!-- eduneers-diagrams-layer v2 perf (1.8.1): live illustrative SVG drawing in
+<!-- eduneers-diagrams-layer v3 (1.9.0): live illustrative SVG drawing in
      every calculator — "العين بتفهم كده". Read-only layer: it reads the
      existing inputs/results from the DOM and redraws on any change; it
      never alters a calculation. Lighting plan is to scale with beam
@@ -8981,10 +9168,12 @@ DRAW.t12=function(){
     '<p class="dg-note">الكاميرات والكاشفات توزيع توضيحي على مسقط افتراضي — عدّل أبعاد الفراغ والزاوية والمدى والتباعد من المدخلات، والتوزيع النهائي حسب المخطط والكود (NFPA 72 للكاشفات).</p>';
 };
 
-/* t13 lighting: to-scale plan, beam circles, approx lux heatmap */
+/* t13 lighting: to-scale plan, real fixture shapes, door + swing,
+   emergency fixtures (E), beam circles, approx lux heatmap */
 DRAW.t13=function(){
   var L=val("liLen"),W=val("liWid"),target=val("liLux"),phi=val("liLumens"),
       h=val("liHeight")||2.7,angle=val("dgBeam")||90;
+  var st=window.__lightingState||{};
   var layout=txt("liRLayout").match(/(\d+)\s*×\s*(\d+)/);
   var rows=layout?+layout[1]:1,cols=layout?+layout[2]:1;
   var count=pick(txt("liRN"),/([\d.]+)/),actual=pick(txt("liRActual"),/([\d.]+)/);
@@ -8992,8 +9181,12 @@ DRAW.t13=function(){
   var fixtures=[];
   for(var rI=0;rI<rows;rI++)for(var cI=0;cI<cols;cI++)
     fixtures.push([L*(cI+0.5)/cols,W*(rI+0.5)/rows]);
+  /* emergency set: from lighting state, recomputed here if stale */
+  var emg=st.emergencyIndices||[];
+  if(emg.length&&Math.max.apply(null,emg)>=fixtures.length)emg=[];
   var dia=beamDiameter(h,angle);
   var sc=Math.min(540/L,330/W),bw=L*sc,bh=W*sc,x0=(660-bw)/2,y0=58;
+  window.__dgLightPlan={x0:x0,y0:y0,bw:bw,bh:bh,viewW:660,viewH:y0+bh+46};
   /* heatmap normalised so its mean equals the lumen-method actual lux */
   var nx=Math.max(8,Math.min(24,Math.round(L*4))), /* perf cap <=24x16 cells */
       ny=Math.max(6,Math.min(16,Math.round(W*4))),cells=[],sum=0;
@@ -9022,11 +9215,57 @@ DRAW.t13=function(){
   });
   s+='</g><rect x="'+x0+'" y="'+y0+'" width="'+bw+'" height="'+bh+
      '" fill="none" stroke="'+TX+'" stroke-width="2.5"/>';
-  fixtures.forEach(function(f){
-    s+='<circle cx="'+(x0+f[0]*sc)+'" cy="'+(y0+f[1]*sc)+'" r="9" fill="'+AM+
-      '" stroke="#241a02" stroke-width="1.6"/>'+
-      T(x0+f[0]*sc,y0+f[1]*sc+4,"✦","#241a02",11);
-  });
+  /* ---- door: opening gap + leaf + swing arc ---- */
+  var wall=st.doorWall||"south",pos=(st.doorPos!=null?st.doorPos:20)/100,
+      doorWm=st.doorWidth||0.9,doorPx=Math.max(18,doorWm*sc);
+  var dcx,dcy,ux,uy,vx,vy; /* centre, along-wall unit, inward unit */
+  if(wall==="north"){dcx=x0+bw*pos;dcy=y0;ux=1;uy=0;vx=0;vy=1;}
+  else if(wall==="west"){dcx=x0;dcy=y0+bh*pos;ux=0;uy=1;vx=1;vy=0;}
+  else if(wall==="east"){dcx=x0+bw;dcy=y0+bh*pos;ux=0;uy=1;vx=-1;vy=0;}
+  else{dcx=x0+bw*pos;dcy=y0+bh;ux=1;uy=0;vx=0;vy=-1;}
+  var hx=dcx-ux*doorPx/2,hy=dcy-uy*doorPx/2;         /* hinge */
+  var cx2=dcx+ux*doorPx/2,cy2=dcy+uy*doorPx/2;       /* closed end */
+  var ox=hx+vx*doorPx,oy=hy+vy*doorPx;               /* open leaf end */
+  var cross=(cx2-hx)*(oy-hy)-(cy2-hy)*(ox-hx);
+  var sweep=cross<0?1:0;
+  s+='<g class="dg-door" data-door-wall="'+wall+'">'+
+    '<rect x="'+(Math.min(hx,cx2)-3)+'" y="'+(Math.min(hy,cy2)-3)+
+    '" width="'+(Math.abs(cx2-hx)+6)+'" height="'+(Math.abs(cy2-hy)+6)+
+    '" fill="#101a26"/>'+
+    '<path d="M'+ox+' '+oy+' A'+doorPx+' '+doorPx+' 0 0 '+sweep+' '+cx2+' '+cy2+
+    '" fill="none" stroke="'+BL+'" stroke-width="1.6" stroke-dasharray="5 4"/>'+
+    '<line x1="'+hx+'" y1="'+hy+'" x2="'+ox+'" y2="'+oy+'" stroke="'+BL+
+    '" stroke-width="3.2"/>'+
+    T(dcx+vx*16, dcy+vy*16+4,"باب",BL,12)+'</g>';
+  /* ---- fixtures drawn in their real shape ---- */
+  var ftype=st.fixture||"panel";
+  function shape(f,fi){
+    var cx=x0+f[0]*sc,cy=y0+f[1]*sc,isEmg=emg.indexOf(fi)>=0;
+    var fill=isEmg?GR:AM,attrs=' class="dg-fixture" data-fixture="'+ftype+
+      '" data-emergency="'+(isEmg?1:0)+'" fill="'+fill+
+      '" stroke="#241a02" stroke-width="1.6"';
+    var el2="",label=isEmg?"E":"✦";
+    if(ftype==="panel"){
+      var side=Math.max(16,0.6*sc);
+      el2='<rect x="'+(cx-side/2)+'" y="'+(cy-side/2)+'" width="'+side+
+        '" height="'+side+'" rx="2" data-shape="square"'+attrs+'/>';
+    }else if(ftype==="linear"||ftype==="strip"){
+      var lw=Math.max(28,(ftype==="linear"?1.2:1.0)*sc),
+          lh=Math.max(ftype==="linear"?7:4,(ftype==="linear"?0.15:0.05)*sc);
+      el2='<rect x="'+(cx-lw/2)+'" y="'+(cy-lh/2)+'" width="'+lw+
+        '" height="'+lh+'" rx="'+(lh/2)+'" data-shape="rect"'+attrs+'/>';
+    }else if(ftype==="wall"){
+      var wr=Math.max(10,0.15*sc);
+      el2='<path d="M'+(cx-wr)+' '+cy+' A'+wr+' '+wr+' 0 0 1 '+(cx+wr)+' '+cy+
+        ' Z" data-shape="half"'+attrs+'/>';
+    }else{ /* spot / downlight / highbay: round, real relative size */
+      var rr=ftype==="spot"?Math.max(5,0.05*sc)
+        :ftype==="highbay"?Math.max(14,0.225*sc):Math.max(8,0.1*sc);
+      el2='<circle cx="'+cx+'" cy="'+cy+'" r="'+rr+'" data-shape="round"'+attrs+'/>';
+    }
+    return el2+T(cx,cy+4,label,"#241a02",isEmg?11:10);
+  }
+  fixtures.forEach(function(f,fi){s+=shape(f,fi);});
   var sx=cols>0?L/cols:0,sy=rows>0?W/rows:0,shr=h>0?Math.max(sx,sy)/h:0;
   s+=T(330,30,"فراغ "+fmt(L,1)+" × "+fmt(W,1)+" م — "+count+" كشاف ("+rows+"×"+cols+
        ") · Φ "+fmt(phi,0)+" lm",TX,15)+
@@ -9035,16 +9274,24 @@ DRAW.t13=function(){
      T(330,y0+bh+26,"قطر شعاع الكشاف عند سطح العمل ≈ "+fmt(dia,2)+
        " م (2×"+fmt(h,2)+"×tan("+fmt(angle,0)+"°/2)) · تباعد عرضي "+fmt(sy,2)+" م",AM2,12.5);
   var ok=actual>=target*0.95,shrOk=shr<=1.5;
+  var wallAr={north:"الشمالي",south:"الجنوبي",west:"الغربي",east:"الشرقي"}[wall];
   return '<span class="dg-badge '+(ok?"dg-ok":"dg-warn")+'">'+(ok?"✓":"⚠")+
     " لوكس محقق "+fmt(actual,0)+" / مطلوب "+fmt(target,0)+"</span> "+
     '<span class="dg-badge '+(shrOk?"dg-ok":"dg-warn")+'">'+(shrOk?"✓":"⚠")+
-    " تباعد/ارتفاع SHR = "+fmt(shr,2)+" (حد تقريبي 1.5)</span>"+
+    " تباعد/ارتفاع SHR = "+fmt(shr,2)+" (حد تقريبي 1.5)</span> "+
+    '<span class="dg-badge dg-ok">🚪 باب على الحائط '+wallAr+
+    " · طوارئ E: "+emg.length+" كشاف</span>"+
+    '<div class="dg-legend"><span class="dg-chip">🟡 كشاف عادي بشكل نوعه الحقيقي</span>'+
+    '<span class="dg-chip">🟢 E كشاف طوارئ مقترح</span>'+
+    '<span class="dg-chip">🔵 باب واتجاه فتحه — اضغط على أي حائط لنقله</span></div>'+
     svg(660,y0+bh+46,s,"مسقط الإضاءة بالمقياس")+
-    '<p class="dg-note">الدوائر المتقطعة = قطر شعاع كل كشاف على سطح العمل، وتداخلها بيبان أفتح. '+
+    '<p class="dg-note">الكشافات مرسومة بشكل نوعها (بانل مربع 60×60، سبوت دائرة صغيرة، داون لايت دائرة متوسطة، خطي/شريط مستطيل، هاي باي دائرة كبيرة) والأخضر E هو المقترح للطوارئ: واحد قرب الباب والباقي منتشر للتغطية. '+
+    "الدوائر المتقطعة = قطر شعاع كل كشاف على سطح العمل. "+
     "خريطة اللوكس <b>تقريبية</b> (قانون التربيع العكسي وجيب التمام، ومتوسطها مضبوط على لوكس طريقة الفيض): "+
     "من "+fmt(minE,0)+" عند الأركان إلى "+fmt(maxE,0)+" تحت الكشافات — الأخضر فوق المطلوب، "+
     "والأصفر قريب منه، والأحمر أقل منه. التحقق النهائي ببرنامج إضاءة (DIALux) وملف الكشاف الضوئي.</p>";
 };
+
 
 /* t14 APFC power triangle before/after */
 DRAW.t14=function(){
@@ -9114,6 +9361,33 @@ function build(){
     panel.appendChild(det);
     boxes[t]=det.querySelector(".dg-body");dets[t]=det;
   });
+  /* t13: tap/click a wall in the plan to move the door there */
+  var p13=$("panel-t13");
+  if(p13&&!p13.__doorClick){
+    p13.__doorClick=true;
+    p13.addEventListener("click",function(e){
+      var svgEl=e.target&&e.target.closest?e.target.closest("svg.dg-svg"):null;
+      var plan=window.__dgLightPlan;
+      if(!svgEl||!plan||!svgEl.closest("#dg-t13"))return;
+      var rect=svgEl.getBoundingClientRect();
+      if(!rect.width||!rect.height)return;
+      var px=(e.clientX-rect.left)/rect.width*plan.viewW;
+      var py=(e.clientY-rect.top)/rect.height*plan.viewH;
+      var dN=Math.abs(py-plan.y0),dS=Math.abs(py-(plan.y0+plan.bh)),
+          dW=Math.abs(px-plan.x0),dE=Math.abs(px-(plan.x0+plan.bw));
+      var m=Math.min(dN,dS,dW,dE),wall,pos;
+      if(m===dN){wall="north";pos=(px-plan.x0)/plan.bw*100;}
+      else if(m===dS){wall="south";pos=(px-plan.x0)/plan.bw*100;}
+      else if(m===dW){wall="west";pos=(py-plan.y0)/plan.bh*100;}
+      else{wall="east";pos=(py-plan.y0)/plan.bh*100;}
+      pos=Math.max(5,Math.min(95,Math.round(pos)));
+      var wSel=$("liDoorWall"),pInp=$("liDoorPos");
+      if(!wSel||!pInp)return;
+      wSel.value=wall;pInp.value=pos;
+      pInp.dispatchEvent(new Event("input",{bubbles:true}));
+      wSel.dispatchEvent(new Event("change",{bubbles:true}));
+    });
+  }
   /* SLD legend (dynamic load diagram already exists) */
   var sld=$("sldExpander");
   if(sld&&!sld.querySelector(".dg-legend")){
@@ -9215,6 +9489,399 @@ else build();
 })();
 </script>
 
+<!-- eduneers-explain-layer v1 (1.9.0): collapsed «شرح …» expander in EVERY
+     calculator (t1..t14 + scientific calculator), closed by default.
+     Five sections each: الهدف / القوانين / إزاي تطلع المعطيات / خطوات
+     التصميم / ملحوظات تنفيذ. Code-profile values (VD limits, PF target,
+     fill %, supply, currency/VAT) are injected from the ACTIVE code
+     profile and refreshed when the code changes. Replaces the old
+     «إظهار شرح الأداة بالتفصيل» expanders (removed, not duplicated).
+     Shared web + APK (make_assets keeps/injects it). -->
+<style id="eduneers-explain-css">
+  details.tool-explain{margin:0 0 14px}
+  details.tool-explain .exp-body{padding:6px 18px 16px;line-height:1.9}
+  .tx-h{color:var(--amber2);font-weight:800;margin:14px 0 4px;font-size:.98rem}
+  .tx-h:first-child{margin-top:4px}
+  .tx-p{margin:0;color:var(--text)}
+  .tx-ul{margin:0;padding-inline-start:20px;color:var(--text)}
+  .tx-ul li{margin:2px 0}
+  .tx-formula{display:block;text-align:center;direction:ltr;unicode-bidi:isolate;
+    font-size:1.02rem;font-weight:700;color:var(--amber2);margin:8px 0;
+    background:rgba(255,176,32,.07);border:1px solid var(--line);
+    border-radius:10px;padding:8px 10px;overflow-x:auto;white-space:nowrap}
+  .fx{display:inline-flex;flex-direction:column;vertical-align:middle;
+    text-align:center;margin:0 3px}
+  .fx-n{border-bottom:2px solid currentColor;padding:0 7px;line-height:1.35}
+  .fx-d{padding:0 7px;line-height:1.35}
+  .tx-code{display:block;margin:0 0 4px;color:var(--muted);font-size:.9rem}
+  .tx-code b{color:var(--amber2)}
+</style>
+<script id="eduneers-explain-js">
+(function(){
+"use strict";
+function F(n,d){return '<span class="fx"><span class="fx-n">'+n+
+  '</span><span class="fx-d">'+d+'</span></span>';}
+/* Each tool: [summary title, goal, [formulas], [inputs], [steps], [notes]]
+   Tokens {{CODE}} {{SUPPLY}} {{VD_L}} {{VD_P}} {{PF_T}} {{PF_D}}
+   {{TRAY}} {{COND}} {{CUR}} {{VAT}} {{DEM_P}} {{DEM_E}} {{TRAFO}}
+   are replaced from the active code profile at render time. */
+var TOOLS={
+t1:["شرح تحجيم الكابل والقاطع",
+ "نختار أصغر كابل وقاطع يشغّلوا الحمل بأمان: الكابل ما يسخنش زيادة، والقاطع يحميه من الحمل الزائد والقصر، وهبوط الجهد يفضل في الحد المسموح. القاعدة اللي بتحكم الاختيار كله: تيار الحمل Ib أصغر من أو يساوي تيار القاطع In أصغر من أو يساوي سعة الكابل بعد التصحيح Iz.",
+ ["Ib (ثلاثي) = "+F("P × 1000","√3 × V × cos φ")+" &nbsp;·&nbsp; Ib (أحادي) = "+F("P × 1000","V × cos φ"),
+  "Ib ≤ In ≤ Iz &nbsp;·&nbsp; Iz = It × معامل الحرارة × معامل التجميع × معامل التمديد",
+  "S ≥ "+F("Isc × √t","k")+" &nbsp;(تحمل الكابل لتيار القصر — معادلة أدياباتية)"],
+ ["قدرة الحمل kW: من لوحة بيانات المعدة (Nameplate) أو جدول الأحمال في الرسومات، ولو الحمل موتور خد التيار المقنن FLC من اللوحة مباشرة لأنه أدق.",
+  "معامل القدرة cos φ: من لوحة المعدة أو كتالوجها — مواتير غالبًا 0.80–0.87، إضاءة LED حوالي 0.9 فأعلى، أحمال مقاومة (سخانات) = 1.",
+  "معامل الطلب: نسبة الحمل اللي بيشتغل فعلًا في نفس الوقت — من طبيعة التشغيل وجدول الأحمال، وغالبًا 0.8–1.0 للدائرة الواحدة.",
+  "طول الكابل: قيسه من مسار التمديد على الرسمة (المسار الحقيقي مع الصعود والنزول، مش الخط المستقيم) وزوّد هامش للنهايات.",
+  "طريقة التمديد ومعامل التخفيض: من الرسومات التنفيذية (تراي/ماسورة/مدفون) وعدد الكابلات المتجاورة وحرارة المكان — الجداول في IEC 60364-5-52.",
+  "تيار القصر عند المصدر: من حساب الشورت سيركت (أداة t3) أو دراسة القصر للمشروع."],
+ ["احسب تيار التصميم Ib من القدرة والجهد ومعامل القدرة ومعامل الطلب.",
+  "اختار قاطع In أكبر من أو يساوي Ib من المقاسات القياسية، ومنحناه (B/C/D) حسب نوع الحمل واندفاع بدء التشغيل.",
+  "اختار مقطع كابل سعته المصححة Iz أكبر من أو تساوي In بعد معاملات الحرارة والتجميع وطريقة التمديد.",
+  "راجع هبوط الجهد على طول الكابل — لو عدى الحد (إضاءة {{VD_L}}% / قدرة {{VD_P}}% حسب الكود المختار {{CODE}}) كبّر المقطع.",
+  "راجع تحمل الكابل والقاطع لتيار القصر: Icu القاطع أكبر من Isc عند نقطة التركيب، والمقطع يحقق المعادلة الأدياباتية.",
+  "لو الحمل كبير، جرّب كابلات متوازية Sets بدل مقطع واحد ضخم، مع توزيع متساوٍ للأطوال."],
+ ["الكابلات المتوازية لازم نفس المقطع والطول والمادة عشان التيار يتوزع بالتساوي.",
+  "ما تنساش موصل الأرضي PE ومقطعه حسب مقطع الفازة، والنيوترال لو الأحمال غير خطية (هارمونيكس) ممكن يحتاج نفس مقطع الفازة أو أكبر.",
+  "في الموقع: راجع نصف قطر انحناء الكابل والجلاندات (Glands) وإحكامها، خصوصًا في الأماكن الرطبة.",
+  "الحمل المستمر (3 ساعات فأكثر) بيحتاج هامش — الأداة بتطبّقه لو فعّلت الاختيار."]],
+t2:["شرح هبوط الجهد",
+ "نتأكد إن الجهد اللي واصل للحمل في آخر الكابل لسه كافي لتشغيله كويس: هبوط كبير يعني مواتير تسخن وعزمها يقل، وإضاءة تضعف، وأجهزة إلكترونية ممكن تفصل. بنحسب الهبوط على طول المسار ونقارنه بالحد المسموح في الكود المختار.",
+ ["ΔV (ثلاثي) = √3 × I × L × (R cos φ + X sin φ) &nbsp;·&nbsp; ΔV (أحادي) = 2 × I × L × (R cos φ + X sin φ)",
+  "VD% = "+F("ΔV","V")+" × 100 &nbsp;·&nbsp; R بتتعدل مع حرارة الموصل: R<sub>T</sub> = R<sub>20</sub> × [1 + α (T − 20)]"],
+ ["التيار I: تيار الحمل الفعلي (Ib من أداة تحجيم الكابل أو من لوحة المعدة).",
+  "الطول L: طول مسار الكابل الحقيقي من اللوحة للحمل من الرسمة، شامل الصعود والنزول واللفات.",
+  "المقطع والمادة والعزل: من جدول الكابلات/الرسومات — المقاومة R من IEC 60228، والمفاعلة X تقريبًا 0.08 Ω/km للكابلات متعددة القلوب.",
+  "معامل القدرة: من لوحة الحمل؛ لو مش معروف افترض 0.85 للمواتير و0.95 للإضاءة.",
+  "الحد المسموح: حسب الكود المختار {{CODE}} — إضاءة {{VD_L}}% وقدرة {{VD_P}}%، وده للمسار كله من المصدر للحمل مش لجزء واحد بس."],
+ ["احسب ΔV بالفولت من التيار والطول ومقاومة ومفاعلة الكابل.",
+  "حوّله لنسبة مئوية من جهد التغذية ({{SUPPLY}} في الكود المختار).",
+  "قارن بالحد: لو أكبر، كبّر المقطع أو قلّل الطول (قرّب اللوحة) أو زوّد Sets متوازية.",
+  "اجمع هبوط كل أجزاء المسار (رئيسي + فرعي) — الحد على المجموع.",
+  "للدوائر الطويلة الرفيعة، هبوط الجهد غالبًا هو اللي بيحكم المقطع مش التيار."],
+ ["الهبوط بيتحسب عند تيار الحمل الفعلي مش تيار القاطع.",
+  "راجع هبوط بدء تشغيل المواتير الكبيرة لحظيًا (تيار البدء 5–7 أضعاف) — ممكن يوقع كونتاكتورات حتى لو الهبوط العادي سليم.",
+  "كابلات الألومنيوم مقاومتها أعلى من النحاس لنفس المقطع — راجع المادة المدخلة."]],
+t3:["شرح الشورت سيركت",
+ "نعرف أكبر تيار قصر ممكن يحصل عند نقطة معينة عشان نختار قواطع ولوحات تتحمله وتقطعه بأمان (Icu/Ics)، وكابلات وقضبان ما تتدمرش حراريًا قبل ما الحماية تفصل. كل ما قربنا من المحول، تيار القصر أكبر.",
+ ["I<sub>FL</sub> = "+F("kVA × 1000","√3 × V")+" &nbsp;·&nbsp; Isc عند المحول = "+F("I<sub>FL</sub>","Z% ÷ 100"),
+  "Isc عند نهاية كابل = "+F("V ÷ √3","√[(R<sub>s</sub>+R<sub>c</sub>)² + (X<sub>s</sub>+X<sub>c</sub>)²]")+" &nbsp;·&nbsp; S ≥ "+F("Isc × √t","k")],
+ ["قدرة المحول kVA ومعاوقته Z%: من لوحة بيانات المحول (Nameplate) — Z% غالبًا 4–6% لمحولات التوزيع الصغيرة و6–8% للكبيرة.",
+  "جهد الخرج: جهد شبكة LV في المشروع ({{SUPPLY}} حسب الكود المختار {{CODE}} ما لم يكن المشروع مختلفًا).",
+  "طول ومقطع الكابل لحد نقطة العطل: من الرسومات — كل ما الكابل يطول أو يرفع، Isc عند نهايته يقل.",
+  "معاوقة Busway إضافية لو المسار فيه باس واي: من كتالوج المصنّع بالملي أوم لكل فازة."],
+ ["احسب تيار الحمل الكامل للمحول I_FL من قدرته وجهده.",
+  "اقسمه على Z% عشان تطلع Isc عند أطراف المحول (أكبر قيمة في الشبكة).",
+  "لو العطل بعد كابل، اجمع معاوقة المصدر والكابل واحسب Isc عند نقطة العطل.",
+  "اختار قواطع Icu أكبر من Isc عند مكان تركيبها، وراجع Ics لو عايز القاطع يكمل خدمة بعد العطل.",
+  "راجع تحمل الكابلات والقضبان حراريًا بالمعادلة الأدياباتية مع زمن فصل الحماية."],
+ ["الحساب ده بيتجاهل مساهمة المواتير في تيار القصر ومقاومة القوس — للدراسات الدقيقة استخدم ETAP/Ecodial.",
+  "ما تعتمدش على Cascading (قاطع علوي يسند سفلي) إلا بجداول المصنّع المعتمدة للتركيبة نفسها.",
+  "تيار القصر الأدنى (عند نهاية أطول دائرة) مهم برضه: لازم يكفي لفصل الحماية مغناطيسيًا بسرعة."]],
+t4:["شرح ملء تراي الكابلات",
+ "نختار عرض وعمق تراي يستوعب الكابلات من غير زحمة: الملء الزائد بيصعّب السحب والصيانة وبيسخّن الكابلات فوق بعضها، والتراي الأكبر من اللازم تكلفة ومكان ضائع. بنقارن مساحة مقاطع الكابلات بمساحة التراي، ونراجع كمان عرض الطبقة الواحدة.",
+ ["نسبة الملء % = "+F("Σ (π × d² ÷ 4) لكل الكابلات","عرض التراي × عمقه")+" × 100",
+  "العرض المطلوب للطبقة الواحدة ≈ Σ (قطر الكابل × معامل التباعد)"],
+ ["أقطار الكابلات الخارجية d: من كتالوج المصنّع (القطر الكلي بالعزل والغلاف، مش مقطع الموصل).",
+  "عدد كل مقاس: من جدول الكابلات ومسارات الرسومات.",
+  "عرض وعمق التراي: مقاسات قياسية (100/150/200/300/450/600 مم عرضًا، وعمق 50/75/100 مم غالبًا).",
+  "معامل التباعد: 1.0 لو الكابلات لازقة، وأكبر لو عايز فراغات بينها لتبريد أفضل — كابلات القدرة الكبيرة بتفضل طبقة واحدة متباعدة."],
+ ["اجمع مساحات مقاطع كل الكابلات اللي هتمشي في التراي.",
+  "اقسم على مساحة التراي وطلع نسبة الملء — الحد في الكود المختار {{CODE}} حوالي {{TRAY}}% (ممارسة شائعة، راجع مواصفة المشروع).",
+  "راجع معيار الطبقة الواحدة: مجموع الأقطار × التباعد لازم يقل عن عرض التراي.",
+  "زوّد احتياطي للمستقبل (20–30% شائع) قبل ما تثبّت المقاس.",
+  "افصل تراي القدرة عن تراي التيار الخفيف والداتا، أو استخدم فاصل معدني (Separator)."],
+ ["كابلات القدرة الكبيرة في طبقة واحدة أفضل حراريًا من التكديس.",
+  "راجع وزن الكابلات الكلي على التراي ودعاماته (حمل kg/m من الكتالوج).",
+  "في الموقع: غطا التراي في الأماكن المعرضة لتراب/مياه، وتأريض التراي وربط وصلاته."]],
+t5:["شرح ملء المواسير",
+ "نختار مقاس ماسورة يعدّي الأسلاك/الكابلات من غير ما تتزنق أثناء السحب أو تسخن: نسبة ملء معقولة بتسهّل السحب والاستبدال وبتحافظ على العزل. بنقارن مجموع مساحات مقاطع الأسلاك بمساحة الماسورة الداخلية.",
+ ["نسبة الملء % = "+F("Σ (π × d² ÷ 4) لكل الأسلاك","π × D² ÷ 4 للماسورة")+" × 100"],
+ ["أقطار الأسلاك الخارجية: من كتالوج المصنّع (سلك 2.5 مم² قطره الخارجي حوالي 3.5–4 مم حسب العزل).",
+  "عدد الأسلاك: الفازات + النيوترال + الأرضي اللي هيمشوا في نفس الماسورة من الرسومات.",
+  "مقاس الماسورة الاسمي: المقاسات الشائعة 16/20/25/32/40/50 مم — القطر الداخلي الفعلي أقل من الاسمي وبيختلف حسب النوع (PVC/معدن).",
+  "حد الملء حسب الكود المختار {{CODE}}: {{COND}} (سلك واحد/سلكين/ثلاثة فأكثر)."],
+ ["اجمع مساحات مقاطع الأسلاك الخارجية.",
+  "جرّب مقاسات مواسير لحد ما نسبة الملء تنزل تحت الحد.",
+  "لو المسار طويل أو فيه انحناءات كتير، كبّر مقاس زيادة عن الحساب لتسهيل السحب.",
+  "راجع عدد الانحناءات بين نقطتي سحب — الشائع حد أقصى 360° مجموع انحناءات ثم علبة سحب (Pull Box)."],
+ ["الأسلاك المتجمعة في ماسورة واحدة بتسخن بعضها — معاملات التجميع بتقلل سعة التحمل، راجعها في تحجيم الكابل.",
+  "ما تخلطش دوائر قدرة مع داتا/تيار خفيف في نفس الماسورة.",
+  "في الموقع: جلاندات/بوشات عند دخول العلب، وسلك سحب (Draw Wire) في المواسير الاحتياطية."]],
+t6:["شرح جدول الأحمال",
+ "نصمم كل دائرة في اللوحة مرة واحدة: لكل حمل قاطعه وكابله وهبوط جهده وفحص قصره، وبعدين نجمع الأحمال بمعامل طلب اللوحة عشان نطلع التيار الرئيسي والقاطع الرئيسي وكابل التغذية، مع مراقبة اتزان الفازات R/Y/B.",
+ ["لكل حمل: Ib = "+F("P × 1000","√3 × V × cos φ")+" (ثلاثي) &nbsp;·&nbsp; Ib ≤ In ≤ Iz",
+  "طلب اللوحة = Σ الأحمال × DF &nbsp;·&nbsp; التيار الرئيسي = "+F("kVA الطلب × 1000","√3 × V")],
+ ["قائمة الأحمال وقدراتها: من رسومات الإضاءة والبرايز والمعدات وجداول الأحمال المعمارية/الميكانيكية.",
+  "نوع كل حمل (إضاءة/برايز/موتور/تكييف): بيحدد معامل القدرة ومنحنى القاطع ومعامل الطلب المناسب.",
+  "أطوال الكابلات: من مسارات الرسومات من اللوحة لكل حمل.",
+  "معامل طلب اللوحة DF: نسبة التزامن بين دوائر اللوحة — حسب الكود المختار {{CODE}} القيمة الاسترشادية {{DEM_P}} وقابلة للتعديل حسب طبيعة المبنى.",
+  "تيار العطل عند اللوحة وزمن الفصل: من أداة الشورت سيركت لفحص تحمل الكابلات."],
+ ["دخّل كل حمل: الاسم، القدرة، النظام (أحادي/ثلاثي)، PF، الطول، ونوع الكابل وتمديده.",
+  "وزّع الأحمال الأحادية على R/Y/B بالتناوب عشان الاتزان — التنبيه بيظهر لو عدم الاتزان عدى حوالي 10%.",
+  "راجع لكل دائرة: القاطع، المقطع، وهبوط الجهد (حد القدرة {{VD_P}}% والإضاءة {{VD_L}}% في الكود المختار).",
+  "طبّق DF اللوحة على المجموع واطلع بالقاطع الرئيسي وكابل التغذية.",
+  "صدّر الجدول CSV وراجعه مع الرسمة الأحادية (SLD) قبل الاعتماد."],
+ ["دوائر البرايز والإضاءة في الأماكن الرطبة تحتاج RCD ‏30mA — راجع متطلبات الكود المختار.",
+  "سيب خانات احتياطية (Spare) في اللوحة حوالي 20% للتوسع.",
+  "رقّم الدوائر على الرسمة واللوحة بنفس الأرقام، وحدّث جدول اللوحة بعد أي تعديل موقعي (As-Built)."]],
+t7:["شرح الأحمال الديناميكية",
+ "نحسب الطلب الأقصى الحقيقي لمجموعة مواتير/معدات مش كلها بتشتغل بكامل حملها في نفس اللحظة: بنرتّب الأحمال ونطبّق معامل تباين (Diversity) حسب الكود المختار، مع استبعاد الاحتياطي Stand-by وإبقاء الأحمال الحرجة 100%، وبعدين نحجّم كابل التغذية الرئيسي والمحول.",
+ ["الطلب الأقصى = Σ (قدرة كل حمل × معامل تباينه حسب ترتيبه) &nbsp;·&nbsp; Stand-by بره الحساب، والحرج × 1.0 دايمًا",
+  "تيار التغذية = "+F("kVA الطلب × 1000","√3 × V")+" &nbsp;·&nbsp; تحميل المحول % = "+F("kVA الطلب","kVA المحول")+" × 100"],
+ ["قائمة المعدات وقدراتها: من جداول المعدات الميكانيكية (طلمبات/مراوح/كمبروسرات) ولوحات بياناتها — القدرة بالـkW أو FLC.",
+  "حالة كل معدة: Duty شغالة، Stand-by احتياطية (بتشتغل بس لو الأساسية وقفت)، أو حرجة Critical ما ينفعش تتخصم.",
+  "نوع المبنى: بيحدد جدول التباين في الكود المختار {{CODE}} (مكاتب/سكني/صناعي...).",
+  "معامل احتياطي/نمو: نسبة توسع مستقبلي بيقررها المالك/الاستشاري، غالبًا 10–25%.",
+  "قدرة المحول ومعاوقته (اختياري): من لوحة المحول أو التقدير الأولي، لمراجعة نسبة التحميل وتيار القصر."],
+ ["دخّل كل معدة وحدّد حالتها Duty/Stand-by/حرجة وطول كابلها.",
+  "الأداة بترتّب الأحمال الشغالة وتطبّق معاملات التباين حسب الكود، والحرج يدخل كاملًا.",
+  "اجمع الطلب الأقصى بالـkW والـkVA والتيار، وزوّد احتياطي النمو.",
+  "حجّم كابل التغذية الرئيسي والقاطع على تيار الطلب مع هبوط الجهد والقصر.",
+  "راجع تحميل المحول — الشائع التصميم على حوالي 80% تحميل وترك الباقي احتياطي."],
+ ["ما تخصمش تباين من أحمال سلامة الحياة (طلمبات حريق/مراوح ضغط سلالم) — دي حرجة 100%.",
+  "تيار بدء المواتير الكبيرة ممكن يهبط الجهد لحظيًا — راجع طريقة البدء (Star-Delta/VSD/Soft Starter).",
+  "وثّق افتراضات التباين في مذكرة الحسابات، لأن تغيير تشغيل المعدات بيغيّر الطلب."]],
+t8:["شرح ترانك الداتا",
+ "نحجّم مسار (ترانك/تراي) كابلات الشبكة والفايبر بحيث يستوعب الكابلات الحالية واحتياطي المستقبل من غير ما يضغط عليها أو يكسر نصف قطر انحنائها، لأن كابل الداتا حساس للضغط والثني وبيفقد أداءه.",
+ ["نسبة الامتلاء % = "+F("Σ مساحات مقاطع الكابلات","مساحة الترانك الداخلية")+" × 100",
+  "المساحة المطلوبة = "+F("مساحة الكابلات × (1 + الاحتياطي %)","نسبة الامتلاء المستهدفة")],
+ ["أنواع وأعداد الكابلات: من تصميم الشبكة (Cat6/Cat6A/فايبر) وعدد النقط في كل منطقة من الرسومات.",
+  "قطر الكابل الخارجي: من كتالوج المصنّع — Cat6 حوالي 6 مم وCat6A حوالي 7–8 مم غالبًا.",
+  "أقصى نسبة امتلاء: ممارسة شائعة 40% عند التركيب الأول عشان تسيب مكان للإضافة، وراجع مواصفة المشروع والكود المختار {{CODE}}.",
+  "احتياطي مستقبلي: نسبة نمو النقط المتوقعة، غالبًا 25–50% في المكاتب."],
+ ["اجمع مساحات مقاطع كل كابلات الداتا والفايبر في المسار.",
+  "طبّق نسبة الامتلاء المستهدفة والاحتياطي واطلع بمقاس الترانك القياسي الأقرب الأكبر.",
+  "افصل مسار الداتا عن كابلات القدرة بمسافة أمان أو فاصل معدني مؤرّض لتقليل التداخل EMI.",
+  "راجع الانحناءات: نصف قطر انحناء كابل الداتا غالبًا 4 أضعاف قطره على الأقل (8 للفايبر)."],
+ ["ما تربطش حزم الداتا برباط ضاغط جامد (Velcro أفضل من Cable Tie المشدود).",
+  "الفايبر يمشي في مسار/أنبوب داخلي (Innerduct) منفصل لحمايته.",
+  "علّم الكابلات من الطرفين ووثّق المسار في As-Built."]],
+t9:["شرح تقدير الأحمال",
+ "نقدّر حمل المبنى الكلي في المراحل الأولى قبل ما تتوفر جداول أحمال تفصيلية، عشان نحجّم المحول والمولد واللوحة الرئيسية ونطلب قدرة من شركة الكهرباء. الأداة فيها 4 طرق: كثافة إجمالية، مساحة كل فراغ × كثافته، حصر معدات، وكثافة كل نظام.",
+ ["الحمل المتصل kVA = "+F("المساحة m² × الكثافة VA/m²","1000")+" &nbsp;·&nbsp; الطلب = المتصل × DF",
+  "قدرة المحول ≈ "+F("kVA الطلب × (1 + الاحتياطي %)","عدد المحولات")+" &nbsp;(ومع N-1: الباقي يشيل الكل)"],
+ ["مساحات الأدوار والفراغات: من الرسومات المعمارية.",
+  "كثافة الحمل VA/m²: حسب طبيعة المبنى والكود المختار {{CODE}} — الأداة بتجيب قيمته الاسترشادية وقابلة للتعديل، وراجعها مع مشاريع مشابهة.",
+  "معامل الطلب DF: نسبة التزامن على مستوى المبنى — استرشاديًا {{DEM_E}} في الكود المختار.",
+  "معامل القدرة الكلي: غالبًا 0.85–0.92 قبل التحسين، وهدف التعريفة في الكود المختار {{PF_T}}.",
+  "حصر المعدات (طريقة Breakdown): من جداول المعدات الميكانيكية والمصاعد والتكييف.",
+  "احتياطي المحول: الشائع حوالي {{TRAFO}}% فوق الطلب (تحميل ~80%) حسب الكود المختار."],
+ ["اختار الطريقة حسب مرحلة المشروع: Overall للفكرة الأولى، Exact/Breakdown كل ما التفاصيل تزيد.",
+  "دخّل المساحات والكثافات أو حصر المعدات، وراجع الكثافات الافتراضية مقابل طبيعة المشروع.",
+  "طبّق DF وPF واطلع بالطلب kW/kVA والتيار الرئيسي.",
+  "حجّم المحولات مع الاحتياطي، وفعّل N-1 لو المشروع حساس (مستشفى/داتا سنتر).",
+  "قارن نتيجة الطرق المختلفة — اختلاف كبير يعني افتراض محتاج مراجعة."],
+ ["التقدير الأولي مش بديل عن جدول أحمال تفصيلي قبل التنفيذ وطلب القدرة النهائي.",
+  "أحمال EV والتكييف المركزي ممكن تقلب التقدير — احسبها منفصلة لو موجودة.",
+  "وثّق مصدر كل كثافة (كود/مشروع مشابه/كتالوج) في مذكرة الحسابات."]],
+t10:["شرح تقدير التكلفة",
+ "نطلع ميزانية أولية لأعمال الكهرباء والتيار الخفيف بسعر المتر المسطح لكل نظام، عشان دراسة الجدوى والمقارنة بين البدائل قبل الحصر التفصيلي (BOQ). النتيجة تقدير مرتبة مقدار، مش عرض سعر.",
+ ["تكلفة النظام = المساحة الكلية m² × سعر النظام "+F("{{CUR}}","m²")+" &nbsp;·&nbsp; الإجمالي = Σ الأنظمة × (1 + الاحتياطي %) × (1 + الضريبة %)",
+  "المساحة الكلية = مساحة الدور × عدد الأدوار"],
+ ["مساحة الدور وعدد الأدوار: من الرسومات المعمارية.",
+  "طبيعة المبنى ومستوى التشطيب: بيحددوا أسعار المتر الاسترشادية لكل نظام — عدّلها بأسعار سوق حديثة أو مشاريع منفذة قريبة.",
+  "أسعار الأنظمة (كهرباء/تيار خفيف/حريق/KNX-BMS/مولد ومحول): من عروض موردين ومقاولين حديثة في نفس المنطقة.",
+  "احتياطي Contingency: غالبًا 5–15% حسب مرحلة التصميم ووضوح المتطلبات.",
+  "الضريبة: {{VAT}} حسب الكود/البلد المختار {{CODE}} وقابلة للتعديل، وEPC حوالي 8% لو التنفيذ بنظام تسليم مفتاح."],
+ ["دخّل المساحات وطبيعة المبنى ومستوى التشطيب.",
+  "راجع سعر متر كل نظام وعدّله حسب السوق ونطاق الأعمال المطلوب فعلًا.",
+  "فعّل EPC والضريبة لو داخلين في نطاق الميزانية، وحدّد الاحتياطي.",
+  "راجع توزيع التكلفة على الأنظمة — نظام شاذ النسبة غالبًا سعره محتاج مراجعة.",
+  "استخدم النتيجة للميزانية الأولية، ثم اعمل BOQ تفصيلي قبل الطرح."],
+ ["أسعار المتر بتتغير بسرعة مع سعر الصرف والخامات — حدّثها بتاريخ واضح واذكر تاريخ التسعير.",
+  "وضّح ما هو مستبعد (أعمال مدنية/حفر/رسوم شركة الكهرباء) عشان المقارنة تبقى عادلة.",
+  "المولد والمحول واللوحات الرئيسية بنود ثقيلة — سعرها من عروض فعلية أدق من سعر المتر."]],
+t11:["شرح حساب فراغات الغرف",
+ "نحدد أبعاد غرفة المعدات (محول/لوحات/مولد) بحيث المعدة تدخل وتتركب وتتصان بأمان: خلوصات حول المعدة للتشغيل والتهوية، وباب يدخّل أكبر معدة، وخندق كابلات وحفرة زيت لو فيه محول زيتي.",
+ ["طول الغرفة = Σ أطوال المعدات + الخلوصات الطرفية + بين المعدات &nbsp;·&nbsp; العرض = عرض المعدة + خلوص أمامي + خلفي",
+  "هواء التهوية Q ≈ "+F("الحرارة المفقودة kW × 3600","1.2 × 1.005 × ΔT")+" m³/h &nbsp;(تقريبي)"],
+ ["أبعاد المعدة (طول/عرض/ارتفاع) وقدرتها: من كتالوج المصنّع للموديل المختار، وعدد المعدات من التصميم.",
+  "الخلوصات: من متطلبات المصنّع والكود المختار {{CODE}} — جهة MV/التشغيل أكبر (حوالي 1.8م في أمثلة الكتاب) وباقي الجهات حوالي 1.0م استرشاديًا.",
+  "فرق حرارة التهوية ΔT: الفرق المسموح بين هواء الدخول والخروج، غالبًا 10–15°C.",
+  "مقاس الباب: لازم يعدّي أكبر معدة مع وسيلة نقلها — راجع مسار الإدخال من الشارع للغرفة.",
+  "حجم زيت أكبر محول: من لوحة/كتالوج المحول، لحفرة الزيت Oil Pit."],
+ ["اختر نوع الغرفة والمعدة وعددها ودخّل أبعادها من الكتالوج.",
+  "راجع الخلوصات الافتراضية مقابل المصنّع والجهة المعتمدة وعدّلها.",
+  "اطلع بأبعاد الغرفة الصافية وارتفاعها، وراجع الباب والخندق وحفرة الزيت.",
+  "راجع التهوية: كمية الهواء لتبديد حرارة المعدات، وفتحات دخول/خروج متقابلة.",
+  "طابق الأبعاد مع الرسمة المعمارية ومسار إدخال المعدة قبل اعتمادها."],
+ ["غرف المحولات الزيتية تحتاج فصل حريق وتصريف زيت حسب اشتراطات الدفاع المدني والكود.",
+  "سيب مكان لتمدد مستقبلي (محول/لوحة إضافية) لو المشروع هيكبر.",
+  "أرضية الغرفة وخندق الكابلات: راجع الأحمال والغطا القابل للفك وتصريف أي مياه."]],
+t12:["شرح حساب راك التيار الخفيف",
+ "نحجّم راك التيار الخفيف (داتا/كاميرات/تليفونات) بوحدات U: عدد السويتشات والباتش بانل والـNVR والمنظمات والـUPS، ونتأكد إن ميزانية PoE تكفي الكاميرات والتليفونات، مع احتياطي نمو.",
+ ["سويتشات = "+F("نقط الداتا + الكاميرات + التليفونات","بورتات السويتش")+" (تقريب لأعلى) &nbsp;·&nbsp; PoE المطلوب = Σ (عدد الأجهزة × قدرة الجهاز W)",
+  "ارتفاع الراك U = Σ ارتفاعات الأجهزة + المنظمات + احتياطي"],
+ ["عدد الكاميرات ونقط الداتا والتليفون: من رسومات التيار الخفيف وجدول النقط.",
+  "بورتات السويتش والباتش بانل: من موديلات الأجهزة المختارة (24/48 بورت غالبًا).",
+  "قدرة PoE للكاميرا/التليفون وميزانية السويتش: من داتاشيت الأجهزة — كاميرا ثابتة غالبًا 7–15W وPTZ أعلى.",
+  "قنوات NVR وكورات الفايبر: من تصميم الكاميرات والربط بين المباني/الأدوار.",
+  "أنظمة إضافية (FACP/ACS/PA...): من نطاق التيار الخفيف في المشروع."],
+ ["دخّل أعداد النقط والأجهزة واختر Preset قريب من مشروعك كنقطة بداية.",
+  "راجع عدد السويتشات: هل الكاميرات والتليفونات على نفس السويتشات ولا منفصلة؟",
+  "اتأكد ميزانية PoE لكل سويتش أكبر من مجموع أحماله بهامش.",
+  "اجمع الارتفاعات بالـU مع منظمات الكابلات وسيب احتياطي 20–30%، واختر مقاس راك قياسي (12/18/24/32/42U).",
+  "حجّم UPS على الحمل الكلي وزمن التشغيل المطلوب، وراجع تهوية/تكييف غرفة الراك."],
+ ["منظم كابلات بين كل باتش بانل وسويتش بيفرق جدًا في الصيانة والشكل.",
+  "راجع عمق الراك مقابل عمق السويتشات والـNVR ومساحة انحناء الكابلات خلفها.",
+  "تأريض الراك وربطه بشبكة الأرضي، وتسمية كل بورت على الباتش بانل مطابقة للرسومات."]],
+t13:["شرح تصميم الإضاءة",
+ "نصمم إضاءة الفراغ بطريقة الفيض الضوئي (Lumen Method): نحدد اللوكس المطلوب حسب الاستخدام، ونختار كشافًا مناسبًا (نوعه وتركيبه ولون إضاءته وحمايته)، ونحسب العدد والتوزيع، ونقترح كشافات الطوارئ، ونطلع بمواصفة كاملة قابلة للتوريد.",
+ ["N = "+F("E × A","Φ × UF × MF")+" &nbsp;·&nbsp; اللوكس الفعلي = "+F("N × Φ × UF × MF","A"),
+  "قطر شعاع الكشاف عند سطح العمل ≈ 2 × h × tan("+F("زاوية الشعاع","2")+") &nbsp;·&nbsp; SHR = "+F("التباعد","ارتفاع التركيب")],
+ ["أبعاد الفراغ وارتفاع السقف/التركيب: من الرسومات المعمارية والقطاعات، وارتفاع سطح العمل غالبًا 0.75م للمكاتب وصفر للممرات.",
+  "اللوكس المطلوب E: اختر نوع الفراغ من القائمة (غرفة نوم/مكتب/فصل/مستشفى...) فتتظبط القيم الاسترشادية، وعدّلها حسب الكود المختار {{CODE}} ومواصفة المشروع — مكاتب 500 وفصول 300 وممرات 100 لوكس قيم شائعة.",
+  "فيض الكشاف Φ وقدرته W وزاوية شعاعه: من داتاشيت الكشاف المختار (الفيض الكلي باللومن مش لكل متر إلا للخطي).",
+  "معامل الاستغلال UF: من جدول المصنّع حسب مؤشر الفراغ وانعكاسات الأسطح — غالبًا 0.5–0.8.",
+  "معامل الصيانة MF: حسب نظافة المكان ودورية التنظيف — غالبًا 0.8 للمكاتب وأقل للأماكن المتربة.",
+  "درجة حرارة اللون CCT وCRI وIP/IK: من طبيعة الفراغ — نوم 3000K دافئ وCRI حوالي 85، مكاتب 4000K، حمامات ومطابخ IP أعلى ضد المياه.",
+  "نوع السقف والباب: من الرسمة المعمارية — سقف ساقط يناسبه الغاطس، والخرساني غالبًا لطش ما لم يوجد سقف ساقط/هبوط، ومكان الباب بيحدد أول كشاف طوارئ."],
+ ["اختر نوع الفراغ فيتظبط اللوكس وCCT وCRI وIP/IK ونوع الكشاف والتركيب — وكلها قابلة للتعديل بعدها.",
+  "حدّد نوع السقف وطريقة التركيب (غاطس/لطش/معلق) ونوع الكشاف، وراجع التوصية الظاهرة ولا تُلزمك.",
+  "دخّل أبعاد الفراغ وفيض الكشاف وقدرته وUF وMF وارتفاع التركيب وزاوية الشعاع.",
+  "راجع العدد والتوزيع صفوف×أعمدة واللوكس الفعلي وW/m²، والمسقط المرسوم بالمقياس وشكل الكشاف الحقيقي.",
+  "حدّد مكان الباب (حائط + موضعه أو اضغط على حائط في الرسمة) فتتوزع كشافات الطوارئ: واحد قرب الباب والباقي منتشرًا بالنسبة اللي تختارها.",
+  "راجع كارت المواصفة النهائي وانسخه/نزّله CSV للتوريد والاعتماد."],
+ ["إضاءة الطوارئ: مسار هروب حوالي 1 لوكس كحد أدنى ومنطقة مفتوحة 0.5 لوكس قيم استرشادية — راجع كود الحريق/الكود المختار، وحدّد بطارية ذاتية لكل كشاف أم تغذية مركزية.",
+  "كشافات الطوارئ على دائرة/مصدر طوارئ منفصل وتتختبر دوريًا، وعلّمها في الرسمة والموقع.",
+  "راجع الوهج UGR في المكاتب والفصول، وتجانس الإضاءة مش المتوسط بس — التحقق النهائي بـDIALux وملف الكشاف الضوئي.",
+  "في الأسقف الساقطة راجع مقاس البلاطة (60×60) وفتحات التكييف والرشاشات قبل تثبيت التوزيع."]],
+t14:["شرح تحسين معامل القدرة",
+ "نقلل القدرة غير الفعالة Q اللي بتسحبها الأحمال الحثية (مواتير/تكييف) بمكثفات، فيقل التيار والمفاقيد ويتحرر جزء من سعة المحول والكابلات، ونتجنب غرامات شركة الكهرباء لما PF ينزل عن حد التعريفة.",
+ ["Qc = P × (tan φ<sub>1</sub> − tan φ<sub>2</sub>) &nbsp;·&nbsp; cos φ = "+F("P","S")+" &nbsp;·&nbsp; S = √(P² + Q²)",
+  "تيار الخطوة = "+F("kVAr الخطوة × 1000","√3 × V")+" &nbsp;·&nbsp; قاطع الخطوة ≈ 1.5 × تيارها، والرئيسي ≈ 1.25 × تيار البنك"],
+ ["الحمل P أو kVA وPF الحالي: من قياس فعلي (محلل شبكة/فواتير) أو جدول الأحمال — القياس على مدار دورة تشغيل كاملة أدق من لحظة واحدة.",
+  "PF المستهدف: حسب تعريفة الكود المختار {{CODE}} — حد التعريفة {{PF_T}} والتصميم الشائع حوالي {{PF_D}}، وما تزودش عن اللازم فتقلب متقدمة (Leading) عند الحمل الخفيف.",
+  "جهد LV: جهد اللوحة اللي هيتركب عليها البنك ({{SUPPLY}} حسب الكود المختار).",
+  "خطوة المكثف ومعامل تحجيم البنك: من عروض المصنّعين — معامل 1.35 بيغطي مفاعل Detuning وارتفاع جهد المكثف زي أمثلة الكتاب.",
+  "قدرة المحول وتيار مغنطته: من لوحة المحول، للخطوة الثابتة اللي بتعوّض مفاقيد اللاحمل.",
+  "تشوه التوافقيات THD: من قياس محلل شبكة — لو فوق 5% غالبًا تحتاج مفاعلات Detuning."],
+ ["دخّل الحمل وPF الحالي والمستهدف والجهد.",
+  "احسب Qc المطلوبة ثم حجم البنك وعدد الخطوات القياسية.",
+  "راجع PF الفعلي بعد البنك والقدرة المحررة والتيار قبل/بعد.",
+  "حجّم قاطع كل خطوة (×1.5) والقاطع الرئيسي (×1.25) وكابلات البنك على تيارها مع هامش.",
+  "أضف خطوة ثابتة لمغنطة المحول تتفصل معاه، وراجع THD لاختيار Detuning من عدمه."],
+ ["المكثفات بتسحب تيار اندفاع عند التوصيل — كونتاكتورات مخصصة للمكثفات ومقاومات تخميد.",
+  "مع أحمال غير خطية كبيرة (VSD/UPS) الرنين مع المكثفات خطر حقيقي — دراسة توافقيات قبل التنفيذ.",
+  "تهوية غرفة/لوحة البنك مهمة: حرارة المكثفات بتقصر عمرها."]],
+calc:["شرح الآلة الحاسبة العلمية",
+ "آلة حاسبة للمهندس في مكان واحد: حسابات علمية، رسم دوال، مصفوفات، معادلات تربيعية وخطية، أعداد مركبة، إحصاء، وأنظمة عدّ وبتّات — من غير ما تخرج من التطبيق.",
+ ["مثال: x = "+F("−b ± √(b² − 4ac)","2a")+" &nbsp;·&nbsp; |z| = √(a² + b²) &nbsp;·&nbsp; زاوية z = atan2(b, a)"],
+ ["المعادلة/الأرقام: من حسابك الحالي — اكتب التعبير مباشرة أو الصقه، وراجع وحدة الزاوية (Deg/Rad) قبل أي حساب مثلثي.",
+  "حدود رسم الدالة Xmin/Xmax: اختر مدى يبين شكل الدالة حول المنطقة اللي تهمك.",
+  "المصفوفات: أبعادها وعناصرها من معادلاتك الآنية أو حسابات الشبكات."],
+ ["اختر القسم من التبويبات فوق (حساب/رسم/مصفوفات/معادلات...).",
+  "دخّل القيم واضغط حساب/حل، وراجع النتيجة بفحص سريع بالتقدير الذهني.",
+  "استخدم السجل لاسترجاع حساب سابق، وانسخ النتيجة لأي أداة تانية."],
+ ["أكبر مصدر خطأ: وضع الدرجات/الراديان — اتأكد منه قبل حسابات sin/cos.",
+  "راجع ترتيب العمليات والأقواس في التعبيرات الطويلة، وقسّمها على خطوات لو شكيت."]]
+};
+var SEC=[["١) الهدف من التصميم",0],["٢) القوانين المستخدمة",1],
+  ["٣) إزاي تطلع المعطيات دي",2],["٤) خطوات التصميم",3],
+  ["٥) ملحوظات تنفيذ",4]];
+function profile(){
+  try{return (window.CodeProfiles&&CodeProfiles.active())||null;}
+  catch(e){return null;}
+}
+function tokens(){
+  var p=profile()||{};
+  var vd=p.vd||{},fill=p.fill||{},cond=fill.conduit||{};
+  return {
+    "{{CODE}}":p.nameAr||"الكود المختار",
+    "{{SUPPLY}}":p.supply?(p.supply.ll+"/"+p.supply.ln+"V"+(p.supply.hz?" ‏"+p.supply.hz+"Hz":"")):"جهد التغذية",
+    "{{VD_L}}":vd.lighting!=null?vd.lighting:"3",
+    "{{VD_P}}":vd.power!=null?vd.power:"5",
+    "{{PF_T}}":p.pfTarget!=null?p.pfTarget:"0.92",
+    "{{PF_D}}":p.pfDesign!=null?p.pfDesign:"0.95",
+    "{{TRAY}}":fill.tray!=null?fill.tray:"40",
+    "{{COND}}":(cond["1"]!=null?cond["1"]+"% / "+cond["2"]+"% / "+cond["3"]+"%":"40% استرشادية"),
+    "{{CUR}}":p.currency||"EGP",
+    "{{VAT}}":p.vatPct!=null?("ضريبة "+p.vatPct+"%"):"الضريبة المحلية",
+    "{{DEM_P}}":p.demand&&p.demand.panel!=null?p.demand.panel:"0.9",
+    "{{DEM_E}}":p.demand&&p.demand.estimate!=null?p.demand.estimate:"0.8",
+    "{{TRAFO}}":p.trafoReserve!=null?p.trafoReserve:"25"
+  };
+}
+function fillTokens(s){
+  var t=tokens();
+  Object.keys(t).forEach(function(k){s=s.split(k).join(t[k]);});
+  return s;
+}
+function bodyHtml(key){
+  var d=TOOLS[key],p=profile();
+  var h='<span class="tx-code">الكود النشط حاليًا: <b>'+
+    (p?p.nameAr:"—")+'</b> — القيم المرتبطة بالكود في الشرح بتتحدث مع تغييره.</span>';
+  SEC.forEach(function(sec){
+    h+='<div class="tx-h">'+sec[0]+'</div>';
+    var v=d[sec[1]+1];
+    if(sec[1]===0)h+='<p class="tx-p">'+fillTokens(v)+'</p>';
+    else if(sec[1]===1)v.forEach(function(f){
+      h+='<span class="tx-formula">'+fillTokens(f)+'</span>';});
+    else h+='<ul class="tx-ul">'+v.map(function(x){
+      return '<li>'+fillTokens(x)+'</li>';}).join("")+'</ul>';
+  });
+  return h;
+}
+var bodies={};
+function renderAll(){
+  Object.keys(bodies).forEach(function(k){
+    bodies[k].innerHTML=bodyHtml(k);});
+}
+function makeExpander(key){
+  var det=document.createElement("details");
+  det.className="expander tool-explain";
+  det.id="explain-"+key;
+  det.setAttribute("data-explain",key);
+  /* closed by default: no `open` attribute */
+  det.innerHTML='<summary><span class="exp-arrow" aria-hidden="true">▾</span>'+
+    '<span class="exp-label" data-closed="إظهار '+TOOLS[key][0]+
+    '" data-open="إخفاء '+TOOLS[key][0]+'">إظهار '+TOOLS[key][0]+
+    '</span></summary><div class="exp-body tx-body"></div>';
+  bodies[key]=det.querySelector(".tx-body");
+  bodies[key].innerHTML=bodyHtml(key);
+  return det;
+}
+function build(){
+  /* replace old generic explainers instead of duplicating them */
+  document.querySelectorAll("details.expander .exp-label").forEach(function(l){
+    var t=(l.getAttribute("data-closed")||"");
+    if(t.indexOf("شرح الأداة بالتفصيل")>=0||
+       t.indexOf("شرح حساب الطلب الأقصى")>=0){
+      var det=l.closest("details");if(det)det.remove();
+    }
+  });
+  Object.keys(TOOLS).forEach(function(key){
+    if(document.getElementById("explain-"+key))return;
+    var host=key==="calc"?document.getElementById("mCalc")
+      :document.getElementById("panel-"+key);
+    if(!host)return;
+    var det=makeExpander(key);
+    var head=host.querySelector(".panel-head");
+    if(head&&head.parentNode===host)host.insertBefore(det,head.nextSibling);
+    else{
+      var h2=host.querySelector("h2");
+      if(h2&&h2.parentNode&&h2.parentNode!==host)
+        h2.parentNode.insertBefore(det,h2.nextSibling);
+      else host.insertBefore(det,host.firstChild);
+    }
+  });
+  /* refresh code-dependent values when the active code changes */
+  var lastId=window.CodeProfiles?CodeProfiles.getId():null;
+  setInterval(function(){
+    if(!window.CodeProfiles)return;
+    var id=CodeProfiles.getId();
+    if(id!==lastId){lastId=id;renderAll();}
+  },800);
+}
+window.__explainTools={tools:TOOLS,renderAll:renderAll};
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",build);
+else build();
+})();
+</script>
 <!-- eduneers-web-layer: desktop port of the phone APK improvements.
      Sidebar tabs + home (search/favourites/recent) + calculator/learn
      views + font size/type controls + short labels with collapsed
