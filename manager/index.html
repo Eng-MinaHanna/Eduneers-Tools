@@ -163,6 +163,31 @@ details.help li{margin-bottom:5px}
 .recActions{display:flex;gap:7px;margin-top:auto;padding-top:3px}
 .recActions .rowBtn{margin-inline-start:0;flex:1;padding:8px 10px}
 .recordsEmpty{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow)}
+.resultsSummary{color:var(--muted);font-weight:700;font-size:13.5px;margin-bottom:12px}
+.resultsSummary b{color:var(--blue2)}
+/* grouped users: one card per person, devices expand inside */
+.userCard.expanded{grid-column:1/-1;border-color:#b9cdf5}
+.countBadge{background:#e3ecff;color:var(--blue2);border-radius:999px;padding:2px 11px;
+  font-size:12.5px;font-weight:800;white-space:nowrap}
+.platIcons{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.platIcons .pi{background:var(--greybg);border-radius:999px;padding:3px 10px;
+  font-size:12.5px;font-weight:800;color:#3d4c66}
+.chev{width:32px;height:32px;border-radius:50%;background:var(--greybg);flex:0 0 32px;
+  font-size:15px;font-weight:800;color:var(--blue2);transition:transform .2s;
+  display:flex;align-items:center;justify-content:center}
+.userCard.expanded .chev{transform:rotate(180deg)}
+.userHint{color:var(--muted);font-size:12.5px;font-weight:600;margin-top:auto}
+.devGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;
+  border-top:1.5px dashed var(--line);padding-top:14px}
+.devCard{background:#f7faff;border:1.5px solid var(--line);border-radius:14px;padding:14px;
+  cursor:pointer;display:flex;flex-direction:column;gap:10px;min-width:0;
+  transition:border-color .15s,box-shadow .15s}
+.devCard:hover{border-color:#b9cdf5}
+.devCard:focus-visible{outline:2.5px solid var(--blue3);outline-offset:2px}
+.devCard.selected{border-color:var(--blue3);box-shadow:0 0 0 2px #c4d7ff}
+.devHead{display:flex;align-items:center;gap:9px;min-width:0}
+.devHead .plat{font-weight:800;font-size:15px;flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:560px){
   .recordsGrid{grid-template-columns:1fr}
 }
@@ -370,6 +395,7 @@ details.help li{margin-bottom:5px}
         <span id="selCount"></span>
         <button class="rowBtn" id="selClearBtn" type="button">إلغاء التحديد</button>
       </div>
+      <div class="resultsSummary" id="resultsSummary"></div>
       <div class="recordsGrid" id="recordsGrid"></div>
       <div class="empty recordsEmpty" id="recordsEmpty" hidden>مفيش سجلات مطابقة.</div>
     </section>
@@ -988,6 +1014,87 @@ function recentList(records, take) {
                      (a.d ? a.d.getTime() : -Infinity)) || (a.i - b.i))
     .slice(0, take || 5).map(x => x.e);
 }
+/* ---------- grouping: one user, many devices ----------
+   Same person = same normalized name AND a shared phone or email.
+   Same name with different contacts stays separate people; records with
+   no contact at all group together by name only (and never bridge two
+   different-contact people). Union-find so a record carrying both phone
+   and email links a phone-only record to an email-only one. */
+function normalizeIdentityName(v) {
+  return String(v || "")
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")   /* diacritics + tatweel */
+    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim().replace(/\s+/g, " ").toLowerCase();
+}
+function normalizeIdentityPhone(v) {
+  let d = String(v || "")
+    .replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c))
+    .replace(/\D/g, "");
+  if (d.startsWith("0020")) d = "0" + d.slice(4);       /* 00201x -> 01x */
+  else if (d.startsWith("20") && d.length === 12) d = "0" + d.slice(2);
+  return d.length >= 7 ? d : "";
+}
+function normalizeIdentityEmail(v) {
+  const e = String(v || "").trim().toLowerCase();
+  return /^[^@\s]+@[^@\s]+$/.test(e) ? e : "";
+}
+function groupRecords(records) {
+  const list = records || [];
+  const parent = list.map((_, i) => i);
+  const find = i => parent[i] === i ? i : (parent[i] = find(parent[i]));
+  const union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };
+  const seen = new Map(); /* identity bucket -> first index */
+  list.forEach((e, i) => {
+    const name = normalizeIdentityName(e.Customer);
+    const phone = normalizeIdentityPhone(e.Phone);
+    const email = normalizeIdentityEmail(e.Email);
+    const buckets = [];
+    if (name && phone) buckets.push("np:" + name + "|" + phone);
+    if (name && email) buckets.push("ne:" + name + "|" + email);
+    if (name && !phone && !email) buckets.push("n:" + name);
+    if (!name && phone) buckets.push("p:" + phone);
+    if (!name && email) buckets.push("e:" + email);
+    /* no name and no contact: unique bucket, never merges with anyone */
+    if (!buckets.length) buckets.push("solo:" + (e.Id || i));
+    for (const b of buckets) {
+      if (seen.has(b)) union(i, seen.get(b));
+      else seen.set(b, i);
+    }
+  });
+  const byRoot = new Map();
+  list.forEach((e, i) => {
+    const r = find(i);
+    if (!byRoot.has(r)) byRoot.set(r, []);
+    byRoot.get(r).push(e);
+  });
+  const platOrder = p => {
+    const k = ["الموقع", "exe", "APK"].indexOf(p);
+    return k < 0 ? 3 : k;
+  };
+  const groups = [];
+  for (const devices of byRoot.values()) {
+    devices.sort((a, b) => platOrder(a.Platform) - platOrder(b.Platform));
+    const name = devices.map(e => String(e.Customer || "").trim())
+      .find(Boolean) || "بدون اسم";
+    const phones = [...new Set(devices
+      .map(e => normalizeIdentityPhone(e.Phone)).filter(Boolean))].sort();
+    const emails = [...new Set(devices
+      .map(e => normalizeIdentityEmail(e.Email)).filter(Boolean))].sort();
+    const contact = devices.map(e => String(e.Phone || "").trim())
+      .find(Boolean) || devices.map(e => String(e.Email || "").trim())
+      .find(Boolean) || "";
+    groups.push({
+      /* stable across re-renders while the identity itself is unchanged */
+      key: normalizeIdentityName(name) + "|" + phones.join(",") +
+        "|" + emails.join(",") +
+        (name === "بدون اسم" && !phones.length && !emails.length
+          ? "|" + devices.map(e => e.Id || "").sort().join(",") : ""),
+      name, contact, devices
+    });
+  }
+  return groups;
+}
 function whatsAppMessage(e) {
   const expiryText = e.Expiry === "PERMANENT" ? "دائم" : "حتى " + e.Expiry;
   const name = String(e.Customer || "").trim() ? " " + e.Customer.trim() : "";
@@ -1037,6 +1144,8 @@ globalThis.EduneersCore = {
   mergeTombstones, deriveRevokedMachineIds, mergeInto,
   applyRevokedMachineIds, computeStatus, priceValue, computeStats,
   byPlatform, perMonth, expiringSoonList, recentList, whatsAppMessage,
+  normalizeIdentityName, normalizeIdentityPhone, normalizeIdentityEmail,
+  groupRecords,
   revocationHash, deriveRevocationHashes, buildRevocationsJson,
   parseRevocationHashes, PLATFORM_ICONS, ITERATIONS
 };
@@ -1059,7 +1168,7 @@ const S = {
   remoteSha: null, payloadUpdatedAt: "", payloadDevice: "",
   dirty: false, revDirty: false, unlocked: false,
   view: "dash", filter: "الكل", query: "", lastActivity: Date.now(),
-  selected: new Set()
+  selected: new Set(), expandedUsers: new Set(), collapsedUsers: new Set()
 };
 const newId = () => crypto.randomUUID().replace(/-/g, "");
 
@@ -1301,7 +1410,10 @@ function avatarFor(e) {
   const initials = words.length > 1
     ? words[0][0] + words[1][0] : (words[0] ? words[0][0] : "؟");
   let hash = 0;
-  const seed = name + "|" + e.MachineId;
+  /* seed by person, not device: all of a user's devices share one icon */
+  const seed = C.normalizeIdentityName(name) + "|" +
+    C.normalizeIdentityPhone(e.Phone) + "|" +
+    C.normalizeIdentityEmail(e.Email);
   for (const ch of seed) hash = hash * 31 + ch.codePointAt(0);
   const a = el("div", "avatar", initials);
   a.style.background = AVATAR_COLORS[Math.abs(hash % AVATAR_COLORS.length)];
@@ -1428,7 +1540,89 @@ function renderTabs() {
 function renderSelBar() {
   const n = S.selected.size;
   $("selBar").hidden = n === 0;
-  if (n) $("selCount").textContent = "محدد: " + fmtNum(n) + " سجل";
+  if (n) $("selCount").textContent = "محدد: " + deviceCountLabel(n);
+}
+/* Grouped records: one card per user; clicking it expands that user's
+   devices, and clicking a device opens the existing drawer. While a
+   search is active matching users auto-expand (a manual collapse is
+   remembered until the query changes). */
+function isUserExpanded(key) {
+  return S.query.trim() ? !S.collapsedUsers.has(key)
+                        : S.expandedUsers.has(key);
+}
+function toggleUser(key) {
+  if (isUserExpanded(key)) {
+    S.expandedUsers.delete(key); S.collapsedUsers.add(key);
+  } else {
+    S.collapsedUsers.delete(key); S.expandedUsers.add(key);
+  }
+  renderCards();
+}
+function deviceCountLabel(n) {
+  return n === 1 ? "جهاز واحد" : n === 2 ? "جهازين" : fmtNum(n) + " أجهزة";
+}
+function deviceSubCard(e, today, onSelChange) {
+  const card = el("div",
+    "devCard" + (S.selected.has(e.Id) ? " selected" : ""));
+  card.tabIndex = 0;
+  const head = el("div", "devHead");
+  head.append(el("span", "plat",
+    (C.PLATFORM_ICONS[e.Platform] || "⚡") + " " + (e.Platform || "—")));
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  check.className = "recCheck";
+  check.checked = S.selected.has(e.Id);
+  check.setAttribute("aria-label",
+    "تحديد جهاز " + (e.Platform || "") + " لـ" +
+    (String(e.Customer || "").trim() || "بدون اسم"));
+  check.onclick = ev => ev.stopPropagation();
+  check.onchange = () => {
+    if (check.checked) S.selected.add(e.Id);
+    else S.selected.delete(e.Id);
+    card.classList.toggle("selected", check.checked);
+    renderSelBar();
+    if (onSelChange) onSelChange();
+  };
+  head.append(check);
+  card.append(head);
+  const meta = el("div", "recMeta");
+  const metaRow = (k, vNode) => {
+    meta.append(el("span", "k", k));
+    const v = el("span", "v");
+    if (typeof vNode === "string") v.textContent = vNode;
+    else v.append(vNode);
+    meta.append(v);
+  };
+  metaRow("Machine ID", el("span", "mono", e.MachineId || "—"));
+  metaRow("الانتهاء",
+    e.Expiry === "PERMANENT" ? "دائم ♾️" : (e.Expiry || "—"));
+  metaRow("السعر",
+    String(e.Price || "").trim() ? fmtNum(C.priceValue(e)) + " ج.م" : "—");
+  card.append(meta);
+  const pills = el("div", "recPills");
+  pills.append(statusPill(C.computeStatus(e, today)),
+    paymentPill(e.PaymentStatus));
+  card.append(pills);
+  const act = el("div", "recActions");
+  const viewBtn = el("button", "rowBtn", "عرض");
+  viewBtn.type = "button";
+  viewBtn.onclick = ev => { ev.stopPropagation(); openDrawer(e.Id); };
+  const copyBtn = el("button", "rowBtn", "نسخ الكود");
+  copyBtn.type = "button";
+  copyBtn.onclick = ev => {
+    ev.stopPropagation();
+    if (e.Code) copyText(e.Code, "كود التفعيل اتنسخ ✓");
+    else toast("السجل ده مالوش كود محفوظ", 5000);
+  };
+  act.append(viewBtn, copyBtn);
+  card.append(act);
+  card.onclick = ev => { ev.stopPropagation(); openDrawer(e.Id); };
+  card.onkeydown = ev => {
+    if (ev.target === card && (ev.key === "Enter" || ev.key === " ")) {
+      ev.preventDefault(); ev.stopPropagation(); openDrawer(e.Id);
+    }
+  };
+  return card;
 }
 function renderCards() {
   const today = new Date();
@@ -1438,70 +1632,112 @@ function renderCards() {
   const alive = new Set(S.records.map(e => e.Id));
   for (const id of [...S.selected]) if (!alive.has(id)) S.selected.delete(id);
   renderSelBar();
+  const groups = C.groupRecords(rows);
+  const allGroups = C.groupRecords(S.records);
+  const totalById = new Map();
+  for (const g of allGroups)
+    for (const e of g.devices) totalById.set(e.Id, g.devices.length);
+  const summary = $("resultsSummary");
+  if (!rows.length) {
+    summary.textContent = "";
+  } else {
+    let text = "ظاهر " + fmtNum(groups.length) + " مستخدم • " +
+      deviceCountLabel(rows.length);
+    if (rows.length !== S.records.length)
+      text += " — من إجمالي " + fmtNum(allGroups.length) + " مستخدم • " +
+        deviceCountLabel(S.records.length);
+    summary.textContent = text;
+  }
   const grid = $("recordsGrid"); grid.textContent = "";
   $("recordsEmpty").hidden = rows.length > 0;
-  for (const e of rows) {
-    const name = String(e.Customer || "").trim() || "بدون اسم";
+  for (const g of groups) {
+    const expanded = isUserExpanded(g.key);
+    const total = totalById.get(g.devices[0].Id) || g.devices.length;
     const card = el("article",
-      "recCard" + (S.selected.has(e.Id) ? " selected" : ""));
+      "recCard userCard" + (expanded ? " expanded" : ""));
     card.tabIndex = 0;
+    card.setAttribute("aria-expanded", expanded ? "true" : "false");
+    card.setAttribute("aria-label",
+      g.name + " — " + deviceCountLabel(total));
     const head = el("div", "recHead");
-    head.append(avatarFor(e));
+    const rep = g.devices.find(e => C.normalizeIdentityPhone(e.Phone)) ||
+      g.devices.find(e => C.normalizeIdentityEmail(e.Email)) || g.devices[0];
+    head.append(avatarFor(rep));
     const who = el("div", "who");
-    who.append(el("b", null, name));
-    who.append(el("span", null, e.Phone || e.Email || "—"));
+    who.append(el("b", null, g.name));
+    who.append(el("span", null, g.contact || "من غير بيانات تواصل"));
     head.append(who);
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    check.className = "recCheck";
-    check.checked = S.selected.has(e.Id);
-    check.setAttribute("aria-label", "تحديد سجل " + name);
-    check.onclick = ev => ev.stopPropagation();
-    check.onchange = () => {
-      if (check.checked) S.selected.add(e.Id);
-      else S.selected.delete(e.Id);
-      card.classList.toggle("selected", check.checked);
-      renderSelBar();
+    const checkAll = document.createElement("input");
+    checkAll.type = "checkbox";
+    checkAll.className = "recCheck";
+    checkAll.setAttribute("aria-label",
+      "تحديد كل أجهزة " + g.name + " الظاهرة");
+    const syncCheckAll = () => {
+      const n = g.devices.filter(e => S.selected.has(e.Id)).length;
+      checkAll.checked = n === g.devices.length;
+      checkAll.indeterminate = n > 0 && n < g.devices.length;
+      card.classList.toggle("selected", n > 0);
     };
-    head.append(check);
+    syncCheckAll();
+    checkAll.onclick = ev => ev.stopPropagation();
+    checkAll.onchange = () => {
+      for (const e of g.devices) {
+        if (checkAll.checked) S.selected.add(e.Id);
+        else S.selected.delete(e.Id);
+      }
+      renderCards();
+    };
+    head.append(checkAll);
+    const chev = el("button", "chev", "⌄");
+    chev.type = "button";
+    chev.setAttribute("aria-label",
+      (expanded ? "إغلاق أجهزة " : "عرض أجهزة ") + g.name);
+    chev.onclick = ev => { ev.stopPropagation(); toggleUser(g.key); };
+    head.append(chev);
     card.append(head);
-    const meta = el("div", "recMeta");
-    const metaRow = (k, vNode) => {
-      meta.append(el("span", "k", k));
-      const v = el("span", "v");
-      if (typeof vNode === "string") v.textContent = vNode;
-      else v.append(vNode);
-      meta.append(v);
-    };
-    metaRow("المنصة",
-      (C.PLATFORM_ICONS[e.Platform] || "⚡") + " " + (e.Platform || "—"));
-    metaRow("Machine ID", el("span", "mono", e.MachineId || "—"));
-    metaRow("الانتهاء",
-      e.Expiry === "PERMANENT" ? "دائم ♾️" : (e.Expiry || "—"));
-    metaRow("السعر",
-      String(e.Price || "").trim() ? fmtNum(C.priceValue(e)) + " ج.م" : "—");
-    card.append(meta);
+    const plats = el("div", "platIcons");
+    plats.append(el("span", "countBadge", deviceCountLabel(total)));
+    const platCounts = new Map();
+    for (const e of g.devices) {
+      const p = String(e.Platform || "").trim() || "غير محددة";
+      platCounts.set(p, (platCounts.get(p) || 0) + 1);
+    }
+    for (const [p, n] of platCounts)
+      plats.append(el("span", "pi",
+        (C.PLATFORM_ICONS[p] || "⚡") + " " + p +
+        (n > 1 ? " ×" + fmtNum(n) : "")));
+    card.append(plats);
+    const statusCounts = new Map();
+    for (const e of g.devices) {
+      const st = C.computeStatus(e, today);
+      statusCounts.set(st, (statusCounts.get(st) || 0) + 1);
+    }
     const pills = el("div", "recPills");
-    pills.append(statusPill(C.computeStatus(e, today)),
-      paymentPill(e.PaymentStatus));
+    for (const st of ["مفعّل", "ينتهي قريباً", "منتهي", "ملغي"]) {
+      const n = statusCounts.get(st);
+      if (!n) continue;
+      const pill = statusPill(st);
+      if (n > 1) pill.textContent = st + " ×" + fmtNum(n);
+      pills.append(pill);
+    }
     card.append(pills);
-    const act = el("div", "recActions");
-    const viewBtn = el("button", "rowBtn", "عرض");
-    viewBtn.type = "button";
-    viewBtn.onclick = ev => { ev.stopPropagation(); openDrawer(e.Id); };
-    const copyBtn = el("button", "rowBtn", "نسخ الكود");
-    copyBtn.type = "button";
-    copyBtn.onclick = ev => {
-      ev.stopPropagation();
-      if (e.Code) copyText(e.Code, "كود التفعيل اتنسخ ✓");
-      else toast("السجل ده مالوش كود محفوظ", 5000);
-    };
-    act.append(viewBtn, copyBtn);
-    card.append(act);
-    card.onclick = () => openDrawer(e.Id);
+    if (!expanded) {
+      card.append(el("div", "userHint",
+        "اضغط لعرض " + (total === 1 ? "الجهاز" : "الأجهزة") + " ⌄"));
+    } else {
+      if (g.devices.length !== total)
+        card.append(el("div", "userHint",
+          "ظاهر " + fmtNum(g.devices.length) + " من " +
+          deviceCountLabel(total) + " حسب البحث/الفلتر"));
+      const devGrid = el("div", "devGrid");
+      for (const e of g.devices)
+        devGrid.append(deviceSubCard(e, today, syncCheckAll));
+      card.append(devGrid);
+    }
+    card.onclick = () => toggleUser(g.key);
     card.onkeydown = ev => {
       if (ev.target === card && (ev.key === "Enter" || ev.key === " ")) {
-        ev.preventDefault(); openDrawer(e.Id);
+        ev.preventDefault(); toggleUser(g.key);
       }
     };
     grid.append(card);
@@ -1794,6 +2030,7 @@ document.querySelectorAll(".sideNav button").forEach(b =>
   b.onclick = () => showView(b.dataset.view));
 $("searchIn").addEventListener("input", e => {
   S.query = e.target.value;
+  S.collapsedUsers.clear();
   if (S.query && S.view !== "records") showView("records");
   renderCards();
 });
@@ -1827,11 +2064,13 @@ function wipeSession() {
   S.remoteSha = null; S.payloadUpdatedAt = ""; S.payloadDevice = "";
   S.dirty = false; S.revDirty = false; S.unlocked = false;
   S.query = ""; S.filter = "الكل"; S.selected.clear();
+  S.expandedUsers.clear(); S.collapsedUsers.clear();
   for (const id of ["tokenIn", "passIn", "searchIn", "gCustomer", "gPhone",
       "gEmail", "gMachineId", "gPrice", "gNotes"])
     $(id).value = "";
   $("genResult").textContent = "";
   $("recordsGrid").textContent = "";
+  $("resultsSummary").textContent = "";
   $("selBar").hidden = true;
   $("kpis").textContent = "";
   closeDrawer();
