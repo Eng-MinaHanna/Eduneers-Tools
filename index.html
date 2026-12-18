@@ -637,7 +637,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-18.1";
+window.__EDUNEERS_BUILD__ = "2026-12-18.2";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -4763,7 +4763,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-18.1"></script>
+<script src="config.js?v=2026-12-18.2"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -8565,6 +8565,596 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else build();
 })();
 </script>
+<!-- eduneers-diagrams-layer v1 (1.8.0): live illustrative SVG drawing in
+     every calculator — "العين بتفهم كده". Read-only layer: it reads the
+     existing inputs/results from the DOM and redraws on any change; it
+     never alters a calculation. Lighting plan is to scale with beam
+     circles (diameter = 2*h*tan(angle/2)) and an approximate lux
+     heatmap (inverse-square/cosine, normalised to the lumen result,
+     labelled تقريبي). Shared web + APK (make_assets keeps it). -->
+<style id="eduneers-diagrams-css">
+  .dg-body{padding:14px 16px}
+  .dg-svg{width:100%;height:auto;display:block;background:rgba(12,18,25,.55);
+    border:1px solid var(--line);border-radius:12px}
+  .dg-note{color:var(--muted);font-size:.86rem;margin:8px 2px 0;line-height:1.7}
+  .dg-badge{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:800;
+    font-size:.88rem;margin:0 0 10px}
+  .dg-ok{background:var(--green-soft);color:var(--green);border:1px solid var(--green)}
+  .dg-warn{background:var(--red-soft);color:var(--red);border:1px solid var(--red)}
+  .dg-h{font-weight:800;color:var(--amber2);margin:14px 2px 6px;font-size:.95rem}
+  .dg-h:first-child{margin-top:0}
+  .dg-legend{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+  .dg-chip{border:1px solid var(--line2);border-radius:999px;padding:3px 11px;
+    font-size:.82rem;color:var(--muted);background:var(--panel2)}
+</style>
+<script id="eduneers-diagrams-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function num(v){var n=parseFloat(String(v==null?"":v)
+  .replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c);})
+  .replace(/,/g,""));return isFinite(n)?n:0;}
+function val(id){var e=$(id);return e?num(e.value):0;}
+function txt(id){var e=$(id);return e?e.textContent.replace(/\s+/g," ").trim():"";}
+function pick(s,re,d){var m=String(s).match(re);return m?num(m[1]):(d||0);}
+function fmt(n,d){return (+n).toLocaleString("en-US",
+  {maximumFractionDigits:d==null?1:d,minimumFractionDigits:0});}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;")
+  .replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function T(x,y,s,fill,size,anchor,weight){
+  return '<text x="'+x+'" y="'+y+'" fill="'+(fill||"#e9eff5")+'" font-size="'+
+    (size||13)+'" text-anchor="'+(anchor||"middle")+'" font-weight="'+
+    (weight||700)+'" font-family="inherit">'+esc(s)+'</text>';}
+function svg(w,h,inner,label){
+  return '<svg class="dg-svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+
+    esc(label||"رسمة توضيحية")+'" direction="ltr">'+inner+'</svg>';}
+var AM="#ffb020",AM2="#ffcf5c",GR="#2fd08c",RD="#ff6b6b",BL="#4cc3ff",
+    TX="#e9eff5",MU="#a9bccf",LN="#33465f",PN="#182230";
+
+/* ---- pure helpers (also exposed for tests) ---- */
+function beamDiameter(h,angleDeg){return 2*h*Math.tan(angleDeg*Math.PI/360);}
+/* approximate lux at a point: Lambertian fixture I0=Phi/pi, E=I0*cos^2/r^2
+   (cos for intensity fall-off x cos for incidence), summed over fixtures */
+function luxApprox(px,py,fixtures,h,phi){
+  var I0=phi/Math.PI,E=0;
+  for(var i=0;i<fixtures.length;i++){
+    var dx=px-fixtures[i][0],dy=py-fixtures[i][1];
+    var r2=dx*dx+dy*dy+h*h,cos=h/Math.sqrt(r2);
+    E+=I0*cos*cos/r2;
+  }
+  return E;
+}
+window.__diagramsCalc={beamDiameter:beamDiameter,luxApprox:luxApprox};
+
+/* shelf-pack circles (desc) into a W x D box, bottom-up; returns centres */
+function packCircles(dias,W,D){
+  var items=dias.slice().sort(function(a,b){return b-a;}),out=[];
+  var x=0,yBase=D,rowH=0;
+  for(var i=0;i<items.length;i++){
+    var d=items[i];
+    if(x+d>W&&x>0){yBase-=rowH;x=0;rowH=0;}
+    if(d>W||yBase-d<0){out.push(null);continue;}
+    out.push([x+d/2,yBase-d/2,d]);x+=d;rowH=Math.max(rowH,d);
+  }
+  return out;
+}
+function rowDias(rowsSel,diaSel,qtySel,cap){
+  var dias=[];
+  document.querySelectorAll(rowsSel).forEach(function(r){
+    var d=num((r.querySelector(diaSel)||{}).value),
+        q=Math.round(num((r.querySelector(qtySel)||{}).value));
+    for(var i=0;i<q&&dias.length<(cap||80);i++)if(d>0)dias.push(d);
+  });
+  return dias;
+}
+function fillBadge(pct,limit){
+  var ok=pct<=limit;
+  return '<span class="dg-badge '+(ok?"dg-ok":"dg-warn")+'">'+(ok?"✓":"⚠")+
+    " نسبة الملء "+fmt(pct,1)+"% — الحد "+fmt(limit,0)+"%</span>";
+}
+function chain(boxes,label){
+  var w=660,h=150,bw=132,gap=(w-40-boxes.length*bw)/(boxes.length-1),s="";
+  boxes.forEach(function(b,i){
+    var x=20+i*(bw+gap);
+    s+='<rect x="'+x+'" y="38" width="'+bw+'" height="64" rx="12" fill="'+PN+
+      '" stroke="'+(b[2]||LN)+'" stroke-width="2"/>';
+    s+=T(x+bw/2,66,b[0],TX,14);
+    s+=T(x+bw/2,90,b[1],b[2]||AM2,13);
+    if(i<boxes.length-1)
+      s+='<path d="M'+(x+bw+3)+' 70 L'+(x+bw+gap-3)+' 70" stroke="'+AM+
+        '" stroke-width="3"/><path d="M'+(x+bw+gap-12)+' 63 L'+(x+bw+gap-3)+
+        ' 70 L'+(x+bw+gap-12)+' 77" fill="none" stroke="'+AM+'" stroke-width="3"/>';
+  });
+  return svg(w,h,s,label);
+}
+function bars(rows,unit,label){
+  /* rows: [name, value, sub, color] — name line, bar under it, value left */
+  var max=0;rows.forEach(function(r){max=Math.max(max,r[1]);});
+  if(!rows.length||max<=0)return '<p class="dg-note">لا توجد بيانات للرسم بعد.</p>';
+  var rh=48,h=rows.length*rh+14,s="";
+  rows.forEach(function(r,i){
+    var y=8+i*rh,bw=Math.max(4,350*r[1]/max);
+    var name=r[0].length>30?r[0].slice(0,30)+"…":r[0];
+    s+=T(646,y+14,name,TX,13,"end");
+    s+='<rect x="185" y="'+(y+20)+'" width="'+bw+'" height="18" rx="6" fill="'+
+      (r[3]||AM)+'" opacity=".85"/>';
+    s+=T(176,y+34,fmt(r[1],r[1]<10?2:0)+" "+unit,MU,12.5,"end");
+    if(r[2])s+=T(14,y+14,r[2].length>36?r[2].slice(0,36)+"…":r[2],MU,11.5,"start");
+  });
+  return svg(660,h,s,label);
+}
+
+/* ================= per-tool drawings ================= */
+var DRAW={};
+
+/* t1 sizing: source -> breaker -> cable -> load */
+DRAW.t1=function(){
+  var r=txt("t1result");
+  var ib=pick(r,/تيار التصميم Ib\s*([\d.]+)/),inA=pick(r,/القاطع In\D*?([\d.]+)\s*A/),
+      iz=pick(r,/Iz\s*([\d.]+)\s*A/),cable=(r.match(/الكابل المقترح\s*([^\s]+(?:\s*mm²)?)/)||[])[1]||"";
+  var ok=ib<=inA&&inA<=iz;
+  return '<span class="dg-badge '+(ok?"dg-ok":"dg-warn")+'">'+(ok?"✓":"⚠")+
+    " Ib ≤ In ≤ Iz : "+fmt(ib,1)+" ≤ "+fmt(inA,0)+" ≤ "+fmt(iz,1)+" A</span>"+
+    chain([["المصدر","تغذية",BL],["القاطع","In = "+fmt(inA,0)+" A",AM],
+      ["الكابل Iz "+fmt(iz,1)+" A",cable,GR],["الحمل","Ib = "+fmt(ib,1)+" A",TX]],
+      "سلسلة المصدر والقاطع والكابل والحمل")+
+    '<p class="dg-note">القاطع يحمي الكابل: تيار الحمل Ib أصغر من القاطع In، والقاطع أصغر من سعة الكابل Iz بعد التخفيض.</p>';
+};
+
+/* t2 voltage drop: voltage profile along the cable */
+DRAW.t2=function(){
+  var r=txt("t2result"),len=val("t2len"),limit=val("t2limit")||5;
+  var dropV=pick(r,/هبوط الجهد بالفولت\s*([\d.]+)/),
+      vEnd=pick(r,/الجهد عند الحمل\s*([\d.]+)/),pct=pick(r,/هبوط الجهد\s*([\d.]+)\s*%/);
+  var v0=vEnd+dropV,vLim=v0*(1-limit/100);
+  var w=660,h=240,x0=70,x1=610,yT=36,yB=190;
+  var vMin=Math.min(vLim,vEnd)*0.985,vMax=v0*1.008;
+  function Y(v){return yB-(v-vMin)/(vMax-vMin)*(yB-yT);}
+  var s='<line x1="'+x0+'" y1="'+yB+'" x2="'+x1+'" y2="'+yB+'" stroke="'+LN+'"/>'+
+    '<line x1="'+x0+'" y1="'+Y(vLim)+'" x2="'+x1+'" y2="'+Y(vLim)+
+      '" stroke="'+RD+'" stroke-dasharray="7 5" stroke-width="2"/>'+
+    T(x1,Y(vLim)-8,"حد الهبوط "+fmt(limit,1)+"% = "+fmt(vLim,0)+" V",RD,12,"end")+
+    '<path d="M'+x0+' '+Y(v0)+' L'+x1+' '+Y(vEnd)+'" stroke="'+AM+'" stroke-width="3.5"/>'+
+    '<circle cx="'+x0+'" cy="'+Y(v0)+'" r="6" fill="'+BL+'"/>'+
+    '<circle cx="'+x1+'" cy="'+Y(vEnd)+'" r="6" fill="'+(pct<=limit?GR:RD)+'"/>'+
+    T(x0,Y(v0)-14,"المصدر "+fmt(v0,0)+" V",BL,13)+
+    T(x1,Y(vEnd)-14,"الحمل "+fmt(vEnd,1)+" V",pct<=limit?GR:RD,13,"end")+
+    T(x0,yB+24,"0 m",MU,12)+T(x1,yB+24,fmt(len,0)+" m",MU,12,"end")+
+    T((x0+x1)/2,yB+24,"طول الكابل — الهبوط "+fmt(pct,2)+"% ("+fmt(dropV,1)+" V)",AM2,13);
+  return '<span class="dg-badge '+(pct<=limit?"dg-ok":"dg-warn")+'">'+
+    (pct<=limit?"✓ ضمن الحد":"⚠ فوق الحد")+" — هبوط "+fmt(pct,2)+"% / حد "+
+    fmt(limit,1)+"%</span>"+svg(w,h,s,"منحنى الجهد على طول الكابل");
+};
+
+/* t3 short circuit: source -> transformer -> cable -> fault */
+DRAW.t3=function(){
+  var r=txt("t3result");
+  var ikT=pick(r,/Ik3\s*([\d.]+)\s*kA/),ikE=pick(r,/عند نهاية الكابل\s*([\d.]+)\s*kA/);
+  return chain([["الشبكة","مصدر",BL],
+      ["المحول",fmt(val("t3kva"),0)+" kVA · Z "+fmt(val("t3z"),1)+"%",AM],
+      ["الكابل",fmt(val("t3len"),0)+" m · "+fmt(val("t3size"),0)+" mm²",GR],
+      ["نقطة القصر","✦ عطل",RD]],"مسار تيار القصر")+
+    '<p class="dg-note">Ik عند أطراف المحول = <b>'+fmt(ikT,2)+' kA</b>'+
+    (ikE?' ← عند نهاية الكابل = <b>'+fmt(ikE,2)+' kA</b> (الكابل بيقلل تيار القصر)':"")+
+    ". قدرة قطع القاطع Icu لازم تغطي القيمة عند مكانه.</p>";
+};
+
+/* t4 tray cross-section to scale */
+DRAW.t4=function(){
+  var W=val("t4width")||200,D=num(($("t4depth")||{}).value)||50;
+  var dias=rowDias("#t4rows .cable-row",".row-dia",".row-qty",60);
+  var area=dias.reduce(function(a,d){return a+Math.PI*d*d/4;},0);
+  var pct=W*D>0?100*area/(W*D):0;
+  var limit=pick(txt("t4result"),/الحد\s*([\d.]+)%/,40);
+  var sc=Math.min(560/W,190/D),bw=W*sc,bh=D*sc,x0=(660-bw)/2,y0=56;
+  var s='<path d="M'+x0+' '+y0+' L'+x0+' '+(y0+bh)+' L'+(x0+bw)+' '+(y0+bh)+
+    ' L'+(x0+bw)+' '+y0+'" fill="none" stroke="'+AM+'" stroke-width="4"/>';
+  packCircles(dias,W,D).forEach(function(c){
+    if(!c)return;
+    s+='<circle cx="'+(x0+c[0]*sc)+'" cy="'+(y0+c[1]*sc)+'" r="'+(c[2]/2*sc)+
+      '" fill="rgba(76,195,255,.25)" stroke="'+BL+'" stroke-width="1.6"/>'+
+      '<circle cx="'+(x0+c[0]*sc)+'" cy="'+(y0+c[1]*sc)+'" r="'+
+      Math.max(1.5,c[2]/5*sc)+'" fill="'+BL+'"/>';
+  });
+  s+=T(330,34,"تراي "+fmt(W,0)+" × "+fmt(D,0)+" mm — "+dias.length+" كابل",TX,14)+
+     T(330,y0+bh+30,"العرض "+fmt(W,0)+" mm · العمق "+fmt(D,0)+" mm (بالمقياس)",MU,12);
+  return fillBadge(pct,limit)+svg(660,y0+bh+52,s,"قطاع التراي والكابلات");
+};
+
+/* t5 conduit cross-section */
+DRAW.t5=function(){
+  var r=txt("t5result"),sel=$("t5conduit");
+  var dOut=sel&&sel.value?num(sel.value):pick(r,/⌀\s*([\d.]+)\s*mm/);
+  var dIn=pick(r,/قطر داخلي تقريبي\s*([\d.]+)/)||Math.round(dOut*0.85);
+  var dias=rowDias("#t5rows .cable-row",".row-dia",".row-qty",40);
+  var area=dias.reduce(function(a,d){return a+Math.PI*d*d/4;},0);
+  var pct=dIn>0?100*area/(Math.PI*dIn*dIn/4):0;
+  var limit=pick(r,/الحد\s*([\d.]+)%/,40);
+  var R=92,sc=dIn>0?2*R/dIn:1,cx=330,cy=128;
+  var s='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R+9)+'" fill="none" stroke="'+MU+'" stroke-width="7"/>'+
+        '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="rgba(76,195,255,.06)" stroke="'+LN+'"/>';
+  /* place wires: centre + rings */
+  var sorted=dias.slice().sort(function(a,b){return b-a;}),placed=[];
+  sorted.forEach(function(d){
+    var rr=d/2*sc,best=null;
+    for(var rad=0;rad<=R-rr;rad+=3){
+      var steps=rad===0?1:Math.max(6,Math.round(2*Math.PI*rad/Math.max(rr,4)));
+      for(var k=0;k<steps&&!best;k++){
+        var a=2*Math.PI*k/steps,x=cx+rad*Math.cos(a),y=cy+rad*Math.sin(a),ok=true;
+        for(var j=0;j<placed.length;j++){
+          var dx=x-placed[j][0],dy=y-placed[j][1];
+          if(Math.sqrt(dx*dx+dy*dy)<rr+placed[j][2]-0.5){ok=false;break;}
+        }
+        if(ok)best=[x,y,rr];
+      }
+      if(best)break;
+    }
+    if(best){placed.push(best);
+      s+='<circle cx="'+best[0]+'" cy="'+best[1]+'" r="'+rr+
+        '" fill="rgba(255,176,32,.30)" stroke="'+AM+'" stroke-width="1.6"/>'+
+        '<circle cx="'+best[0]+'" cy="'+best[1]+'" r="'+Math.max(1.5,rr/2.6)+
+        '" fill="'+AM2+'"/>';}
+  });
+  s+=T(cx,30,"ماسورة ⌀"+fmt(dOut,0)+" mm — داخلي ≈ "+fmt(dIn,0)+" mm · "+
+       dias.length+" سلك",TX,14)+
+     T(cx,cy+R+34,"الأسلاك بالمقياس داخل القطر الداخلي",MU,12);
+  return fillBadge(pct,limit)+svg(660,cy+R+56,s,"قطاع الماسورة والأسلاك");
+};
+
+/* t6 load schedule bars + main chain */
+DRAW.t6=function(){
+  var rows=[];
+  document.querySelectorAll("#t6rows tr").forEach(function(tr){
+    var n=(tr.querySelector(".ls-name")||{}).value||"حمل",
+        kw=num((tr.querySelector(".ls-kw")||{}).value),
+        br=(tr.querySelector(".ls-r-breaker")||{}).textContent||"",
+        cb=(tr.querySelector(".ls-r-cable")||{}).textContent||"";
+    if(kw>0)rows.push([n,kw,(br+" · "+cb).replace(/\s+/g," ").trim(),AM]);
+  });
+  return bars(rows.slice(0,14),"kW","أحمال اللوحة")+
+    '<p class="dg-note">إجمالي '+esc(txt("t6totKw"))+" · طلب بعد التباين "+
+    esc(txt("t6totDemand"))+" · القاطع الرئيسي "+esc(txt("t6totMain"))+
+    " — كل شريط حمل وجنبه قاطعه وكابله.</p>";
+};
+
+/* t7 dynamic: duty vs stand-by bars (SLD itself stays, legend added) */
+DRAW.t7=function(){
+  var rows=[];
+  document.querySelectorAll("#t7rows tr").forEach(function(tr){
+    function g(c){var e=tr.querySelector("."+c);return e?e.value:"";}
+    var total=num(g("dyn-total")),duty=num(g("dyn-duty")),kw=num(g("dyn-kw"));
+    if(kw>0)rows.push([g("dyn-name")||"موتور",duty*kw,
+      duty+" Duty"+(total>duty?" + "+(total-duty)+" Stand-by (مش في الطلب)":""),
+      g("dyn-type")==="fire"?RD:GR]);
+  });
+  return bars(rows.slice(0,12),"kW","أحمال ديناميكية Duty")+
+    '<p class="dg-note">الأشرطة = قدرة الـ Duty بس (اللي بتدخل الطلب الأقصى MD = '+
+    esc(txt("t7totMD"))+"). الـ Stand-by بره الحساب، والحرج (طلمبة حريق) أحمر. "+
+    "المخطط الأحادي الكامل SLD في «إظهار مخطط SLD» فوق.</p>";
+};
+
+/* t8 data trunking cross-section */
+DRAW.t8=function(){
+  var r=txt("t8result");
+  var m=r.match(/(\d+)\s*×\s*(\d+)\s*mm/),W=m?num(m[1]):100,H=m?num(m[2]):100;
+  var pct=pick(r,/الامتلاء الحالي\s*([\d.]+)%/);
+  var dias=rowDias("#t8rows .data-row",".data-dia",".data-qty",120);
+  var sc=Math.min(420/W,200/H),bw=W*sc,bh=H*sc,x0=(660-bw)/2,y0=52;
+  var s='<rect x="'+x0+'" y="'+y0+'" width="'+bw+'" height="'+bh+
+    '" fill="rgba(76,195,255,.05)" stroke="'+AM+'" stroke-width="3.5"/>';
+  packCircles(dias,W,H).forEach(function(c){
+    if(!c)return;
+    s+='<circle cx="'+(x0+c[0]*sc)+'" cy="'+(y0+c[1]*sc)+'" r="'+(c[2]/2*sc)+
+      '" fill="rgba(47,208,140,.28)" stroke="'+GR+'" stroke-width="1.2"/>';
+  });
+  s+=T(330,32,"ترانك "+fmt(W,0)+" × "+fmt(H,0)+" mm — "+dias.length+" كابل داتا",TX,14)+
+     T(330,y0+bh+28,"بالمقياس — سيب احتياطي نمو وما تملاش فوق الحد",MU,12);
+  return fillBadge(pct,40)+svg(660,y0+bh+50,s,"قطاع ترانك الداتا");
+};
+
+/* t9 load estimation: building floors stack */
+DRAW.t9=function(){
+  var floors=[];
+  document.querySelectorAll("#ovRows .est-row").forEach(function(r){
+    var n=(r.querySelector(".ov-name")||{}).value||"دور",
+        a=num((r.querySelector(".ov-area")||{}).value),
+        dn=num((r.querySelector(".ov-den")||{}).value),
+        ty=r.querySelector(".ov-type");
+    if(a>0)floors.push({n:n,a:a,kva:a*dn/1000,
+      ty:ty?ty.options[ty.selectedIndex].text:""});
+  });
+  if(!floors.length)return '<p class="dg-note">أدخل أدوار في Overall عشان تترسم.</p>';
+  var maxA=Math.max.apply(null,floors.map(function(f){return f.a;}));
+  var fh=44,h=floors.length*fh+58,s="";
+  floors.slice().reverse().forEach(function(f,i){
+    var bw=180+320*f.a/maxA,x=(660-bw)/2,y=18+i*fh;
+    s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+(fh-7)+
+      '" rx="8" fill="'+PN+'" stroke="'+BL+'" stroke-width="2"/>'+
+      T(330,y+16,f.n+" — "+f.ty,TX,13)+
+      T(330,y+33,fmt(f.a,0)+" m² · "+fmt(f.kva,1)+" kVA",AM2,12);
+  });
+  s+=T(330,h-16,"الطلب الأقصى "+txt("ovRKva")+" kVA · محول "+txt("ovRTrafo")+
+       " kVA (تحميل "+txt("ovRLoad")+")",GR,13);
+  return svg(660,h,s,"مبنى الأدوار")+
+    '<p class="dg-note">كل دور عرضه على قد مساحته، والرقم جواه حمله بالكثافة المختارة (Overall).</p>';
+};
+
+/* t10 cost: horizontal bar per system */
+DRAW.t10=function(){
+  var rows=[],area=val("coArea"),fl=val("coFloors");
+  document.querySelectorAll("#coRows .est-row").forEach(function(r){
+    var on=r.querySelector(".co-on"),rate=num((r.querySelector(".co-rate")||{}).value);
+    if(on&&on.checked&&rate>0)
+      rows.push([on.getAttribute("data-name")||"نظام",rate,
+        "≈ "+fmt(rate*area*fl/1e6,2)+" مليون",BL]);
+  });
+  return bars(rows,"/m²","تكلفة الأنظمة")+
+    '<p class="dg-note">الإجمالي '+esc(txt("coTotal"))+" · تكلفة المتر "+
+    esc(txt("coPer"))+" — الشريط بسعر المتر لكل نظام.</p>";
+};
+
+/* t11 rooms: plan with clearance dimensions */
+DRAW.t11=function(){
+  var RL=val("rmRL")||pick(txt("rmRL"),/([\d.]+)/),RW=val("rmRW")||pick(txt("rmRW"),/([\d.]+)/);
+  RL=pick(txt("rmRL"),/([\d.]+)/)||RL;RW=pick(txt("rmRW"),/([\d.]+)/)||RW;
+  var eL=val("rmL"),eW=val("rmW"),qty=Math.max(1,Math.round(val("rmQty")||1));
+  var front=val("rmFront"),back=val("rmBack"),side=val("rmSide");
+  if(RL<=0||RW<=0)return '<p class="dg-note">لا توجد أبعاد بعد.</p>';
+  var sc=Math.min(500/RL,300/RW),bw=RL*sc,bh=RW*sc,x0=(660-bw)/2,y0=54;
+  var s='<rect x="'+x0+'" y="'+y0+'" width="'+bw+'" height="'+bh+
+    '" fill="rgba(76,195,255,.05)" stroke="'+AM+'" stroke-width="3"/>';
+  var ew=eL*sc,eh=eW*sc,gap=qty>1?val("rmBetween")*sc:0;
+  var totalW=qty*ew+(qty-1)*gap,ex=x0+(bw-totalW)/2,ey=y0+back*sc;
+  for(var i=0;i<qty;i++){
+    s+='<rect x="'+(ex+i*(ew+gap))+'" y="'+ey+'" width="'+ew+'" height="'+eh+
+      '" rx="6" fill="'+PN+'" stroke="'+BL+'" stroke-width="2"/>'+
+      T(ex+i*(ew+gap)+ew/2,ey+eh/2+5,"معدة "+(i+1),TX,13);
+  }
+  function dimV(x,y1,y2,label){
+    return '<line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'" stroke="'+GR+
+      '" stroke-width="2"/><line x1="'+(x-6)+'" y1="'+y1+'" x2="'+(x+6)+'" y2="'+y1+
+      '" stroke="'+GR+'"/><line x1="'+(x-6)+'" y1="'+y2+'" x2="'+(x+6)+'" y2="'+y2+
+      '" stroke="'+GR+'"/>'+T(x-10,(y1+y2)/2+4,label,GR,12,"end");
+  }
+  s+=dimV(x0-16,y0,ey,"خلفي "+fmt(back,1)+" م");
+  s+=dimV(x0-16,ey+eh,y0+bh,"أمامي "+fmt(front,1)+" م");
+  s+='<line x1="'+x0+'" y1="'+(y0+bh+22)+'" x2="'+(x0+bw)+'" y2="'+(y0+bh+22)+
+    '" stroke="'+MU+'"/>'+T(330,y0+bh+42,"طول الغرفة "+fmt(RL,1)+" م · العرض "+
+    fmt(RW,1)+" م · خلوص جانبي "+fmt(side,1)+" م لكل جهة",TX,13);
+  s+=T(330,32,"مسقط الغرفة بالمقياس — المعدة والخلوصات حواليها",TX,14);
+  return svg(660,y0+bh+58,s,"مسقط غرفة المعدات والخلوصات")+
+    '<p class="dg-note">الخلوص الأمامي للتشغيل والصيانة، والخلفي والجانبي للتهوية والوصول — القيم استرشادية وتعتمد من الجهة المختصة والمصنع.</p>';
+};
+
+/* t12 rack: camera FOV plan + fire detector coverage + rack fill */
+DRAW.t12=function(){
+  var cams=Math.round(val("rkCam")),angle=val("dgCamAngle")||90,
+      range=val("dgCamRange")||15,roomL=val("dgRoomL")||12,roomW=val("dgRoomW")||8,
+      spacing=val("dgDetSpacing")||7.5;
+  var shown=Math.min(cams,10);
+  var sc=Math.min(540/roomL,240/roomW),bw=roomL*sc,bh=roomW*sc,
+      x0=(660-bw)/2,y0=46;
+  var s='<defs><clipPath id="dgCamClip"><rect x="'+x0+'" y="'+y0+'" width="'+bw+
+    '" height="'+bh+'"/></clipPath></defs>'+
+    '<rect x="'+x0+'" y="'+y0+'" width="'+bw+'" height="'+bh+
+    '" fill="rgba(76,195,255,.05)" stroke="'+LN+'" stroke-width="2.5"/>';
+  var half=angle*Math.PI/360,R=range*sc;
+  for(var i=0;i<shown;i++){
+    var cx=x0+bw*(i+0.5)/Math.max(shown,1),cy=y0+4;
+    var a1=Math.PI/2-half,a2=Math.PI/2+half;
+    s+='<g clip-path="url(#dgCamClip)"><path d="M'+cx+' '+cy+' L'+
+      (cx+R*Math.cos(a1))+' '+(cy+R*Math.sin(a1))+' A'+R+' '+R+' 0 0 1 '+
+      (cx+R*Math.cos(a2))+' '+(cy+R*Math.sin(a2))+' Z" fill="rgba(255,176,32,.16)" '+
+      'stroke="'+AM+'" stroke-width="1.4"/></g>'+
+      '<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="'+AM+'"/>'+
+      T(cx,cy+4,"◉","#241a02",10);
+  }
+  s+=T(330,28,"كاميرات: "+cams+" · زاوية "+fmt(angle,0)+"° · مدى "+fmt(range,0)+
+       " م — مسقط "+fmt(roomL,0)+"×"+fmt(roomW,0)+" م",TX,14);
+  var camSvg=svg(660,y0+bh+22,s,"مجال رؤية الكاميرات");
+  /* detectors */
+  var cols=Math.max(1,Math.ceil(roomL/spacing)),rowsN=Math.max(1,Math.ceil(roomW/spacing));
+  var covR=spacing/Math.SQRT2;
+  var s2='<defs><clipPath id="dgDetClip"><rect x="'+x0+'" y="'+y0+'" width="'+bw+
+    '" height="'+bh+'"/></clipPath></defs>'+
+    '<rect x="'+x0+'" y="'+y0+'" width="'+bw+'" height="'+bh+
+    '" fill="rgba(255,107,107,.04)" stroke="'+LN+'" stroke-width="2.5"/>';
+  for(var rI=0;rI<rowsN;rI++)for(var cI=0;cI<cols;cI++){
+    var dx=x0+bw*(cI+0.5)/cols,dy=y0+bh*(rI+0.5)/rowsN;
+    s2+='<g clip-path="url(#dgDetClip)"><circle cx="'+dx+'" cy="'+dy+'" r="'+
+      (covR*sc)+'" fill="rgba(255,107,107,.13)" stroke="'+RD+
+      '" stroke-dasharray="5 4"/></g><circle cx="'+dx+'" cy="'+dy+
+      '" r="5" fill="'+RD+'"/>';
+  }
+  s2+=T(330,28,"كاشفات حريق: "+(cols*rowsN)+" ("+cols+"×"+rowsN+") · تباعد "+
+        fmt(spacing,1)+" م · نصف قطر تغطية ≈ "+fmt(covR,1)+" م",TX,14);
+  var detSvg=svg(660,y0+bh+22,s2,"تغطية كاشفات الحريق");
+  var used=pick(txt("rkRUsed"),/([\d.]+)/),rack=pick(txt("rkRRack"),/([\d.]+)/);
+  var fillPct=rack>0?100*used/rack:0;
+  return '<div class="dg-h">مجال رؤية الكاميرات CCTV (مسقط تقريبي)</div>'+camSvg+
+    (cams>shown?'<p class="dg-note">مرسوم '+shown+" من "+cams+" كاميرا للتوضيح.</p>":"")+
+    '<div class="dg-h">تغطية كاشفات الحريق (مسقط تقريبي)</div>'+detSvg+
+    '<p class="dg-note">الراك: مستخدم '+fmt(used,0)+"U من "+fmt(rack,0)+"U ("+
+    fmt(fillPct,0)+"%) · احتياطي "+esc(txt("rkRSpare"))+"U — واجهة الراك بالتفصيل "+
+    "في الرسمة اللي فوق، وكل مكون مكتوب جنبه ارتفاعه بالـ U.</p>"+
+    '<p class="dg-note">الكاميرات والكاشفات توزيع توضيحي على مسقط افتراضي — عدّل أبعاد الفراغ والزاوية والمدى والتباعد من المدخلات، والتوزيع النهائي حسب المخطط والكود (NFPA 72 للكاشفات).</p>';
+};
+
+/* t13 lighting: to-scale plan, beam circles, approx lux heatmap */
+DRAW.t13=function(){
+  var L=val("liLen"),W=val("liWid"),target=val("liLux"),phi=val("liLumens"),
+      h=val("liHeight")||2.7,angle=val("dgBeam")||90;
+  var layout=txt("liRLayout").match(/(\d+)\s*×\s*(\d+)/);
+  var rows=layout?+layout[1]:1,cols=layout?+layout[2]:1;
+  var count=pick(txt("liRN"),/([\d.]+)/),actual=pick(txt("liRActual"),/([\d.]+)/);
+  if(L<=0||W<=0)return '<p class="dg-note">أدخل أبعاد الفراغ.</p>';
+  var fixtures=[];
+  for(var rI=0;rI<rows;rI++)for(var cI=0;cI<cols;cI++)
+    fixtures.push([L*(cI+0.5)/cols,W*(rI+0.5)/rows]);
+  var dia=beamDiameter(h,angle);
+  var sc=Math.min(540/L,330/W),bw=L*sc,bh=W*sc,x0=(660-bw)/2,y0=58;
+  /* heatmap normalised so its mean equals the lumen-method actual lux */
+  var nx=Math.max(8,Math.min(30,Math.round(L*4))),
+      ny=Math.max(6,Math.min(22,Math.round(W*4))),cells=[],sum=0;
+  for(var j=0;j<ny;j++)for(var i=0;i<nx;i++){
+    var e=luxApprox(L*(i+0.5)/nx,W*(j+0.5)/ny,fixtures,h,phi);
+    cells.push(e);sum+=e;
+  }
+  var mean=cells.length?sum/cells.length:0,k=mean>0?actual/mean:0;
+  var s='<defs><clipPath id="dgRoomClip"><rect x="'+x0+'" y="'+y0+'" width="'+bw+
+    '" height="'+bh+'"/></clipPath></defs>';
+  var cw=bw/nx,ch=bh/ny,minE=1e9,maxE=0;
+  cells.forEach(function(e,idx){
+    var lux=e*k;minE=Math.min(minE,lux);maxE=Math.max(maxE,lux);
+    var ratio=target>0?lux/target:0;
+    var alpha=Math.max(0.04,Math.min(0.62,0.10+0.34*ratio));
+    var col=ratio<0.7?"255,107,107":(ratio<0.95?"255,176,32":"47,208,140");
+    s+='<rect x="'+(x0+(idx%nx)*cw)+'" y="'+(y0+Math.floor(idx/nx)*ch)+
+      '" width="'+(cw+0.6)+'" height="'+(ch+0.6)+'" fill="rgba('+col+","+alpha+')"/>';
+  });
+  s+='<g clip-path="url(#dgRoomClip)">';
+  fixtures.forEach(function(f){
+    s+='<circle cx="'+(x0+f[0]*sc)+'" cy="'+(y0+f[1]*sc)+'" r="'+(dia/2*sc)+
+      '" fill="rgba(255,207,92,.13)" stroke="'+AM2+'" stroke-width="1.4" stroke-dasharray="6 4"/>';
+  });
+  s+='</g><rect x="'+x0+'" y="'+y0+'" width="'+bw+'" height="'+bh+
+     '" fill="none" stroke="'+TX+'" stroke-width="2.5"/>';
+  fixtures.forEach(function(f){
+    s+='<circle cx="'+(x0+f[0]*sc)+'" cy="'+(y0+f[1]*sc)+'" r="9" fill="'+AM+
+      '" stroke="#241a02" stroke-width="1.6"/>'+
+      T(x0+f[0]*sc,y0+f[1]*sc+4,"✦","#241a02",11);
+  });
+  var sx=cols>0?L/cols:0,sy=rows>0?W/rows:0,shr=h>0?Math.max(sx,sy)/h:0;
+  s+=T(330,30,"فراغ "+fmt(L,1)+" × "+fmt(W,1)+" م — "+count+" كشاف ("+rows+"×"+cols+
+       ") · Φ "+fmt(phi,0)+" lm",TX,15)+
+     T(330,y0-10,"الطول "+fmt(L,1)+" م · تباعد "+fmt(sx,2)+" م",MU,12)+
+     T(x0-12,y0+bh/2,fmt(W,1)+" م",MU,12,"end")+
+     T(330,y0+bh+26,"قطر شعاع الكشاف عند سطح العمل ≈ "+fmt(dia,2)+
+       " م (2×"+fmt(h,2)+"×tan("+fmt(angle,0)+"°/2)) · تباعد عرضي "+fmt(sy,2)+" م",AM2,12.5);
+  var ok=actual>=target*0.95,shrOk=shr<=1.5;
+  return '<span class="dg-badge '+(ok?"dg-ok":"dg-warn")+'">'+(ok?"✓":"⚠")+
+    " لوكس محقق "+fmt(actual,0)+" / مطلوب "+fmt(target,0)+"</span> "+
+    '<span class="dg-badge '+(shrOk?"dg-ok":"dg-warn")+'">'+(shrOk?"✓":"⚠")+
+    " تباعد/ارتفاع SHR = "+fmt(shr,2)+" (حد تقريبي 1.5)</span>"+
+    svg(660,y0+bh+46,s,"مسقط الإضاءة بالمقياس")+
+    '<p class="dg-note">الدوائر المتقطعة = قطر شعاع كل كشاف على سطح العمل، وتداخلها بيبان أفتح. '+
+    "خريطة اللوكس <b>تقريبية</b> (قانون التربيع العكسي وجيب التمام، ومتوسطها مضبوط على لوكس طريقة الفيض): "+
+    "من "+fmt(minE,0)+" عند الأركان إلى "+fmt(maxE,0)+" تحت الكشافات — الأخضر فوق المطلوب، "+
+    "والأصفر قريب منه، والأحمر أقل منه. التحقق النهائي ببرنامج إضاءة (DIALux) وملف الكشاف الضوئي.</p>";
+};
+
+/* t14 APFC power triangle before/after */
+DRAW.t14=function(){
+  var P=pick(txt("pfRP"),/([\d.]+)/),pfAfter=pick(txt("pfRAfter"),/([\d.]+)/),
+      qc=pick(txt("pfRQc"),/([\d.]+)/),bank=pick(txt("pfRBank"),/([\d.]+)/),
+      pf1=val("pf1");
+  if(P<=0||pf1<=0)return '<p class="dg-note">لا توجد بيانات بعد.</p>';
+  function tanPf(pf){return pf>0?Math.sqrt(Math.max(0,1-pf*pf))/pf:0;}
+  var Q1=P*tanPf(pf1),Q2=P*tanPf(pfAfter||pf1);
+  var w=660,h=300,x0=120,y0=252,sc=Math.min(420/P,190/Math.max(Q1,1));
+  var px=x0+P*sc,q1y=y0-Q1*sc,q2y=y0-Q2*sc;
+  var s='<line x1="'+x0+'" y1="'+y0+'" x2="'+(px+46)+'" y2="'+y0+'" stroke="'+LN+'" stroke-width="2"/>'+
+    '<line x1="'+x0+'" y1="'+y0+'" x2="'+x0+'" y2="30" stroke="'+LN+'" stroke-width="2"/>'+
+    '<path d="M'+x0+' '+y0+' L'+px+' '+y0+' L'+px+' '+q1y+' Z" fill="rgba(255,107,107,.10)" stroke="'+RD+'" stroke-width="2.4"/>'+
+    '<path d="M'+x0+' '+y0+' L'+px+' '+y0+' L'+px+' '+q2y+' Z" fill="rgba(47,208,140,.14)" stroke="'+GR+'" stroke-width="2.4"/>'+
+    '<path d="M'+(px+26)+' '+q1y+' L'+(px+26)+' '+q2y+'" stroke="'+AM+'" stroke-width="3.5"/>'+
+    '<path d="M'+(px+19)+' '+(q2y-11)+' L'+(px+26)+' '+q2y+' L'+(px+33)+' '+(q2y-11)+
+      '" fill="none" stroke="'+AM+'" stroke-width="3"/>'+
+    T((x0+px)/2,y0+24,"P = "+fmt(P,0)+" kW (ثابتة)",TX,13)+
+    T(px+8,(q1y+y0)/2,"Q قبل "+fmt(Q1,0),RD,12,"start")+
+    T(652,(q1y+q2y)/2+4,"مكثفات Qc "+fmt(qc,0)+" kVAr",AM2,12.5,"end")+
+    T(x0+14,q2y-10,"بعد: PF "+fmt(pfAfter,3),GR,13,"start")+
+    T(x0+14,q1y-10,"قبل: PF "+fmt(pf1,2),RD,13,"start")+
+    T(x0-10,44,"Q kVAr",MU,12,"end");
+  return '<span class="dg-badge dg-ok">✓ بنك '+fmt(bank,0)+" kVAr · PF "+
+    fmt(pf1,2)+" ← "+fmt(pfAfter,3)+"</span>"+
+    svg(w,h,s,"مثلث القدرة قبل وبعد المكثفات")+
+    '<p class="dg-note">المكثفات بتقلل Q (الضلع الرأسي) فالوتر S بيقصر والتيار بيقل، وP الفعالة ثابتة.</p>';
+};
+
+/* ================= injection ================= */
+function addField(panelId,id,label,def){
+  var panel=$( "panel-"+panelId);if(!panel||$(id))return;
+  var grid=panel.querySelector(".grid2,.grid3");if(!grid)return;
+  var d=document.createElement("div");d.className="field";
+  d.innerHTML='<label class="lbl" for="'+id+'">'+label+'</label>'+
+    '<input type="text" inputmode="decimal" id="'+id+'" value="'+def+'">';
+  grid.appendChild(d);
+}
+var TITLES={t1:"سلسلة المصدر ← قاطع ← كابل ← حمل",t2:"منحنى الجهد على طول الكابل",
+  t3:"مسار تيار القصر",t4:"قطاع التراي بالمقياس",t5:"قطاع الماسورة بالمقياس",
+  t6:"أحمال اللوحة أشرطة",t7:"Duty مقابل Stand-by",t8:"قطاع الترانك بالمقياس",
+  t9:"المبنى أدوار متراكبة",t10:"تكلفة كل نظام شريط",t11:"مسقط الغرفة والخلوصات",
+  t12:"كاميرات وكاشفات وراك",t13:"مسقط الإضاءة بالمقياس وشعاع الكشافات",
+  t14:"مثلث القدرة قبل/بعد"};
+var boxes={};
+function build(){
+  addField("t13","dgBeam","زاوية شعاع الكشاف °",90);
+  addField("t12","dgRoomL","طول فراغ الكاميرات/الكاشفات m",12);
+  addField("t12","dgRoomW","عرض الفراغ m",8);
+  addField("t12","dgCamAngle","زاوية رؤية الكاميرا °",90);
+  addField("t12","dgCamRange","مدى الكاميرا m",15);
+  addField("t12","dgDetSpacing","تباعد كاشفات الحريق m",7.5);
+  Object.keys(DRAW).forEach(function(t){
+    var panel=$("panel-"+t);if(!panel||$("dg-"+t))return;
+    var det=document.createElement("details");
+    det.className="expander dg-exp";det.id="dg-"+t;
+    if(t==="t13")det.open=true;
+    det.innerHTML='<summary><span class="exp-arrow" aria-hidden="true">▾</span>'+
+      '<span class="dg-label">'+(t==="t13"?"إخفاء الرسمة":"إظهار الرسمة")+
+      " — "+TITLES[t]+'</span></summary><div class="dg-body"></div>';
+    det.addEventListener("toggle",function(){
+      det.querySelector(".dg-label").textContent=
+        (det.open?"إخفاء الرسمة":"إظهار الرسمة")+" — "+TITLES[t];
+      if(det.open)render(t);
+    });
+    panel.appendChild(det);
+    boxes[t]=det.querySelector(".dg-body");
+  });
+  /* SLD legend (dynamic load diagram already exists) */
+  var sld=$("sldExpander");
+  if(sld&&!sld.querySelector(".dg-legend")){
+    var lg=document.createElement("div");lg.className="dg-legend";
+    lg.innerHTML='<span class="dg-chip">Duty: شغال ويدخل الطلب</span>'+
+      '<span class="dg-chip">Stand-by: احتياطي (متقطع) بره الطلب</span>'+
+      '<span class="dg-chip">حرج Critical: أحمر — 100% دايمًا</span>'+
+      '<span class="dg-chip">كل موتور: MPCB + كابل + FLC مكتوبين عليه</span>';
+    var body=sld.querySelector(".exp-body");
+    if(body)body.insertBefore(lg,body.firstChild);
+  }
+  renderAll();
+}
+function render(t){
+  if(!boxes[t])return;
+  try{boxes[t].innerHTML=DRAW[t]();}
+  catch(e){boxes[t].innerHTML='<p class="dg-note">الرسمة غير متاحة للمدخلات الحالية.</p>';}
+}
+function renderAll(){Object.keys(boxes).forEach(render);}
+/* redraw on any edit/click (calc handlers run first: they are closer
+   to the target in the bubble path), plus a signature poll for
+   programmatic changes (code selector, Sheets load, presets) */
+var timer=null;
+function schedule(){clearTimeout(timer);timer=setTimeout(renderAll,40);}
+document.addEventListener("input",schedule,true);
+document.addEventListener("change",schedule,true);
+document.addEventListener("click",function(){setTimeout(renderAll,60);},true);
+var lastSig="";
+setInterval(function(){
+  var active=document.querySelector("section.panel.active");
+  if(!active)return;
+  var clone=active.cloneNode(true);
+  clone.querySelectorAll(".dg-exp").forEach(function(e){e.remove();});
+  var sig=active.id+"|"+clone.textContent.length+"|"+
+    Array.prototype.map.call(active.querySelectorAll("input,select"),
+      function(e){return e.value;}).join(",");
+  if(sig!==lastSig){lastSig=sig;render(active.id.replace("panel-",""));}
+},1500);
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",build);
+else build();
+})();
+</script>
+
 <!-- eduneers-web-layer: desktop port of the phone APK improvements.
      Sidebar tabs + home (search/favourites/recent) + calculator/learn
      views + font size/type controls + short labels with collapsed
