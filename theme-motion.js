@@ -1,4 +1,7 @@
-/* theme-motion: guarded GSAP (150-250ms), WAAPI fallback; visual only */
+/* theme-motion: guarded GSAP (150-250ms), WAAPI fallback; visual only.
+   120Hz: GSAP ticker + WAAPI are requestAnimationFrame/compositor
+   synced to the display refresh rate; no fps cap is set anywhere
+   (never call gsap.ticker.fps(n) with n>0). Transform/opacity only. */
 (function(){try{
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  var els=[].slice.call(document.querySelectorAll('h1,.card,nav.tabs,.tabs')).slice(0,28);
