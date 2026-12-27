@@ -25,6 +25,25 @@ button:not(:disabled):hover,.tab:hover{transform:translateY(-1px)}
 button:not(:disabled):active,.tab:active{transform:scale(.96);transition-duration:.12s}
 @media(prefers-reduced-motion:reduce){.btn-primary::after,.btnPrimary::after,.addbox button::after,.tools button::after{display:none}button:hover,.tab:hover{transform:none}}
 
-/* 120Hz: compositor-only motion; nothing caps below display refresh.
-   On phones drop the infinite h1 background repaint and lighten blur. */
-@media(max-width:768px){h1{animation:none;background-position:0% 50%}header.top,nav.tabs,.tabs,.syncbar,.account-bar{backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15)}}
+/* scroll-jank fix: no scroll hijack. Sticky/fixed bars are already
+   88-97% opaque, so backdrop-blur was invisible yet forced a full
+   backdrop repaint on every scroll frame ("pulled by a rope").
+   Blur off on phones/touch, light blur only on fine-pointer desktop.
+   Native momentum/overscroll on inner scrollers; hover lifts off on
+   touch (sticky :hover repaints cards mid-scroll); transitions are
+   transform/border only (no box-shadow/filter repaint). */
+html{scroll-behavior:auto}
+button,a,.tab{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.card{transition:transform .2s var(--ease),border-color .2s var(--ease)}
+.btn-primary,.btnPrimary,.addbox button,.tools button,button.primary{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+.mc-hist-list,.ls-wrap,.sld-scroll,.lr-tw,.mc-tabs,.wm-sheet,.lic-card{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+footer{content-visibility:auto;contain-intrinsic-size:auto 160px}
+@media(hover:none){.card:hover,button:not(:disabled):hover,.tab:hover,.btn-primary:hover,.btnPrimary:hover,.addbox button:hover,.tools button:hover,button.primary:hover{transform:none!important;filter:none}}
+@media(max-width:900px),(pointer:coarse){
+ h1{animation:none;background-position:0% 50%}
+ header.top,nav.tabs,.tabs,.syncbar,.account-bar,#summaryBar,#wmNav,#wmToolBar,#topbar,.sideBrand,.lockCard{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ nav.tabs,.tabs{box-shadow:0 4px 14px rgba(0,0,0,.18)}
+}
+@media(min-width:901px) and (pointer:fine){
+ header.top,nav.tabs,.tabs,.syncbar,.account-bar{backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15)}
+}
