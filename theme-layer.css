@@ -15,3 +15,12 @@ button:active,.tab:active{transform:scale(.97)}
 @media(max-width:640px){.card{padding:16px}h1{font-size:clamp(1.45rem,7vw,2rem)}nav.tabs{top:6px}}
 @media(prefers-reduced-motion:reduce){h1{animation:none}.card,button,.tab{transition:none}.card:hover{transform:none}}
 @media print{h1{color:#111!important;background:none}.card::before{display:none}.card{transform:none}}
+/* buttons: gradient shine + hover lift + press spring (Motion-inspired, original CSS) */
+.btn-primary,.btnPrimary,.addbox button,.tools button,button.primary{position:relative;overflow:hidden;background:linear-gradient(135deg,#ffb020,#ff8a00 55%,#f5b041)!important;color:#241a02!important;border-color:transparent!important;box-shadow:0 8px 22px rgba(255,138,0,.30);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s var(--ease),filter .18s var(--ease)}
+.btn-primary::after,.btnPrimary::after,.addbox button::after,.tools button::after,button.primary::after{content:"";position:absolute;top:0;bottom:0;width:45%;inset-inline-start:-60%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:inset-inline-start .45s var(--ease);pointer-events:none}
+.btn-primary:hover,.btnPrimary:hover,.addbox button:hover,.tools button:hover,button.primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(255,138,0,.38);filter:brightness(1.05)}
+.btn-primary:hover::after,.btnPrimary:hover::after,.addbox button:hover::after,.tools button:hover::after,button.primary:hover::after{inset-inline-start:120%}
+.btn-primary:active,.btnPrimary:active,.addbox button:active,.tools button:active,button.primary:active{transform:translateY(0) scale(.96);box-shadow:0 4px 12px rgba(255,138,0,.30)}
+button:not(:disabled):hover,.tab:hover{transform:translateY(-1px)}
+button:not(:disabled):active,.tab:active{transform:scale(.96);transition-duration:.12s}
+@media(prefers-reduced-motion:reduce){.btn-primary::after,.btnPrimary::after,.addbox button::after,.tools button::after{display:none}button:hover,.tab:hover{transform:none}}
