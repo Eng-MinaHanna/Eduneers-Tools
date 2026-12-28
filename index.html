@@ -650,7 +650,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-18.10";
+window.__EDUNEERS_BUILD__ = "2026-12-28.1";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -725,7 +725,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-18.10";
     <div class="lic-mid" id="licMid">…</div>
     <div class="lic-row">
       <button type="button" class="acc-btn" id="licCopy">نسخ الـ Machine ID</button>
-      <a class="acc-btn" id="licWa" href="#" target="_blank" rel="noopener">إرسال على واتساب</a>
+      <a class="acc-btn" id="licWa" href="#" rel="noopener">إرسال على واتساب</a>
     </div>
     <textarea id="licCode" placeholder="الصق كود التفعيل هنا EDT1.…" autocomplete="off" spellcheck="false"></textarea>
     <div class="lic-err" id="licErr" role="alert"></div>
@@ -745,7 +745,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-18.10";
     <p style="font-size:.9rem">لو شايف إن ده حصل بالغلط، ابعت الـ Machine ID ده على واتساب <b dir="ltr">01203006152</b>.</p>
     <div class="lic-row">
       <button type="button" class="acc-btn primary" id="revRecheck">التأكد من حالتي الآن</button>
-      <a class="acc-btn" id="revWa" href="#" target="_blank" rel="noopener">إرسال على واتساب</a>
+      <a class="acc-btn" id="revWa" href="#" rel="noopener">إرسال على واتساب</a>
     </div>
     <div class="lic-status" id="revRecheckStatus" role="status" aria-live="polite"></div>
   </div>
@@ -766,7 +766,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-18.10";
     <span class="email" id="userEmail"></span>
     <button type="button" class="acc-btn" id="logoutBtn">تسجيل خروج</button>
   </span>
-  <a class="acc-btn" id="sheetLink" href="#" target="_blank" rel="noopener" hidden>فتح الشيت بتاعي</a>
+  <a class="acc-btn" id="sheetLink" href="#" rel="noopener" hidden>فتح الشيت بتاعي</a>
   <button type="button" class="acc-btn danger" id="resetBtn">Reset — مسح بياناتي</button>
 </div>
 </details>
@@ -1633,7 +1633,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-18.10";
           <li>كابل المحرك بيتحجّم بقاعدة <code>Iz ≥ 1.25 × FLC</code> (سعة التحميل بعد معامل طريقة التمديد ومعامل التخفيض)، والفولتج دروب بيتحسب عند FLC على طول الكابل المدخل وبيتقارن بالحد المدخل، ولو فحص الشورت سيركت مفعّل بيزيد معيار التحمل الأدياباتي <code>S ≥ Ik·√t / k</code>. وصف الكابل هنا مبسط (مادة / عزل داخلي / PVC) — مواصفة الطبقات الكاملة (بطانة LS0H وتسليح وغلاف وحماية حريق) موجودة في جدول الأحمال.</li>
           <li>فولتج دروب البدء تقدير تقريبي: فولتج دروب التشغيل × مضاعف تيار البدء، على فرض نفس معاوقة الكابل؛ معامل قدرة البدء الفعلي أقل، فالقيمة للاسترشاد. لو عدّت <span class="num">15%</span> بيظهر تنبيه «هبوط بدء عالي» — راجع طريقة البدء أو مقاس الكابل أو طوله.</li>
           <li>كابل التغذية الرئيسي بيتحجّم من تيار التصميم بعد التباين والاحتياطي بتنسيق <code>Ib ≤ In ≤ Iz</code> مع القاطع الرئيسي المقترح، وفولتج دروب عند تيار التصميم بمعامل القدرة المكافئ للطلب الأقصى وحد <span class="num">5%</span>، وبنفس فحص الشورت سيركت لو مفعّل.</li>
-          <li>مرجع جدول معاملات الطلب طبقاً للكود المصري: <a href="https://aast.edu/papers/staffcourses/45_16255_EE543_2015_1__1_1_Load_Calculation_egyptian_code_english.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--amber2)">Demand factor calculations for different loads using Egyptian Standard — AAST</a>. أكّد القيم على أحدث إصدار من الكود المصري ومواصفات المشروع قبل الاعتماد النهائي.</li>
+          <li>مرجع جدول معاملات الطلب طبقاً للكود المصري: <a href="https://aast.edu/papers/staffcourses/45_16255_EE543_2015_1__1_1_Load_Calculation_egyptian_code_english.pdf" rel="noopener noreferrer" style="color:var(--amber2)">Demand factor calculations for different loads using Egyptian Standard — AAST</a>. أكّد القيم على أحدث إصدار من الكود المصري ومواصفات المشروع قبل الاعتماد النهائي.</li>
         </ul>
       </div>
     </details>
@@ -4812,7 +4812,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-18.10"></script>
+<script src="config.js?v=2026-12-28.1"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -7128,7 +7128,7 @@ render();
 })();
 </script>
 
-<script src="photos-data.js?v=2026-12-18.10"></script>
+<script src="photos-data.js?v=2026-12-28.1"></script>
 <!-- eduneers-learn-book-layer -->
 <style id="eduneers-learn-css">
 #mLearn[hidden],#mLearn [hidden]{display:none!important}
