@@ -2,6 +2,39 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>
+/* eduneers_sso_consume (2026-12-28): جلسة الدرجات/الحضور/المالك المركزية
+   ممكن توصل في #sso= من رابط شقيق على Vercel. الموقع ده له تسجيله الخاص
+   (Tools: تفعيل Machine ID + جوجل اختياري في «المزيد» / Team Manager:
+   جوجل + تذكّر الإيميل)، فالجلسة بتتخزن بس تحت eduneers_shared_session
+   من غير ما تفتح أو تغيّر أي حاجة هنا، والهاش بيتنضف، وبتتمرر على روابط
+   المواقع الشقيقة المعروفة لو موجودة. */
+(function(){try{
+  var SIB={"eduneers-platform-mina-hannas-projects.vercel.app":1,"eduneers-dashboard.vercel.app":1,
+    "eduneers-grades.vercel.app":1,"eduneers-attendance.vercel.app":1,"eduneers-owner.vercel.app":1,
+    "eduneers-tools.vercel.app":1,"team-manager-responsibilities.vercel.app":1};
+  var h=(location.hash||"").replace(/^#/,""),parts=h?h.split("&"):[],keep=[],got=null;
+  parts.forEach(function(p){var i=p.indexOf("=");
+    if(i>0&&p.slice(0,i)==="sso"){try{got=decodeURIComponent(p.slice(i+1))}catch(e){got=p.slice(i+1)}}
+    else if(p)keep.push(p);});
+  if(got!==null){
+    if(got)try{localStorage.setItem("eduneers_shared_session",got)}catch(e){}
+    try{history.replaceState(null,"",location.pathname+location.search+(keep.length?"#"+keep.join("&"):""))}catch(e){}
+  }
+  document.addEventListener("click",function(e){
+    try{
+      var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;
+      var s=null;try{s=localStorage.getItem("eduneers_shared_session")}catch(_){}
+      if(!s)return;
+      var u=new URL(a.href);
+      if(!SIB[u.hostname]||u.hostname===location.hostname)return;
+      if(/(?:^|[#&])sso=/.test(u.hash))return;
+      u.hash=(u.hash?u.hash.replace(/^#/,"")+"&":"")+"sso="+encodeURIComponent(s);
+      a.href=u.toString();
+    }catch(_){}
+  },true);
+}catch(e){}})();
+</script>
 <meta name="google-site-verification" content="HmluARcPzQ4TQJarkKlsBmDVCwrrMDFtW4DgARzypAI" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -660,7 +693,7 @@ details.account-settings>summary{color:#a9bccf;background:#141c27}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-28.3";
+window.__EDUNEERS_BUILD__ = "2026-12-28.4";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -744,7 +777,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-28.3";
       <button type="button" class="acc-btn" id="licRecheck">التأكد من حالتي الآن</button>
     </div>
     <div class="lic-status" id="licRecheckStatus" role="status" aria-live="polite"></div>
-    <p style="font-size:.85rem">الكود بيشتغل على الجهاز ده بس. مسح بيانات المتصفح ممكن يغيّر الـ Machine ID ويحتاج كود جديد.</p>
+    <p style="font-size:.85rem">الكود بيشتغل على الجهاز ده بس. مسح بيانات المتصفح ممكن يغيّر الـ Machine ID ويحتاج كود جديد. ملحوظة: الـ Machine ID بيختلف من رابط لرابط (GitHub غير Vercel) لأن تخزين المتصفح منفصل لكل دومين، فكل رابط محتاج كود تفعيل خاص بيه لنفس الجهاز.</p>
   </div>
 </div>
 <div id="revOverlay" data-nosync hidden>
@@ -847,6 +880,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-28.3";
     <a href="https://eduneers-attendance.vercel.app"><span aria-hidden="true">✅</span> الحضور</a>
     <a href="https://eduneers-owner.vercel.app"><span aria-hidden="true">👑</span> داشبورد المالك</a>
     <a href="https://eduneers-tools.vercel.app"><span aria-hidden="true">🧮</span> Eduneers Tools</a>
+    <a href="https://team-manager-responsibilities.vercel.app"><span aria-hidden="true">🗂️</span> Team Manager</a>
   </div>
 </nav>
 
@@ -4831,7 +4865,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-28.3"></script>
+<script src="config.js?v=2026-12-28.4"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -7147,7 +7181,7 @@ render();
 })();
 </script>
 
-<script src="photos-data.js?v=2026-12-28.3"></script>
+<script src="photos-data.js?v=2026-12-28.4"></script>
 <!-- eduneers-learn-book-layer -->
 <style id="eduneers-learn-css">
 #mLearn[hidden],#mLearn [hidden]{display:none!important}
@@ -11958,6 +11992,7 @@ function init(){
     '<a class="wm-vercel-link" href="https://eduneers-attendance.vercel.app"><span aria-hidden="true">✅</span> الحضور</a>'+
     '<a class="wm-vercel-link" href="https://eduneers-owner.vercel.app"><span aria-hidden="true">👑</span> داشبورد المالك</a>'+
     '<a class="wm-vercel-link" href="https://eduneers-tools.vercel.app"><span aria-hidden="true">🧮</span> Eduneers Tools</a>'+
+    '<a class="wm-vercel-link" href="https://team-manager-responsibilities.vercel.app"><span aria-hidden="true">🗂️</span> Team Manager</a>'+
     '</div>'+
     '<div id="wmAccountSlot"></div>'+
     '<a class="wm-pick" href="privacy.html" style="text-decoration:none"><span>سياسة الخصوصية</span><span class="wm-chev">‹</span></a>'+
