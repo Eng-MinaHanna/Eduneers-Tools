@@ -9,7 +9,7 @@
 <title>مدير تفعيلات Eduneers Tools</title>
 <style>
 :root{
-  --blue:#2456e6; --blue2:#1b3fa8; --blue3:#3b74ff; --ink:#16233f; --muted:#6b7a94;
+  --blue:#2456e6; --blue2:#1b3fa8; --blue3:#3b74ff; --ink:#16233f; --muted:#52637d;
   --bg:#f4f7fc; --card:#ffffff; --line:#e3eaf5; --green:#12a150; --greenbg:#e5f6ec;
   --amber:#b97a08; --amberbg:#fdf1da; --red:#d92d20; --redbg:#fdecea; --greybg:#eef2f8;
   --radius:16px; --shadow:0 6px 24px rgba(27,63,168,.08);
@@ -282,7 +282,7 @@ button:not(:disabled):active,.tab:active{transform:scale(.96);transition-duratio
 @media(prefers-reduced-motion:reduce){.btn-primary::after,.btnPrimary::after,.addbox button::after,.tools button::after{display:none}button:hover,.tab:hover{transform:none}}
 
 /* theme-layer: React dashboard theme (aurora/glass/card accent) — CSS only, no logic */
-:root{--aurora:linear-gradient(90deg,#00d2ff,#0891b2,#6d28d9,#f5b041,#00d2ff);--ease:cubic-bezier(.22,1,.36,1)}
+:root{--aurora:linear-gradient(90deg,#b45309,#0369a1,#6d28d9,#b45309) /* contrast audit 2026-12-28 */;--ease:cubic-bezier(.22,1,.36,1)}
 h1{background:var(--aurora);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:auroraShift 9s ease-in-out infinite alternate}
 h1 *{color:transparent!important}
 @keyframes auroraShift{from{background-position:0% 50%}to{background-position:100% 50%}}
@@ -293,7 +293,7 @@ h1 *{color:transparent!important}
 .card:hover{transform:translateY(-2px)}
 button,.tab,nav.tabs button{transition:transform .15s var(--ease),background .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease)}
 button:active,.tab:active{transform:scale(.97)}
-.tab.active,nav.tabs button.active{background:linear-gradient(135deg,#0891b2,#6d28d9)!important;color:#fff!important}
+.tab.active,nav.tabs button.active{background:linear-gradient(135deg,#0e7490,#6d28d9)!important;color:#fff!important}
 :focus-visible{outline:3px solid #ffb020;outline-offset:2px}
 @media(max-width:640px){.card{padding:16px}h1{font-size:clamp(1.45rem,7vw,2rem)}nav.tabs{top:6px}}
 @media(prefers-reduced-motion:reduce){h1{animation:none}.card,button,.tab{transition:none}.card:hover{transform:none}}
@@ -321,6 +321,13 @@ footer{content-visibility:auto;contain-intrinsic-size:auto 160px}
 @media(min-width:901px) and (pointer:fine){
  header.top,nav.tabs,.tabs,.syncbar,.account-bar{backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15)}
 }
+
+/* Contrast audit 2026-12-28: inactive tab/crumb/lock text pinned dark-on-light */
+.tabs button{color:#52637d;background:#ffffff}
+.tabs button.active{color:#ffffff}
+#topbar .crumb{color:#52637d}
+.lockCard .sub,.field label{color:#52637d}
+input::placeholder,textarea::placeholder{color:#52637d;opacity:1}
 </style>
 </head>
 <body>

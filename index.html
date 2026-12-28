@@ -640,6 +640,16 @@ body.lic-locked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
 .lic-status{color:var(--muted,#9fb0cc);font-weight:700;min-height:1.6em;line-height:1.9}
 .lic-card .acc-btn[disabled]{opacity:.55;cursor:wait}
 body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
+
+/* Contrast audit 2026-12-28 (dark-only app, same as exe/APK): inactive
+   tab/bottom-nav/lock text pinned — muted #a9bccf on panel = 8.8:1. */
+nav.tabs .tab{color:#a9bccf;background:#141c27}
+nav.tabs .tab:hover{color:#e9eff5}
+nav.tabs .tab[aria-selected="true"]{color:#ffcf5c}
+#wmNav button{color:#a9bccf}
+#wmNav button.wm-active{color:#ffcf5c}
+.lic-card p,.lic-status{color:#a9bccf}
+details.account-settings>summary{color:#a9bccf;background:#141c27}
 </style>
 <script>
 /* Auto-update: GitHub Pages serves this page with a cache lifetime, so a
@@ -650,7 +660,7 @@ body.revoked .wrap{filter:blur(6px);pointer-events:none;user-select:none}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-28.1";
+window.__EDUNEERS_BUILD__ = "2026-12-28.2";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -715,7 +725,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-28.1";
 })();
 </script>
 
-<link rel="stylesheet" href="theme-layer.css?v=2026-12-27.scroll1">
+<link rel="stylesheet" href="theme-layer.css?v=2026-12-28.contrast1">
 </head>
 <body class="lic-locked">
 <div id="licOverlay" data-nosync>
@@ -4812,7 +4822,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-28.1"></script>
+<script src="config.js?v=2026-12-28.2"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -7128,7 +7138,7 @@ render();
 })();
 </script>
 
-<script src="photos-data.js?v=2026-12-28.1"></script>
+<script src="photos-data.js?v=2026-12-28.2"></script>
 <!-- eduneers-learn-book-layer -->
 <style id="eduneers-learn-css">
 #mLearn[hidden],#mLearn [hidden]{display:none!important}
