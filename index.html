@@ -660,7 +660,7 @@ details.account-settings>summary{color:#a9bccf;background:#141c27}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-28.2";
+window.__EDUNEERS_BUILD__ = "2026-12-28.3";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -838,6 +838,15 @@ window.__EDUNEERS_BUILD__ = "2026-12-28.2";
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>
       ترانك الداتا
     </button>
+  </div>
+  <div class="w-vercel">
+    <div class="w-side-title">▲ روابط Vercel</div>
+    <a href="https://eduneers-platform-mina-hannas-projects.vercel.app"><span aria-hidden="true">⚡</span> منصة Eduneers</a>
+    <a href="https://eduneers-dashboard.vercel.app"><span aria-hidden="true">🧭</span> داش بورد Eduneers</a>
+    <a href="https://eduneers-grades.vercel.app"><span aria-hidden="true">🎯</span> الدرجات</a>
+    <a href="https://eduneers-attendance.vercel.app"><span aria-hidden="true">✅</span> الحضور</a>
+    <a href="https://eduneers-owner.vercel.app"><span aria-hidden="true">👑</span> داشبورد المالك</a>
+    <a href="https://eduneers-tools.vercel.app"><span aria-hidden="true">🧮</span> Eduneers Tools</a>
   </div>
 </nav>
 
@@ -4822,7 +4831,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-28.2"></script>
+<script src="config.js?v=2026-12-28.3"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -7138,7 +7147,7 @@ render();
 })();
 </script>
 
-<script src="photos-data.js?v=2026-12-28.2"></script>
+<script src="photos-data.js?v=2026-12-28.3"></script>
 <!-- eduneers-learn-book-layer -->
 <style id="eduneers-learn-css">
 #mLearn[hidden],#mLearn [hidden]{display:none!important}
@@ -10146,6 +10155,16 @@ else build();
   body:not([data-wview="tool"]) #summaryBar{display:none!important}
   .w-side-title{font-size:.82rem;font-weight:800;color:var(--faint);margin:16px 4px 8px}
   .w-side-title:first-child{margin-top:0}
+/* روابط Vercel في الشريط الجانبي + ورقة المزيد (2026-12-28):
+   مخفية طول ما التفعيل مقفول/ملغي، والتفعيل نفسه ما اتلمسش. */
+.w-vercel a{width:100%;min-height:48px;border:1px solid var(--line);background:var(--panel);
+    border-radius:14px;display:flex;align-items:center;gap:9px;padding:9px 12px;margin-bottom:6px;
+    font-weight:700;font-size:.97rem;color:var(--text);text-decoration:none}
+.w-vercel a:hover{border-color:var(--line2)}
+body.lic-locked .w-vercel,body.revoked .w-vercel{display:none!important}
+.wm-vercel-link{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;
+    margin-bottom:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);
+    color:var(--text);font-weight:700;text-decoration:none}
   .w-search{width:100%;min-height:48px;border-radius:13px;border:1px solid var(--line2);
     background:#0c1219;color:var(--text);padding:9px 13px;font-size:.97rem;font-family:inherit;margin-bottom:10px}
   .w-search:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
@@ -11932,6 +11951,14 @@ function init(){
     '<button type="button" data-f="kufi">كوفي</button>'+
     '<button type="button" data-f="naskh">نسخ</button>'+
     '<button type="button" data-f="system">النظام</button></div></div>'+
+    '<div class="wm-set"><h3>▲ روابط Vercel</h3>'+
+    '<a class="wm-vercel-link" href="https://eduneers-platform-mina-hannas-projects.vercel.app"><span aria-hidden="true">⚡</span> منصة Eduneers</a>'+
+    '<a class="wm-vercel-link" href="https://eduneers-dashboard.vercel.app"><span aria-hidden="true">🧭</span> داش بورد Eduneers</a>'+
+    '<a class="wm-vercel-link" href="https://eduneers-grades.vercel.app"><span aria-hidden="true">🎯</span> الدرجات</a>'+
+    '<a class="wm-vercel-link" href="https://eduneers-attendance.vercel.app"><span aria-hidden="true">✅</span> الحضور</a>'+
+    '<a class="wm-vercel-link" href="https://eduneers-owner.vercel.app"><span aria-hidden="true">👑</span> داشبورد المالك</a>'+
+    '<a class="wm-vercel-link" href="https://eduneers-tools.vercel.app"><span aria-hidden="true">🧮</span> Eduneers Tools</a>'+
+    '</div>'+
     '<div id="wmAccountSlot"></div>'+
     '<a class="wm-pick" href="privacy.html" style="text-decoration:none"><span>سياسة الخصوصية</span><span class="wm-chev">‹</span></a>'+
     '<p class="wm-version">Eduneers Tools — نسخة الموقع '+(window.__EDUNEERS_BUILD__||"")+'</p></div>');
