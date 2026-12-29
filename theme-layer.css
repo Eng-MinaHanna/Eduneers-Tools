@@ -1,49 +1,137 @@
-/* theme-layer: React dashboard theme (aurora/glass/card accent) — CSS only, no logic */
-:root{--aurora:linear-gradient(90deg,#d97706,#0e7490,#8b5cf6,#d97706) /* contrast audit 2026-12-28: stops >=3:1 on white and dark */;--ease:cubic-bezier(.22,1,.36,1)}
-h1{background:var(--aurora);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:auroraShift 9s ease-in-out infinite alternate}
-h1 *{color:transparent!important}
-@keyframes auroraShift{from{background-position:0% 50%}to{background-position:100% 50%}}
-header.top,nav.tabs,.tabs,.syncbar,.account-bar{backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
-nav.tabs,.tabs{border:1px solid rgba(125,160,220,.35);box-shadow:0 10px 28px rgba(0,0,0,.22)}
-.card{position:relative;transition:transform .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)}
-.card::before{content:"";position:absolute;top:0;inset-inline:18px;height:3px;border-radius:0 0 6px 6px;background:var(--aurora);background-size:220% 100%;opacity:.85;pointer-events:none}
-.card:hover{transform:translateY(-2px)}
-button,.tab,nav.tabs button{transition:transform .15s var(--ease),background .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease)}
-button:active,.tab:active{transform:scale(.97)}
-.tab.active,nav.tabs button.active{background:linear-gradient(135deg,#0e7490,#6d28d9)!important;color:#fff!important}
-:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
-@media(max-width:640px){.card{padding:16px}h1{font-size:clamp(1.45rem,7vw,2rem)}nav.tabs{top:6px}}
-@media(prefers-reduced-motion:reduce){h1{animation:none}.card,button,.tab{transition:none}.card:hover{transform:none}}
-@media print{h1{color:#111!important;background:none}.card::before{display:none}.card{transform:none}}
-/* buttons: gradient shine + hover lift + press spring (Motion-inspired, original CSS) */
-.btn-primary,.btnPrimary,.addbox button,.tools button,button.primary{position:relative;overflow:hidden;background:linear-gradient(135deg,#ffb020,#ff8a00 55%,#f5b041)!important;color:#241a02!important;border-color:transparent!important;box-shadow:0 8px 22px rgba(255,138,0,.30);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s var(--ease),filter .18s var(--ease)}
-.btn-primary::after,.btnPrimary::after,.addbox button::after,.tools button::after,button.primary::after{content:"";position:absolute;top:0;bottom:0;width:45%;inset-inline-start:-60%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:transform .45s var(--ease);pointer-events:none}
-.btn-primary:hover,.btnPrimary:hover,.addbox button:hover,.tools button:hover,button.primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(255,138,0,.38);filter:brightness(1.05)}
-.btn-primary:hover::after,.btnPrimary:hover::after,.addbox button:hover::after,.tools button:hover::after,button.primary:hover::after{transform:translateX(-420%) skewX(-20deg)}
-.btn-primary:active,.btnPrimary:active,.addbox button:active,.tools button:active,button.primary:active{transform:translateY(0) scale(.96);box-shadow:0 4px 12px rgba(255,138,0,.30)}
-button:not(:disabled):hover,.tab:hover{transform:translateY(-1px)}
-button:not(:disabled):active,.tab:active{transform:scale(.96);transition-duration:.12s}
-@media(prefers-reduced-motion:reduce){.btn-primary::after,.btnPrimary::after,.addbox button::after,.tools button::after{display:none}button:hover,.tab:hover{transform:none}}
-
-/* scroll-jank fix: no scroll hijack. Sticky/fixed bars are already
-   88-97% opaque, so backdrop-blur was invisible yet forced a full
-   backdrop repaint on every scroll frame ("pulled by a rope").
-   Blur off on phones/touch, light blur only on fine-pointer desktop.
-   Native momentum/overscroll on inner scrollers; hover lifts off on
-   touch (sticky :hover repaints cards mid-scroll); transitions are
-   transform/border only (no box-shadow/filter repaint). */
-html{scroll-behavior:auto}
-button,a,.tab{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.card{transition:transform .2s var(--ease),border-color .2s var(--ease)}
-.btn-primary,.btnPrimary,.addbox button,.tools button,button.primary{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
-.mc-hist-list,.ls-wrap,.sld-scroll,.lr-tw,.mc-tabs,.wm-sheet,.lic-card{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-footer{content-visibility:auto;contain-intrinsic-size:auto 160px}
-@media(hover:none){.card:hover,button:not(:disabled):hover,.tab:hover,.btn-primary:hover,.btnPrimary:hover,.addbox button:hover,.tools button:hover,button.primary:hover{transform:none!important;filter:none}}
-@media(max-width:900px),(pointer:coarse){
- h1{animation:none;background-position:0% 50%}
- header.top,nav.tabs,.tabs,.syncbar,.account-bar,#summaryBar,#wmNav,#wmToolBar,#topbar,.sideBrand,.lockCard{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
- nav.tabs,.tabs{box-shadow:0 4px 14px rgba(0,0,0,.18)}
+/* theme-layer — professional unslop redesign 2026-12-29 (CSS only, no logic)
+   Principles (impeccable / no-slop-ui / Emil Kowalski / Vercel / Jakub Krehel):
+   solid surfaces, 1px borders, no aurora gradient text, no glass blur,
+   no shine sweeps, no hover lift, no scroll-coupled motion. Identity kept:
+   amber (Tools/managers) or green/blue accent (Team Manager) via existing vars.
+   Dense + scannable, tabular numbers, 44px touch, visible focus, RTL-safe
+   (logical properties only). Loaded last, so it refines — never replaces —
+   each page's base layout, sidebar, lock screen or calculator logic. */
+:root{
+  --ease:cubic-bezier(.22,1,.36,1);
+  --pro-radius:10px;
+  --pro-accent:var(--blue2,var(--amber,var(--accent,#2563a8))); /* manager blue / Tools amber / TM green */
+  --pro-accent-ink:var(--amber-ink,#ffffff);
+  --pro-line:var(--line,var(--border,#2a394c));
+  --pro-panel:var(--panel,var(--surface,#161e28));
+  --pro-text:var(--text,var(--ink,#e9eff5));
+  --pro-muted:var(--muted,#a9bccf);
+  --pro-focus:#ffb020;
 }
-@media(min-width:901px) and (pointer:fine){
- header.top,nav.tabs,.tabs,.syncbar,.account-bar{backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15)}
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
+body{background:var(--bg,#0c1118)!important;text-rendering:optimizeLegibility}
+button,a,.tab,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+/* Typography: solid ink, tight headings, tabular figures everywhere numeric */
+h1,h2,h3{letter-spacing:0;text-wrap:balance}
+h1{background:none!important;-webkit-background-clip:initial;background-clip:initial;
+   color:var(--pro-text)!important;animation:none!important}
+h1 .tools{color:var(--pro-accent)!important}
+p,li{text-wrap:pretty}
+table,.num,.ltr,.meta,.summary,.lic-mid,input[type=number],output,
+[class*="result"],[class*="value"],[class*="total"],[class*="count"]{
+  font-variant-numeric:tabular-nums lining-nums}
+code,kbd,.lic-mid{font-family:ui-monospace,"SF Mono",Consolas,monospace}
+
+/* Surfaces: flat panel, hairline border, restrained radius/shadow */
+.card,.panel-card,.lockCard,.lic-card,.syncbar,.account-bar{
+  border-radius:12px!important;box-shadow:none!important}
+.card{position:relative;transition:border-color .15s var(--ease)}
+.card::before{content:none!important;display:none!important}
+.card:hover{transform:none!important}
+header.top,nav.tabs,.tabs,.syncbar,.account-bar,#summaryBar,#wmNav,#wmToolBar,
+#topbar,.sideBrand,.lockCard,.vercel-drawer{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+nav.tabs,.tabs{box-shadow:none!important;border-radius:12px}
+.chip,.prio,.badge{border-radius:6px!important}
+
+/* Controls: 44px touch, calm states, press = opacity/scale .98 (Emil) */
+button,.tab,nav.tabs button,.acc-btn,a.acc-btn,.vercel-link,summary{
+  min-height:44px}
+button,.tab,nav.tabs button,.acc-btn{
+  border-radius:var(--pro-radius)!important;
+  transition:background-color .15s var(--ease),color .15s var(--ease),
+             border-color .15s var(--ease),transform .1s var(--ease)}
+button:not(:disabled):hover,.tab:hover{transform:none!important}
+button:not(:disabled):active,.tab:active,.acc-btn:active{transform:scale(.98)!important}
+button:disabled,[aria-disabled="true"]{opacity:.5;cursor:not-allowed!important;transform:none!important}
+.btn-primary,.btnPrimary,.addbox button,button.primary,.acc-btn.primary{
+  background:var(--pro-accent)!important;color:var(--pro-accent-ink)!important;
+  border:1px solid transparent!important;box-shadow:none!important;
+  font-weight:700;overflow:visible}
+.btn-primary::after,.btnPrimary::after,.addbox button::after,
+button.primary::after{content:none!important;display:none!important}
+.btn-primary:hover,.btnPrimary:hover,.addbox button:hover,button.primary:hover{
+  transform:none!important;filter:brightness(1.06);box-shadow:none!important}
+.tab.active,.tab[aria-selected="true"],nav.tabs button.active,.tabs button.active{
+  background:var(--pro-accent)!important;color:var(--pro-accent-ink)!important;
+  border-color:transparent!important;box-shadow:none!important}
+input,select,textarea{min-height:44px;border-radius:var(--pro-radius)!important;
+  transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+input[type=checkbox],input[type=radio]{min-height:0;width:22px;height:22px;accent-color:var(--pro-accent)}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--pro-accent)!important;outline:none;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--pro-accent) 28%,transparent)}
+:focus-visible{outline:2px solid var(--pro-focus)!important;outline-offset:2px}
+::placeholder{color:var(--pro-muted);opacity:1}
+
+/* Dense scannable tables: sticky head, hairline rows, numeric alignment */
+table{border-collapse:collapse}
+th{font-size:.82rem;font-weight:700;color:var(--pro-muted);text-align:start;
+   padding:8px 10px;border-bottom:1px solid var(--pro-line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--pro-line) 55%,transparent);
+   vertical-align:middle}
+tbody tr{transition:background-color .12s var(--ease)}
+tbody tr:hover{background:color-mix(in srgb,var(--pro-panel) 72%,transparent)}
+thead th{position:sticky;top:0;background:var(--pro-panel);z-index:2}
+td input,td select{min-height:40px;padding-block:6px}
+
+/* Empty / loading / error / success states */
+.empty,.section-empty,.empty-state{
+  color:var(--pro-muted);text-align:center;padding:28px 16px!important;
+  border:1px dashed var(--pro-line);border-radius:12px;background:transparent}
+[role=alert],.lic-err,.error,.err{color:#ff8a80}
+html[data-theme="light"] [role=alert],html[data-theme="light"] .error{color:#b3261e}
+.lic-ok,.ok,.success{color:#3ddc84}
+html[data-theme="light"] .ok,html[data-theme="light"] .success{color:#137a3f}
+.skeleton,.loading-skeleton{border-radius:8px;min-height:16px;
+  background:color-mix(in srgb,var(--pro-muted) 22%,transparent);
+  animation:proPulse 1.4s ease-in-out infinite}
+@keyframes proPulse{50%{opacity:.45}}
+[aria-busy="true"]{cursor:progress}
+
+/* Sidebar / drawer links: full-row, quiet hover (structure untouched) */
+.vercel-link,.sideNav a,#wmNav button{border-radius:var(--pro-radius)!important}
+details>summary{cursor:pointer;display:flex;align-items:center;gap:8px}
+hr{border:0;border-top:1px solid var(--pro-line)}
+
+/* Scroll: native momentum, no rope. Inner scrollers contained. */
+.mc-hist-list,.ls-wrap,.sld-scroll,.lr-tw,.mc-tabs,.wm-sheet,.lic-card,
+.vercel-drawer{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+footer{content-visibility:auto;contain-intrinsic-size:auto 160px}
+
+@media(hover:none){
+  .card:hover,button:not(:disabled):hover,.tab:hover,
+  .btn-primary:hover,.addbox button:hover{transform:none!important;filter:none}
+}
+@media(max-width:640px){
+  .card{padding:14px}
+  h1{font-size:clamp(1.4rem,6.5vw,1.9rem)}
+  th,td{padding:7px 8px}
+  button,.tab,input,select{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .skeleton,.loading-skeleton{animation:none}
+}
+/* Managers: flatten blue gradients, solid primary (security/CSP untouched) */
+#lockScreen{background:#1b3fa8!important}
+#sidebar{background:#17337f!important}
+.lockLogo,.btnPrimary{background:var(--blue,#2456e6)!important;color:#fff!important;box-shadow:none!important}
+.btnPrimary:hover{filter:brightness(1.08)}
+.sideNav button.active{background:#fff!important;color:#1b3fa8!important}
+@media print{
+  h1{color:#111!important;background:none!important}
+  .card,nav.tabs,.tabs{box-shadow:none!important;transform:none!important}
+  nav.tabs,.tabs,#wmNav{display:none!important}
 }
