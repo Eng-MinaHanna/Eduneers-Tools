@@ -693,7 +693,7 @@ details.account-settings>summary{color:#a9bccf;background:#141c27}
    shows a banner instead of reloading under them. Bump the build in
    index.html, config.js query and version.json together on every
    publish (see bump-build.py). */
-window.__EDUNEERS_BUILD__ = "2026-12-29.1";
+window.__EDUNEERS_BUILD__ = "2026-12-30.1";
 (function () {
   if (location.protocol === "file:") return;
   var startedAt = Date.now();
@@ -758,7 +758,7 @@ window.__EDUNEERS_BUILD__ = "2026-12-29.1";
 })();
 </script>
 
-<link rel="stylesheet" href="theme-layer.css?v=2026-12-29.1">
+<link rel="stylesheet" href="theme-layer.css?v=2026-12-30.1">
 </head>
 <body class="lic-locked">
 <div id="licOverlay" data-nosync>
@@ -873,16 +873,23 @@ window.__EDUNEERS_BUILD__ = "2026-12-29.1";
     </button>
   </div>
   <div class="w-vercel">
-    <div class="w-side-title">▲ روابط Vercel</div>
-    <a href="https://eduneers-platform-mina-hannas-projects.vercel.app"><span aria-hidden="true">⚡</span> منصة Eduneers</a>
-    <a href="https://eduneers-dashboard.vercel.app"><span aria-hidden="true">🧭</span> داش بورد Eduneers</a>
-    <a href="https://eduneers-grades.vercel.app"><span aria-hidden="true">🎯</span> الدرجات</a>
-    <a href="https://eduneers-attendance.vercel.app"><span aria-hidden="true">✅</span> الحضور</a>
-    <a href="https://eduneers-owner.vercel.app"><span aria-hidden="true">👑</span> داشبورد المالك</a>
-    <a href="https://eduneers-tools.vercel.app"><span aria-hidden="true">🧮</span> Eduneers Tools</a>
-    <a href="https://team-manager-responsibilities.vercel.app"><span aria-hidden="true">🗂️</span> Team Manager</a>
+    <div class="w-side-title">🔗 مواقع Eduneers</div>
+    <a href="https://eduneers-platform-mina-hannas-projects.vercel.app" data-gh="https://eng-minahanna.github.io/Eduneers-Dashboard/platform/"><span aria-hidden="true">⚡</span> منصة Eduneers</a>
+    <a href="https://eduneers-dashboard.vercel.app" data-gh="https://eng-minahanna.github.io/Eduneers-Dashboard/"><span aria-hidden="true">🧭</span> داش بورد Eduneers</a>
+    <a href="https://eduneers-grades.vercel.app" data-gh="https://eng-minahanna.github.io/Eduneers-Grades/"><span aria-hidden="true">🎯</span> الدرجات</a>
+    <a href="https://eduneers-attendance.vercel.app" data-gh="https://eng-minahanna.github.io/Eduneers-Attendance/"><span aria-hidden="true">✅</span> الحضور</a>
+    <a href="https://eduneers-owner.vercel.app" data-gh="https://eng-minahanna.github.io/Eduneers-Owner/"><span aria-hidden="true">👑</span> داشبورد المالك</a>
+    <a href="https://eduneers-tools.vercel.app" data-gh="https://eng-minahanna.github.io/Eduneers-Tools/"><span aria-hidden="true">🧮</span> Eduneers Tools</a>
+    <a href="https://team-manager-responsibilities.vercel.app" data-gh="https://eng-minahanna.github.io/Team-Manager-Responsibilities/"><span aria-hidden="true">🗂️</span> Team Manager</a>
   </div>
 </nav>
+<script>
+/* روابط الشريط الجانبي على نفس الاستضافة بس (2026-12-30): على GitHub
+   روابط GitHub بس، وعلى Vercel روابط Vercel بس. */
+(function(){if(/\.vercel\.app$/.test(location.hostname))return;
+document.querySelectorAll('.w-vercel a[data-gh]').forEach(function(a){
+  a.href=a.getAttribute('data-gh');});})();
+</script>
 
 <!-- ============ 1) Cable & breaker ============ -->
 <section class="panel active" id="panel-t1" role="tabpanel" aria-labelledby="tab-t1">
@@ -4865,7 +4872,7 @@ $("summaryClose").addEventListener("click", function(){
 calcT1(); calcT2(); calcT3(); calcT4(); calcT5(); calcT6(); calcT7(); calcT8();
 activeTab = "t1"; calcT1();
 </script>
-<script src="config.js?v=2026-12-29.1"></script>
+<script src="config.js?v=2026-12-30.1"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- eduneers-calc-layer: Casio-style scientific calculator for the Android APK.
      Self-contained fragment (style + section + script), dark RTL Arabic,
@@ -11985,14 +11992,14 @@ function init(){
     '<button type="button" data-f="kufi">كوفي</button>'+
     '<button type="button" data-f="naskh">نسخ</button>'+
     '<button type="button" data-f="system">النظام</button></div></div>'+
-    '<div class="wm-set"><h3>▲ روابط Vercel</h3>'+
-    '<a class="wm-vercel-link" href="https://eduneers-platform-mina-hannas-projects.vercel.app"><span aria-hidden="true">⚡</span> منصة Eduneers</a>'+
-    '<a class="wm-vercel-link" href="https://eduneers-dashboard.vercel.app"><span aria-hidden="true">🧭</span> داش بورد Eduneers</a>'+
-    '<a class="wm-vercel-link" href="https://eduneers-grades.vercel.app"><span aria-hidden="true">🎯</span> الدرجات</a>'+
-    '<a class="wm-vercel-link" href="https://eduneers-attendance.vercel.app"><span aria-hidden="true">✅</span> الحضور</a>'+
-    '<a class="wm-vercel-link" href="https://eduneers-owner.vercel.app"><span aria-hidden="true">👑</span> داشبورد المالك</a>'+
-    '<a class="wm-vercel-link" href="https://eduneers-tools.vercel.app"><span aria-hidden="true">🧮</span> Eduneers Tools</a>'+
-    '<a class="wm-vercel-link" href="https://team-manager-responsibilities.vercel.app"><span aria-hidden="true">🗂️</span> Team Manager</a>'+
+    '<div class="wm-set"><h3>🔗 مواقع Eduneers</h3>'+
+    '<a class="wm-vercel-link" href="https://eduneers-platform-mina-hannas-projects.vercel.app" data-gh="https://eng-minahanna.github.io/Eduneers-Dashboard/platform/"><span aria-hidden="true">⚡</span> منصة Eduneers</a>'+
+    '<a class="wm-vercel-link" href="https://eduneers-dashboard.vercel.app" data-gh="https://eng-minahanna.github.io/Eduneers-Dashboard/"><span aria-hidden="true">🧭</span> داش بورد Eduneers</a>'+
+    '<a class="wm-vercel-link" href="https://eduneers-grades.vercel.app" data-gh="https://eng-minahanna.github.io/Eduneers-Grades/"><span aria-hidden="true">🎯</span> الدرجات</a>'+
+    '<a class="wm-vercel-link" href="https://eduneers-attendance.vercel.app" data-gh="https://eng-minahanna.github.io/Eduneers-Attendance/"><span aria-hidden="true">✅</span> الحضور</a>'+
+    '<a class="wm-vercel-link" href="https://eduneers-owner.vercel.app" data-gh="https://eng-minahanna.github.io/Eduneers-Owner/"><span aria-hidden="true">👑</span> داشبورد المالك</a>'+
+    '<a class="wm-vercel-link" href="https://eduneers-tools.vercel.app" data-gh="https://eng-minahanna.github.io/Eduneers-Tools/"><span aria-hidden="true">🧮</span> Eduneers Tools</a>'+
+    '<a class="wm-vercel-link" href="https://team-manager-responsibilities.vercel.app" data-gh="https://eng-minahanna.github.io/Team-Manager-Responsibilities/"><span aria-hidden="true">🗂️</span> Team Manager</a>'+
     '</div>'+
     '<div id="wmAccountSlot"></div>'+
     '<a class="wm-pick" href="privacy.html" style="text-decoration:none"><span>سياسة الخصوصية</span><span class="wm-chev">‹</span></a>'+
@@ -12013,6 +12020,9 @@ function init(){
   document.body.appendChild(backdrop);
   document.body.appendChild(picker);
   document.body.appendChild(more);
+  /* روابط «المزيد» على نفس الاستضافة بس: برّه Vercel بتتبدل لنسخ GitHub */
+  if(!/\.vercel\.app$/.test(location.hostname))
+    more.querySelectorAll('a[data-gh]').forEach(function(a){a.href=a.getAttribute('data-gh');});
 
   var bottom=el('<nav id="wmNav" aria-label="التنقل الرئيسي"></nav>');
   [["home","الرئيسية",function(){closeSheets("nav");goHome();}],
@@ -12050,6 +12060,6 @@ else init();
 })();
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script defer src="theme-motion.js?v=2026-12-29.1"></script>
+<script defer src="theme-motion.js?v=2026-12-30.1"></script>
 </body>
 </html>
